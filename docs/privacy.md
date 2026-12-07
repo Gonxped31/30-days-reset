@@ -14,6 +14,7 @@
 | Display name, startDate, currentDay, daysKept, lastCheckIn, status | Firestore member doc | Yes (if groups used) | Members of that group | Leave group / Delete my data |
 | Group name, current invite code, member uids | Firestore group doc | Yes (if groups used) | Members of that group | Last member leaving |
 | Invite preview: group name, member count, expiry | Firestore invite doc | Yes (if groups used) | Anyone who has the code, for 7 days | New code / expiry cleanup / last member leaving |
+| Inviter's display name in a shared invite link | The link text only (not stored by us) | Only when a member shares a link | Whoever receives the link | n/a |
 | Encouragement: sender uid, recipient uid, preset number, date | Firestore cheer doc | Yes (if used) | The recipient | Recipient after reading / leaving |
 | List of the user's group ids (max 3) | Firestore users doc | Yes (if groups used) | Only the user | Delete my data |
 | Purchase state | Google Play (on-device query) | Handled by Google | — | Google Play |

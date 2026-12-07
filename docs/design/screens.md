@@ -577,7 +577,7 @@ No notification ever contains letter text. Max one non-ongoing notification per 
 
 ## 14. Open questions for the owner
 
-Decided and removed from this list: paywall close (X → letters-only mode), missed days (days kept is the main number; nothing resets), the 4:00 a.m. day boundary, the Play-managed 7-day trial, age 18+, the emergency unlock outcome (one normal unlock window), up to 3 groups, and the items moved to "Later".
+Decided and removed from this list: paywall close (X → letters-only mode), missed days (days kept is the main number; nothing resets), the 4:00 a.m. day boundary, the Play-managed 7-day trial, age 18+, the emergency unlock outcome (one normal unlock window), up to 3 groups, the items moved to "Later", the inviter's name in invite links (allowed), and the sealed letter after ending early (still opens on its original date).
 
 Still open:
 1. **Price.** $19.99/year is a placeholder; also whether a yearly-only plan suits a 30-day program (monthly or one-time option?).
@@ -587,9 +587,7 @@ Still open:
 5. **Letter backup.** Letters stay on the phone, so a lost phone loses them. Add an optional encrypted backup?
 6. **Block-screen line.** Confirm the one-sentence split (ON-08) so the letter stays sealed.
 7. **Sign-in.** Assumed anonymous sign-in plus a display name per group, no email.
-8. **Inviter name in links.** FR-05 shows "{name} invited you" only for links. Confirm the link may carry the inviter's display name, or drop the label everywhere.
-9. **Ending early and the letter.** Designed: after "End my reset", the sealed letter still opens on its original date. Or should it open right away?
-10. **Icon direction** (paper calendar + sticker) and **dynamic color off**: confirm.
+8. **Icon direction** (paper calendar + sticker) and **dynamic color off**: confirm.
 
 ---
 

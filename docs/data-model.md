@@ -77,6 +77,7 @@ A non-member with a code may only `get` `invites/{code}` (no `list`), which show
 
 ### Client operations
 - **Create group:** batch { create `groups/{auto-id}`; create `invites/{code}`; set own member doc; add group id to `users/{uid}` }. Retry with a new code on collision (max 5).
+- **Invite link:** `https://<host>/join/<CODE>?from=<display name>`. The name is read from the link for the preview label only; it is never written to Firestore.
 - **Join:** `get invites/{code}` → show the preview → batch { add self to `memberIds`; set own member doc; update the invite's `memberCount`; add group id to `users/{uid}` }. Expired or missing code → "This code has expired" / "That code doesn't match a group".
 - **New code:** batch { create `invites/{new}`; update `groups/{id}.inviteCode`; delete `invites/{old}` }.
 - **Send encouragement:** create `cheers/{today}_{me}_{them}`; a second one the same day fails (doc exists) → the button shows "Sent today".
