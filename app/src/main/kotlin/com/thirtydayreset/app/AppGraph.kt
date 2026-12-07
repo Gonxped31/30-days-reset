@@ -17,7 +17,9 @@ import kotlinx.coroutines.flow.StateFlow
  * dependencies from here through viewModelFactory { initializer { ... } }. Tests build fakes
  * directly instead of going through this class.
  */
-class AppGraph(context: Context) {
+class AppGraph(
+    context: Context,
+) {
     private val appContext = context.applicationContext
     val appScope = CoroutineScope(SupervisorJob())
 

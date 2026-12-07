@@ -10,11 +10,17 @@ enum class KeyKind { NFC_TAG, QR_CODE }
  * What we store for a paired key: a SHA-256 of the raw tag UID / QR secret. The raw value is
  * never persisted, logged, or sent anywhere. Stored only in the encrypted on-device DB.
  */
-data class KeyFingerprint(val kind: KeyKind, val sha256Hex: String) {
+data class KeyFingerprint(
+    val kind: KeyKind,
+    val sha256Hex: String,
+) {
     companion object {
         private const val DOMAIN = "thirtydayreset.unlock.v1:"
 
-        fun of(kind: KeyKind, raw: ByteArray): KeyFingerprint {
+        fun of(
+            kind: KeyKind,
+            raw: ByteArray,
+        ): KeyFingerprint {
             val digest = MessageDigest.getInstance("SHA-256")
             digest.update((DOMAIN + kind.name).toByteArray())
             digest.update(raw)

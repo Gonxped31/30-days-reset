@@ -17,7 +17,9 @@ object BlockingEngineFactory {
     fun create(context: Context): BlockingEngine = UsageStatsBlockingEngine(context.applicationContext)
 }
 
-private class UsageStatsBlockingEngine(private val context: Context) : BlockingEngine {
+private class UsageStatsBlockingEngine(
+    private val context: Context,
+) : BlockingEngine {
     override val kind = EngineKind.USAGE_STATS
     override val requirements = listOf(Requirement.USAGE_ACCESS, Requirement.DISPLAY_OVER_APPS)
 

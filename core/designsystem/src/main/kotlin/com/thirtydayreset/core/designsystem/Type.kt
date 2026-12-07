@@ -38,17 +38,19 @@ import androidx.compose.ui.unit.sp
 // ---------------------------------------------------------------------------
 // Families (bundled)
 // ---------------------------------------------------------------------------
-val YoungSerif = FontFamily(
-    Font(R.font.young_serif_regular, FontWeight.Normal),
-)
+val YoungSerif =
+    FontFamily(
+        Font(R.font.young_serif_regular, FontWeight.Normal),
+    )
 
-val Manrope = FontFamily(
-    Font(R.font.manrope_regular, FontWeight.Normal),
-    Font(R.font.manrope_medium, FontWeight.Medium),
-    Font(R.font.manrope_semibold, FontWeight.SemiBold),
-    Font(R.font.manrope_bold, FontWeight.Bold),
-    Font(R.font.manrope_extrabold, FontWeight.ExtraBold),
-)
+val Manrope =
+    FontFamily(
+        Font(R.font.manrope_regular, FontWeight.Normal),
+        Font(R.font.manrope_medium, FontWeight.Medium),
+        Font(R.font.manrope_semibold, FontWeight.SemiBold),
+        Font(R.font.manrope_bold, FontWeight.Bold),
+        Font(R.font.manrope_extrabold, FontWeight.ExtraBold),
+    )
 
 // Downloadable fonts (Google Play services provider) are NOT wired up: the block screen must
 // render instantly and offline, so the bundled files above are the only source. If that ever
@@ -57,14 +59,20 @@ val Manrope = FontFamily(
 // ---------------------------------------------------------------------------
 // Shared text settings
 // ---------------------------------------------------------------------------
+
 /** Trim nothing, center text in its line box, no legacy font padding: predictable vertical rhythm. */
-private val ResetLineHeightStyle = LineHeightStyle(
-    alignment = LineHeightStyle.Alignment.Center,
-    trim = LineHeightStyle.Trim.None,
-)
+private val ResetLineHeightStyle =
+    LineHeightStyle(
+        alignment = LineHeightStyle.Alignment.Center,
+        trim = LineHeightStyle.Trim.None,
+    )
 private val NoFontPadding = PlatformTextStyle(includeFontPadding = false)
 
-private fun serif(size: Int, lineHeight: Int, tracking: Double = 0.0) = TextStyle(
+private fun serif(
+    size: Int,
+    lineHeight: Int,
+    tracking: Double = 0.0,
+) = TextStyle(
     fontFamily = YoungSerif,
     fontWeight = FontWeight.Normal, // Young Serif has a single weight: never request bold (no faux bold).
     fontSize = size.sp,
@@ -74,7 +82,12 @@ private fun serif(size: Int, lineHeight: Int, tracking: Double = 0.0) = TextStyl
     platformStyle = NoFontPadding,
 )
 
-private fun sans(size: Int, lineHeight: Int, weight: FontWeight, tracking: Double) = TextStyle(
+private fun sans(
+    size: Int,
+    lineHeight: Int,
+    weight: FontWeight,
+    tracking: Double,
+) = TextStyle(
     fontFamily = Manrope,
     fontWeight = weight,
     fontSize = size.sp,
@@ -87,28 +100,26 @@ private fun sans(size: Int, lineHeight: Int, weight: FontWeight, tracking: Doubl
 // ---------------------------------------------------------------------------
 // Material 3 type scale (all sp, so it follows the user's font size setting)
 // ---------------------------------------------------------------------------
-val ResetTypography = Typography(
-    displayLarge = serif(57, 64, -0.25),
-    displayMedium = serif(45, 52, -0.2),
-    displaySmall = serif(36, 44, -0.1),
-    headlineLarge = serif(32, 40),
-    headlineMedium = serif(28, 36),
-    headlineSmall = serif(24, 32),
-
-    titleLarge = sans(20, 28, FontWeight.Bold, 0.0),
-    titleMedium = sans(16, 24, FontWeight.Bold, 0.1),
-    titleSmall = sans(14, 20, FontWeight.Bold, 0.1),
-
-    // Body uses Medium (500): Manrope Regular reads thin on dark backgrounds and low-dpi screens.
-    bodyLarge = sans(16, 24, FontWeight.Medium, 0.15),
-    bodyMedium = sans(14, 21, FontWeight.Medium, 0.2),
-    bodySmall = sans(12, 17, FontWeight.Medium, 0.3),
-
-    // Buttons are 16sp (M3 default is 14sp) for a calmer, more tappable feel.
-    labelLarge = sans(16, 20, FontWeight.Bold, 0.1),
-    labelMedium = sans(12, 16, FontWeight.Bold, 0.3),
-    labelSmall = sans(11, 16, FontWeight.Bold, 0.4),
-)
+val ResetTypography =
+    Typography(
+        displayLarge = serif(57, 64, -0.25),
+        displayMedium = serif(45, 52, -0.2),
+        displaySmall = serif(36, 44, -0.1),
+        headlineLarge = serif(32, 40),
+        headlineMedium = serif(28, 36),
+        headlineSmall = serif(24, 32),
+        titleLarge = sans(20, 28, FontWeight.Bold, 0.0),
+        titleMedium = sans(16, 24, FontWeight.Bold, 0.1),
+        titleSmall = sans(14, 20, FontWeight.Bold, 0.1),
+        // Body uses Medium (500): Manrope Regular reads thin on dark backgrounds and low-dpi screens.
+        bodyLarge = sans(16, 24, FontWeight.Medium, 0.15),
+        bodyMedium = sans(14, 21, FontWeight.Medium, 0.2),
+        bodySmall = sans(12, 17, FontWeight.Medium, 0.3),
+        // Buttons are 16sp (M3 default is 14sp) for a calmer, more tappable feel.
+        labelLarge = sans(16, 20, FontWeight.Bold, 0.1),
+        labelMedium = sans(12, 16, FontWeight.Bold, 0.3),
+        labelSmall = sans(11, 16, FontWeight.Bold, 0.4),
+    )
 
 // ---------------------------------------------------------------------------
 // App-specific styles (design-system.md 4, "Extra styles")

@@ -13,7 +13,9 @@ object BlockingEngineFactory {
     fun create(context: Context): BlockingEngine = AccessibilityBlockingEngine(context.applicationContext)
 }
 
-private class AccessibilityBlockingEngine(private val context: Context) : BlockingEngine {
+private class AccessibilityBlockingEngine(
+    private val context: Context,
+) : BlockingEngine {
     override val kind = EngineKind.ACCESSIBILITY
     override val requirements = listOf(Requirement.ACCESSIBILITY_SERVICE)
 

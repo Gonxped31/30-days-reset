@@ -19,7 +19,9 @@ import javax.crypto.spec.GCMParameterSpec
  *
  * Do not replace with androidx.security EncryptedSharedPreferences (deprecated).
  */
-class DatabasePassphrase(private val context: Context) {
+class DatabasePassphrase(
+    private val context: Context,
+) {
     private val file: File get() = File(context.noBackupFilesDir, "db.passphrase.enc")
 
     fun getOrCreate(): ByteArray = if (file.exists()) decrypt(file.readBytes()) else create()
