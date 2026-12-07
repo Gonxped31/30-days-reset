@@ -19,53 +19,75 @@ Draft entities, to be finalised in M1:
 - Schema exported to `core/data/schemas/`. Every change needs a migration + test.
 
 ## Firestore. The whole server-side model
+> Updated 2026-12-07 for the owner's decisions (product-spec D1–D4, Q6, Q7). `firebase/firestore.rules` and its tests still implement the previous model (code = group ID) until the rules change lands.
+
 ```
-groups/{groupId}                  # groupId == inviteCode, e.g. "K7M2QX"
-  name:       string (1–40)
-  inviteCode: string == groupId, ^[A-HJKMNP-Z2-9]{6}$ (no I, L, O, 0, 1)
-  createdAt:  timestamp (== request.time on create)
+invites/{code}                    # lookup + join preview. code: ^[A-HJKMNP-Z2-9]{6}$ (no I, L, O, 0, 1)
+  groupId:     string             # random Firestore id of the group
+  groupName:   string (1–30)      # copy of the group name, for the preview
+  memberCount: int 1–5            # kept equal to size(memberIds) by the join/leave batches
+  createdAt:   timestamp (== request.time on create)
+  expiresAt:   timestamp (== createdAt + 7 days)
+
+groups/{groupId}                  # random id, never shown to users
+  name:       string (1–30)
+  inviteCode: string              # the current code; older codes are deleted when a new one is made
+  createdAt:  timestamp
   memberIds:  array<string uid>, 1–5 entries
 
 groups/{groupId}/members/{uid}
-  displayName: string (1–30)
-  startDate:   string "YYYY-MM-DD" (local date the reset began)
+  displayName: string (1–20)
+  startDate:   string "YYYY-MM-DD"
   currentDay:  int 0–400
-  streak:      int 0–currentDay
+  daysKept:    int 0–currentDay
+  run:         int 0–daysKept     # current run; the UI hides it after a miss
   lastCheckIn: timestamp | null
+  status:      "active" | "paused" | "done"   # paused = letters-only mode or blocking off; "missed yesterday" is derived from lastCheckIn
+
+groups/{groupId}/cheers/{YYYY-MM-DD}_{fromUid}_{toUid}
+  from:     uid (== caller)
+  to:       uid (a member)
+  presetId: int 0–3               # index into the fixed list in strings.xml; never free text
+  sentAt:   timestamp (== request.time)
+
+users/{uid}
+  groupIds: array<string>, 0–3   # enforces "up to 3 groups"; readable and writable only by its owner
 ```
-Nothing else. No user profile collection, no letters, no app lists, no unlock counts, no device info.
+Nothing else. No profiles, no letters, no app lists, no unlock counts, no device info.
 
-### Why groupId == inviteCode (ADR-0012)
-The 6-character code fallback needs code → group lookup. Without Cloud Functions or a second lookup collection, a non-member can't query groups (members-only reads). Using the code as the document ID means "knowing the code" is the proof needed to join: the joiner writes directly to `groups/{code}`. Codes have 31^6 ≈ 888 million values. App Check limits scripted guessing. Trade-off: a code can't be rotated without moving the group.
+### Why an invite lookup (ADR-0013, supersedes ADR-0012)
+A non-member with a code may only `get` `invites/{code}` (no `list`), which shows the group name and member count and gives the group id. The group id is random, so knowing it means the person had a valid code. Codes expire after 7 days and any member can replace them.
 
-## Rules summary (`firebase/firestore.rules`)
+## Rules summary (target)
 | Operation | Allowed when |
 |---|---|
-| read group (get/list) | signed in and uid ∈ `memberIds`. List queries must filter `memberIds array-contains uid` |
-| create group | id is a valid code, `inviteCode == id`, exactly the 4 fields, `memberIds == [uid]`, `createdAt == request.time` |
-| update group: join | only `memberIds` changes. Adds exactly the caller. Caller wasn't a member. Result ≤ 5 |
-| update group: leave | only `memberIds` changes. Removes exactly the caller. At least 1 member remains |
-| update group: rename | only `name` changes. Caller is a member |
+| get invite | signed in; `list` denied |
+| create invite | caller is a member of `groupId`; fields valid; `expiresAt == request.time + 7 days`; the group's `inviteCode` is set to this code in the same batch |
+| delete invite | caller is a member of its group (used when making a new code or when the group is deleted) |
+| update invite | only `memberCount`, equal to the group's member count after the batch (`getAfter`) |
+| read group | uid ∈ `memberIds` |
+| create group | random id; exactly the 4 fields; `memberIds == [uid]`; caller's `users` doc gains the id in the same batch (max 3) |
+| join group | only `memberIds` changes, adding exactly the caller; result ≤ 5; the invite for `inviteCode` exists and `expiresAt > request.time`; caller's `users` doc gains the id (max 3) |
+| leave group | only `memberIds` changes, removing exactly the caller; caller's `users` doc drops the id |
+| rename group | only `name` changes; caller is a member |
 | delete group | caller is the only member |
-| read member docs | caller is a member of the group |
-| create own member doc | doc id == uid. Caller is a member **after** this request (`getAfter`, works with the join batch). Fields valid |
-| update own member doc | doc id == uid. Caller is a member. Fields valid |
-| delete own member doc | doc id == uid (also after leaving, for cleanup) |
+| member docs | read: members of the group. Write: own doc only, fields valid (`keys().hasOnly`) |
+| cheers | create: sender and recipient are members, doc id matches `{date}_{from}_{to}`, `presetId` 0–3, no update. Read and delete: the recipient |
+| users/{uid} | read/write: owner only; `groupIds` size ≤ 3 |
 | everything else | denied |
 
-`validMember` uses `keys().hasOnly([...])`. That's the server-side privacy guard against client bugs.
-
-### Client operations (must match rules exactly)
-- **Create group:** generate code → batch { set `groups/{code}` with `createdAt: serverTimestamp()`, `memberIds: [uid]`; set own member doc } → on `PERMISSION_DENIED` (collision with an existing group) retry with a new code (max 5).
-- **Join:** normalise code → batch { update `groups/{code}` `memberIds: arrayUnion(uid)`; set own member doc } → `PERMISSION_DENIED`/`NOT_FOUND` → "That code didn't work. Check it with your friend." (wrong code and full group look the same to a non-member).
-- **Update status:** set own member doc (full doc, all fields).
-- **Leave:** if last member → batch { delete member doc; delete group } else batch { update `memberIds: arrayRemove(uid)`; delete member doc }.
-- **Delete my data:** leave every group as above → `FirebaseAuth.currentUser.delete()` → sign out.
+### Client operations
+- **Create group:** batch { create `groups/{auto-id}`; create `invites/{code}`; set own member doc; add group id to `users/{uid}` }. Retry with a new code on collision (max 5).
+- **Join:** `get invites/{code}` → show the preview → batch { add self to `memberIds`; set own member doc; update the invite's `memberCount`; add group id to `users/{uid}` }. Expired or missing code → "This code has expired" / "That code doesn't match a group".
+- **New code:** batch { create `invites/{new}`; update `groups/{id}.inviteCode`; delete `invites/{old}` }.
+- **Send encouragement:** create `cheers/{today}_{me}_{them}`; a second one the same day fails (doc exists) → the button shows "Sent today".
+- **Receive:** on sync, read cheers addressed to me, show them (local notification if the app runs a periodic sync), then delete them.
+- **Leave / Delete my data:** as before, plus update the invite's `memberCount` and `users/{uid}`; deleting the last member also deletes the invite and cheers.
 
 ### Accepted trade-offs
-- A user can write any plausible streak for themselves (ADR-0009). Rules bound values but can't verify them.
-- Brute-forcing codes is possible in theory. Mitigated by code space + App Check. Revisit if groups ever hold anything sensitive (they don't).
-- Members' uids are visible to each other in `memberIds`. They're random and meaningless outside Firebase.
+- A user can write any plausible progress for themselves (ADR-0009). Rules bound values but can't verify them.
+- Codes can be guessed in theory (31^6 ≈ 888 million, 7-day lifetime, App Check). A guessed code reveals only a group name and a count.
+- Encouragement arrives on the next sync, not instantly (no server push without Cloud Functions).
 
 ## Quotas (Spark plan)
-50k reads / 20k writes / 20k deletes per day. Per active group member per day: ~1–3 writes (check-in + status), reads = snapshot listener on ≤ 5 member docs. Roughly 2,000+ daily active group users fit comfortably. Watch usage in the Firebase console after launch. Moving to Blaze is an owner decision.
+50k reads / 20k writes / 20k deletes per day. Per active group member per day: ~1–4 writes (check-in, status, an occasional encouragement), reads = snapshot listener on ≤ 5 member docs. Roughly 2,000+ daily active group users fit comfortably. Watch usage in the Firebase console after launch. Moving to Blaze is an owner decision.

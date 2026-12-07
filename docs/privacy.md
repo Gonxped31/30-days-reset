@@ -11,8 +11,11 @@
 | Check-in history, mood, unlock events, emergency requests | Encrypted DB | **Never** | User | same |
 | Foreground app package (blocking) | Memory only, not stored | **Never** | — | — |
 | Anonymous Firebase uid | Firebase Auth + device | Yes (if groups used) | Group members see it in `memberIds` | Delete my data |
-| Display name, startDate, currentDay, streak, lastCheckIn | Firestore member doc | Yes (if groups used) | Members of that group | Leave group / Delete my data |
-| Group name, invite code, member uids | Firestore group doc | Yes (if groups used) | Members of that group | Last member leaving |
+| Display name, startDate, currentDay, daysKept, run, lastCheckIn, status | Firestore member doc | Yes (if groups used) | Members of that group | Leave group / Delete my data |
+| Group name, current invite code, member uids | Firestore group doc | Yes (if groups used) | Members of that group | Last member leaving |
+| Invite preview: group name, member count, expiry | Firestore invite doc | Yes (if groups used) | Anyone who has the code, for 7 days | New code / expiry cleanup / last member leaving |
+| Encouragement: sender uid, recipient uid, preset number, date | Firestore cheer doc | Yes (if used) | The recipient | Recipient after reading / leaving |
+| List of the user's group ids (max 3) | Firestore users doc | Yes (if groups used) | Only the user | Delete my data |
 | Purchase state | Google Play (on-device query) | Handled by Google | — | Google Play |
 | App Check / Play Integrity tokens | Google | Device integrity signal, no user content | — | — |
 
@@ -22,7 +25,7 @@
 3. No analytics, crash reporting, ads or attribution SDKs in v1. Play Console vitals covers crashes/ANRs. Adding one needs an ADR + this doc + Data safety update.
 4. Release builds don't log user content, package names, tag IDs or uids. Use a debug-only logger.
 5. Backups off (`allowBackup="false"` + `data_extraction_rules.xml` excludes all). The DB key is non-exportable from the Keystore anyway.
-6. Recap card: generated on device. Letter text is included only if the user opts in for that card.
+6. Recap card: generated on device. It never includes letter text.
 7. Bug reports and GitHub issues must not contain letter text or app lists (issue template says so).
 
 ## Delete my data (in-app, required by Play)
@@ -34,7 +37,7 @@ If offline: do local wipe immediately, keep a "pending server deletion" flag in 
 Web fallback: `firebase/hosting/public/delete-account/` (email request, owner handles manually within 30 days).
 
 ## Data safety form (draft answers. Owner confirms in Play Console)
-- **Data collected:** Personal info → Name (display name; optional, only for groups). App activity → Other actions (streak/current day/check-in time; optional, only for groups). App info and performance → none. Device or other IDs → Firebase uid (treat as "Device or other IDs" / user IDs; confirm against current Play definitions).
+- **Data collected:** Personal info → Name (display name; optional, only for groups). App activity → Other actions (current day, days kept, run, status, check-in time, preset encouragements; optional, only for groups). App info and performance → none. Device or other IDs → Firebase uid (treat as "Device or other IDs" / user IDs; confirm against current Play definitions).
 - **Purpose:** App functionality (friend groups). Not for analytics, ads or personalisation.
 - **Shared with third parties:** No (Google Firebase is a service provider processing on our behalf).
 - **Encrypted in transit:** Yes (Firebase uses TLS).
