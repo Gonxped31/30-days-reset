@@ -52,7 +52,7 @@ The promo film shows cut paper at night, lit by one warm lamp. The product keeps
 | Emergency unlock, ready | "Your emergency unlock is ready" · "Unlock once for 15 minutes, without your sticker." · Primary: "Unlock for 15 minutes" · Text: "Save it for later" |
 | End my reset | "End your reset?" · "After a 24-hour wait, blocking stops for good and your 30 days end here. Stopping is allowed. It just isn't instant." · Primary: "Start the 24-hour wait" · Text: "Keep going" |
 | Encouragement sent | "Jonas will see it next time they open the app." |
-| Paywall | "Try it free for 7 days" · "7 days free, then $19.99 per year. Renews every year until you cancel." · "Cancel anytime in Google Play: Profile > Payments & subscriptions > Subscriptions. Cancel before the trial ends to avoid the charge." · "Your letters stay readable, even if you cancel." (Trial is a Play-managed free trial; closing the paywall leads to letters-only mode.) |
+| Paywall | "Try it free for 7 days" · Yearly "7 days free, then once a year" ($29.99) and Monthly "Billed monthly. No free trial." ($7.99) · "$29.99 is charged. Renews every year until you cancel." · "Cancel anytime in Google Play: Profile > Payments & subscriptions > Subscriptions. Cancel before the trial ends to avoid the charge." · "Your letters stay readable, even if you cancel." (Trial is a Play-managed free trial; closing the paywall leads to letters-only mode.) |
 | Day 30 | "Day 30" · "Your letter is here" · after reading: "You kept 28 of 30 days. Thirty days ago you wrote this. Today you get to answer it." |
 | Check-in reminder | "How did today go? One tap to check in." |
 | Empty friends | "Better with a friend" · "Invite up to 4 people. You'll each see each other's day and days kept, never letters or apps." (You can be in up to 3 groups.) |
@@ -72,7 +72,7 @@ The promo film shows cut paper at night, lit by one warm lamp. The product keeps
 
 Derived tones: **Lamplit coral** `#F29274` (dark `primary`, a touch lighter than brand coral so coral text passes AA on every dark container) and **Terracotta** `#9C3F27` (light `primary`, brand coral deepened for readable text and buttons on cream).
 
-Dynamic color (Material You) is **off by design**: the palette is the brand and the calm. See open questions.
+Dynamic color (Material You) is **off by design** (confirmed by the owner): the palette is the brand and the calm.
 
 ### 3.2 Material 3 color roles
 

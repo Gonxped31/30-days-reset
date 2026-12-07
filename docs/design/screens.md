@@ -205,25 +205,29 @@ Requirements met: shown during normal use, not only in the privacy policy; state
 - Top bar: close (TB: "Close") · Text: "Restore purchase"
 - Title: "Try it free for 7 days"
 - Body: "Everything included: blocking, your sticker, friends and your day-30 letter."
-- Plan card (selected, 2 dp primary border): "Yearly" / "7 days free, then billed once a year" / "{price}" / "per year"
-- Timeline:
+- Two plan cards (radio group; the selected card has a 2 dp primary border **and** a filled check mark, so selection never relies on color alone). TalkBack: "Yearly, {price} per year, 7 days free, selected, 1 of 2".
+  - "Yearly" + badge "Best value" / "7 days free, then once a year" / "{price}" / "per year" — preselected.
+  - "Monthly" / "Billed monthly. No free trial." / "{price}" / "per month".
+- Timeline (yearly selected):
   - "Today" – "Full access starts. No charge."
   - "Day 5" – "We remind you the trial is ending."
   - "Day 7" – "{price} is charged. Renews every year until you cancel."
-- Note card (mail icon): "Your letters stay readable, even if you cancel."
+- Note line (mail icon): "Your letters stay readable, even if you cancel."
 - Legal (bodyMedium, `onSurfaceVariant`, never smaller): "Cancel anytime in Google Play: Profile > Payments & subscriptions > Subscriptions. Cancel before the trial ends to avoid the charge." Links: "Terms", "Privacy"
 - Primary: "Start 7-day free trial" → Play Billing sheet
 **States:**
-- Loading price: plan card shows a skeleton for the price; timeline says "Your yearly price is charged…"; Primary disabled with spinner "Loading price…". Never show a hard-coded price.
-- Not eligible for trial (used before): title "Continue with 30-Day Reset", plan subtitle "Billed today, then once a year", timeline replaced by "{price} per year, billed today. Renews every year until you cancel.", legal ends "You keep access until the end of the paid year.", Primary "Subscribe for {price}/year".
-- Offline / billing unavailable: error banner "Can't reach Google Play right now. Check your connection and try again."; price shows "–" / "price unavailable"; Primary "Try again" (refresh icon).
+- Monthly selected: timeline replaced by "{price} per month, billed today. Renews every month until you cancel."; legal ends "You keep access until the end of the paid month."; Primary "Subscribe for {price}/month".
+- Loading prices: both plan cards show a skeleton for the price; timeline says "Your yearly price is charged…"; Primary disabled with spinner "Loading prices…". Never show a hard-coded price.
+- Not eligible for trial (used before): title "Continue with 30-Day Reset", yearly subtitle "Billed today, then once a year", timeline replaced by "{price} per year, billed today. Renews every year until you cancel.", legal ends "You keep access until the end of the paid period.", Primary "Subscribe for {price}/year" (or "/month" if monthly is selected).
+- Offline / billing unavailable: error banner "Can't reach Google Play right now. Check your connection and try again." (replaces the intro line); each price shows "–" / "unavailable"; Primary "Try again" (refresh icon).
+- Payment pending also replaces the intro line with its banner.
 - Purchase pending (e.g. cash payment): warn banner "Your payment is pending. We'll unlock everything as soon as Google Play confirms it."; Primary becomes Tonal "Back to the app".
 - User cancelled the billing sheet: stay on screen, no message.
 - Success: snackbar-free transition to Home with a one-time card: "Your free week has started. We'll remind you on day 5."
 - Closed with X: Home in **letters-only mode** (see PW-03).
 
 ### PW-02 Trial ending (notification + in-app card)
-- Notification (day 5, 19:00): "Your free trial ends in 2 days" / "After that it's {price} per year. Manage or cancel in Google Play anytime."
+- Notification (day 5, 19:00): "Your free trial ends in 2 days" / "After that it's {price} per year. Manage or cancel in Google Play anytime." (Yearly only; monthly has no trial.)
 - Home card: same text, actions "Manage subscription" (Play deep link) · "Keep it".
 
 ### PW-03 Subscription ended / letters-only mode
@@ -495,7 +499,7 @@ Sections and rows (each row 56–72 dp, title + supporting text):
 - Notifications-off state: card (bell) "Notifications are off for 30-Day Reset" / "Reminders can't reach you until you allow them." small Tonal "Open settings"; rows shown disabled.
 
 ### ST-06 Subscription
-- Plan card: plan, price, renewal date, status.
+- Plan card: plan (Yearly or Monthly), price, renewal date, status. Switching plans happens in Google Play ("Manage in Google Play").
 - Rows: "Manage in Google Play" (deep link to the subscription), "Restore purchase".
 - Body: "Cancel anytime in Google Play: Profile > Payments & subscriptions > Subscriptions. Your letters stay readable after you cancel."
 
@@ -579,12 +583,11 @@ No notification ever contains letter text. Max one non-ongoing notification per 
 
 Decided and removed from this list: paywall close (X → letters-only mode), missed days (days kept is the main number; nothing resets), the 4:00 a.m. day boundary, the Play-managed 7-day trial, age 18+, the emergency unlock outcome (one normal unlock window), up to 3 groups, the items moved to "Later", the inviter's name in invite links (allowed), the sealed letter after ending early (still opens on its original date), Accessibility service with a Usage-access fallback (ADR-0002), anonymous sign-in with a display name per group (ADR-0006), and the one-line split on ON-08.
 
+Also decided: price (yearly $29.99 with the 7-day trial, monthly $7.99 with no trial; mockups show these USD list prices, the app always shows Play's localized price), the icon direction with dynamic color off, and an optional encrypted letter backup in the first update after launch (not designed yet).
+
 Still open:
-1. **Price.** $19.99/year is a placeholder; also whether a yearly-only plan suits a 30-day program (monthly or one-time option?).
-2. **Final app name.** "Thirty Evenings" is a candidate; the design keeps "30-Day Reset" everywhere until decided.
-3. **Store listing name.** e.g. "30-Day Reset: Stop Doomscrolling"; needs a trademark check either way.
-4. **Letter backup.** Letters stay on the phone, so a lost phone loses them. Add an optional encrypted backup?
-5. **Icon direction** (paper calendar + sticker) and **dynamic color off**: confirm.
+1. **Final app name.** "Thirty Evenings" is a candidate; the design keeps "30-Day Reset" everywhere until decided.
+2. **Store listing name.** e.g. "30-Day Reset: Stop Doomscrolling"; needs a trademark check either way.
 
 ---
 

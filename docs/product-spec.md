@@ -42,10 +42,14 @@
 - Offer: start another reset (and, later, the 3-month/1-year letters).
 
 ### Payments
-- **Play-managed 7-day free trial** on the yearly base plan, then a **yearly subscription** via Google Play Billing. Price: owner to set (Q5).
+- One subscription product with two base plans, sold through Google Play Billing:
+  - **Yearly: $29.99 USD**, with a Play-managed 7-day free trial (offer on this base plan only). Preselected on the paywall.
+  - **Monthly: $7.99 USD**, no free trial.
+  - No lifetime purchase at launch (may be added later; it can't be withdrawn once sold).
+  - Prices are set in USD; Play converts them for other countries. Review the converted prices before launch and adjust any that look odd (e.g. CAD, EUR).
 - **Letters-only mode** when someone closes the paywall without starting the trial, or when access lapses: blocking, sticker unlock and friend groups pause (friends see "Paused"); check-ins and letters keep working, and the letter still opens on day 30.
 - **Letters stay readable after a subscription ends.** Only writing new letters is paid.
-- Paywall shows price, period, trial length, renewal and how to cancel (Play policy).
+- Paywall shows price, period, trial length, renewal and how to cancel for the selected plan (Play policy). Prices always come from Play Billing, never hard-coded.
 - v1 checks purchases on device (Billing Library `queryPurchasesAsync`). No server verification.
 
 ### Settings
@@ -57,6 +61,7 @@
 - Daily-time question in onboarding and the "hours back" estimate on the recap.
 - Home-screen widgets and the "Lock now" quick settings tile (designs are in `docs/design/` under "Not in v1").
 - 3-month and 1-year letters.
+- **Letter backup** (planned for the first update after launch): an optional backup file encrypted with a passphrase the user picks, saved wherever they choose (e.g. their own Google Drive) through the system file picker. Restoring on a new phone needs the file and the passphrase. Nothing is sent to our server. Needs an ADR and a `docs/privacy.md` update before it's built.
 - Multiple stickers and schedules (e.g. work hours only).
 - Sticker packs (physical product).
 - "Link Google account" so groups survive a new phone (Firebase `linkWithCredential`; plan the uid model for it now).
@@ -87,11 +92,13 @@
 | D8 | Scope | Daily time, hours back, widgets and quick settings tile move to Later. The system splash (app icon on the background color) stays. |
 | D9 | Lengths | Rules match the design: 30 / 20 characters. |
 | Q12 | Inviter name | Invite links carry the inviter's display name for that group (`https://<host>/join/<CODE>?from=<name>`), so the preview can say "{name} invited you". It lives only in the link the member shares; it isn't stored on the server. Typed codes carry no name. |
+| Q5 | Price | Yearly $29.99 USD with the 7-day trial; monthly $7.99 USD with no trial; no lifetime at launch. USD prices with Play's automatic conversion, reviewed per country before launch. |
+| Q14 | Letter backup | Yes, as an optional passphrase-encrypted file the user keeps (see Later). Not in the launch build. |
+| Q15 | Icon and color | Icon direction (paper calendar + sticker) approved. Dynamic color stays off. |
 | Q13 | Ending early | After "End my reset", the sealed letter still opens on its original day-30 date. It was written to the person on day 30, and it gives a reason to come back. |
 
 ## Still open
 | # | Question | Notes |
 |---|---|---|
-| Q5 | Price and countries | Owner. |
 | Q8 | Package name / applicationId (permanent once published) | Placeholder `com.thirtydayreset.app`. Decide with the app name, before the first Play upload. |
 | Q11 | App and store name | Working candidate "Thirty Evenings" (subtitle "Stop Doomscrolling"), pending a Play Store search and trademark check. "30-Day Reset" is used until then. |
