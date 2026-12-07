@@ -6,7 +6,10 @@ Conventions used below:
 - **Primary** = filled button, **Tonal** = tonal button, **Text** = text button.
 - "TB:" = TalkBack label when it differs from the visible text.
 - Times use the device's 12/24-hour setting. Dates use the device locale.
-- "Day" boundary: a program day runs until **4:00 a.m.** local time, so a check-in at 1 a.m. counts for the evening before (see open questions).
+- "Day" boundary (decided): a program day runs until **4:00 a.m.** local time, so a check-in at 1 a.m. counts for the evening before.
+- Audience (decided): adults, 18+.
+- "Days kept" is the main number everywhere. A missed day never resets anything; there is no consecutive-run counter in v1.
+- Items moved out of v1 are in the appendix "Later: not in v1" at the end of this file.
 
 ---
 
@@ -14,7 +17,7 @@ Conventions used below:
 
 ```
 First launch
-  ON-01 Welcome ─► ON-02 How it works ─► ON-03 Pick apps ─► ON-04 Daily time (skippable)
+  ON-01 Welcome ─► ON-02 How it works ─► ON-03 Pick apps
      ─► ON-05 Pair sticker ──(no NFC)──► ON-06 QR code
             │                               │
             ▼                               ▼
@@ -33,11 +36,13 @@ Blocking
   open blocked app ─► BL-01 Block screen ─► sticker tap ─► BL-02 Unlocked ─► (timer ends) ─► BL-01
                           │ no NFC: Scan code ─► BL-03 QR scan ─► BL-02
                           │ Back to home screen ─► launcher
-                          └ Emergency unlock ─► EM-01 ─► EM-02 Waiting (24 h) ─► EM-03 Ready ─► apps open 24 h
+                          └ Emergency unlock ─► EM-01 ─► EM-02 Waiting (24 h) ─► EM-03 Ready ─► one unlock window (BL-02 timer)
 
 Friends
   FR-01 Empty ─► FR-02 Create ─► FR-03 Invite ─► FR-06 Group
              └► FR-04 Join with code ─► FR-05 Preview ─► FR-06 Group
+  FR-06 (in 1–2 groups) ─► "Start or join another group" ─► FR-09 ─► FR-02 or FR-04
+  FR-06 chip row (2+ groups) switches between groups; up to 3 groups
   Invite link (app link) ─► FR-05 Preview ─► FR-06 (if no app: Play Store, then deferred link)
 
 Day 30
@@ -46,6 +51,7 @@ Day 30
 Settings
   ST-01 ─► ST-02 Unlock duration │ ST-03 Blocked apps │ ST-04 Sticker │ ST-05 Reminders
          │ ST-06 Subscription │ ST-07 Account & data ─► ST-08 Delete │ ST-09 Privacy policy │ ST-10 Appearance
+         │ ST-11 End my reset ─► 24 h wait ─► reset ended (HM-01 "reset ended")
 ```
 
 Global states that can appear on any main tab (HM, FR, LT, ST):
@@ -62,9 +68,10 @@ Global states that can appear on any main tab (HM, FR, LT, ST):
 **Content:** cut-paper illustration (night: phone resting in an open drawer, lamp glow, coral sticker on the drawer front).
 - Title (headlineLarge): "Thirty evenings, back"
 - Body: "A small daily ritual to step away from endless scrolling. No shame, no streak police. Just you, a sticker and a letter."
+- Age and terms line (bodySmall, above the button): "For people 18 and over. By continuing, you agree to the Terms and Privacy Policy." (links)
 - Primary: "Begin"
 - Text: "I have an invite code" (goes to FR-04 after onboarding finishes; code is held)
-**States:** none. If the app was opened via an invite link, add a card above the button: "{name} invited you to {group}. You'll join after setup."
+**States:** none. If the app was opened via an invite link, add a card above the button: "{name} invited you to {group}. You'll join after setup." The inviter's name appears only because it is part of the link (see FR-05).
 
 ### ON-02 How it works
 **Purpose:** explain the three mechanics before asking for anything. This is a real sequence, so numbered.
@@ -89,14 +96,6 @@ Global states that can appear on any main tab (HM, FR, LT, ST):
 - None of the suggested apps installed: hide "Suggested".
 - Picked 8+: inline note "That's a lot. Fewer apps often works better, but it's your call."
 - System/critical apps (Phone, Settings, this app, launcher, emergency) are not listed.
-
-### ON-04 Daily time (optional, part of step 1)
-**Purpose:** baseline for the "time back" estimate on the recap.
-- Title: "About how long do these apps take each day?"
-- Choices (single select, large radio cards): "Under 1 hour", "1–2 hours", "2–3 hours", "3–4 hours", "More than 4 hours"
-- Body small: "A rough guess is fine. It's only used for your day-30 recap and stays on this phone."
-- Primary: "Continue" · Text: "Skip"
-**States:** skipped → recap shows days kept only, no hours.
 
 ### ON-05 Pair sticker (Step 2 of 4)
 **Purpose:** register one NFC tag's UID as the unlock key.
@@ -212,7 +211,7 @@ Requirements met: shown during normal use, not only in the privacy policy; state
   - "Day 5" – "We remind you the trial is ending."
   - "Day 7" – "{price} is charged. Renews every year until you cancel."
 - Note card (mail icon): "Your letters stay readable, even if you cancel."
-- Legal (bodyMedium, `onSurfaceVariant`, never smaller): "Cancel anytime in Google Play: Profile > Payments & subscriptions > Subscriptions. Cancel at least 24 hours before day 7 to avoid the charge." Links: "Terms", "Privacy"
+- Legal (bodyMedium, `onSurfaceVariant`, never smaller): "Cancel anytime in Google Play: Profile > Payments & subscriptions > Subscriptions. Cancel before the trial ends to avoid the charge." Links: "Terms", "Privacy"
 - Primary: "Start 7-day free trial" → Play Billing sheet
 **States:**
 - Loading price: plan card shows a skeleton for the price; timeline says "Your yearly price is charged…"; Primary disabled with spinner "Loading price…". Never show a hard-coded price.
@@ -240,7 +239,7 @@ Requirements met: shown during normal use, not only in the privacy policy; state
 **Purpose:** where am I, what's today's one action.
 - Date (bodyMedium): "{weekday}, {date}"
 - Title (displaySmall): "Day {n} of 30" (TB: "Day 18 of 30")
-- Chips: "{kept} days kept" (check, mustard) · "{run}-day run" (outlined; hidden when run is 0)
+- Chip: "{kept} days kept" (check, mustard). No run/streak chip: a missed day doesn't reset anything.
 - Check-in card: "How did today go?" / "One tap. Honest is better than perfect." / small Primary "Check in"
 - Calendar card: "Your 30 days" / "{start} to {end}" / grid / legend "Kept", "Missed", "Today"
 - Status card: lock icon "{n} apps locked" / "Your sticker is in the {location}" (or "Tap your sticker to unlock") + up to 3 friend avatars (taps to Friends)
@@ -248,7 +247,7 @@ Requirements met: shown during normal use, not only in the privacy policy; state
 - Bottom nav: Today, Friends, Letters, Settings
 **States:**
 - **Checked in (kept):** card becomes one row with check: "Checked in. Sleep well." (after 18:00) / "Checked in. Nice." (before 18:00). Text action "Change".
-- **Missed yesterday (first open of the day):** a calm card above check-in, moon icon: "Yesterday got away from you. That happens. Today is day {n}, and it counts just as much." Action: "Okay". Run chip hidden; chip shows "New run starts today" in place of the run for that day.
+- **Missed yesterday (first open of the day):** a calm card above check-in, moon icon: "Yesterday got away from you. That happens. Nothing resets: today is day {n}, and it counts just as much." Action: "Okay".
 - **Day 1:** calendar shows one ring; chips replaced by "Day one. Welcome." Check-in copy: "Check in tonight to mark your first day."
 - **Unlocked right now:** status card becomes open-lock icon (mustard) "Unlocked for {m} more minutes" / "Locks again at {time}" + Text "Lock now".
 - **Emergency wait running:** status card: key icon "Emergency unlock in {h} h {m} min" / "Apps stay locked until then" → EM-02.
@@ -318,22 +317,25 @@ Requirements met: shown during normal use, not only in the privacy policy; state
 ### EM-01 Intro (bottom sheet from BL-01, also Settings > Sticker)
 - Title: "Emergency unlock"
 - Body: "Need your apps without the sticker? You can, after a 24-hour wait. The wait gives a hard evening time to pass."
-- Bullets: "Your apps open for 24 hours when the wait is over." / "You can cancel anytime." / "Lost your sticker? Pairing a new one in Settings is quicker."
+- Bullets: "When the wait is over, you get one unlock without your sticker: {duration}, like a sticker tap." / "You can cancel anytime." / "Lost your sticker? Pairing a new one in Settings is quicker."
 - Primary: "Start the 24-hour wait" · Text: "Not now"
 
 ### EM-02 Waiting
 
 - Title bar: "Emergency unlock"
 - Key icon + "Ready in" / "{h} h {m} min"
-- Body: "Tomorrow at {time} your apps unlock for 24 hours. You won't need your sticker. Tap it anytime to lock them again."
+- Body: "Tomorrow at {time} you can unlock once for {duration}, without your sticker. Then your apps lock again as usual."
 - Body (muted): "Lost the sticker? You can pair a new one anytime in Settings, and skip the wait."
 - Card: "While you wait" / "If it's just a hard evening, that's normal around day {n}. Your sticker is still in the {location}."
 - Tonal: "Cancel the request" → confirm toast "Request cancelled. Blocking continues as normal." · Text: "Keep waiting"
 
 ### EM-03 Ready
-- Notification: "Your emergency unlock is ready" / "Your apps are open until {time} tomorrow."
-- Screen: title "Your apps are open", body "Until {time} tomorrow. Tap your sticker anytime to lock them again. The day still counts if you check in."
-- Primary: "Okay"
+- Notification: "Your emergency unlock is ready" / "Open the app to unlock once for {duration}." Action "Open".
+- Screen: key icon, title "Your emergency unlock is ready", body "Unlock once for {duration}, without your sticker. After that, your apps lock again as usual.", note "It stays ready until you use it."
+- Primary: "Unlock for {duration}" → BL-02 countdown with title "Emergency unlock: {duration}" and chip "Used your emergency unlock"; Primary there is "Done".
+- Text: "Save it for later" (the ready unlock waits; using it later needs no new wait).
+- The window starts only when the user taps, so a wait that ends at night isn't wasted. One emergency unlock per wait; another one needs a new 24-hour wait.
+- A missed day isn't caused by using it; the day counts if the user checks in "Kept it" or "Mostly".
 
 ---
 
@@ -356,9 +358,9 @@ Privacy rule shown wherever relevant: "Friends see your day and days kept. Never
 
 ### FR-03 Invite
 - Title: "Invite your people" / "Send the link, or read out the code. Up to 4 people can join {group}."
-- Code card: "Invite code" / "K7M 2QX", small Outlined "Copy code" + small Tonal "Share link"; snackbar "Invite code copied"
+- Code card: "Invite code" / "Expires {date}" (clock icon) / "K7M 2QX", small Outlined "Copy code" + small Tonal "Share link", Text "Get a new code" (refresh icon). Copy → snackbar "Invite code copied". New code → snackbar "New code ready. The old one no longer works."
 - Primary: "Share invite link" (system share sheet). Share text: "I'm doing a 30-day reset from doomscrolling. Join my group: {link} (code {code})"
-- Notes (icons): "Codes work for 7 days." / "Friends see your day and days kept. Never your letter or apps."
+- Notes (icons): "Codes work for 7 days. Anyone in the group can get a new one; the old code then stops working." / "Friends see your day and days kept. Never your letter or apps."
 - Text: "Done"
 
 ### FR-04 Join with a code
@@ -366,27 +368,33 @@ Privacy rule shown wherever relevant: "Friends see your day and days kept. Never
 - Helper: "Letters and numbers. No 0, O, 1, I or L."
 - Six-box input (uppercase, auto-advance, paste-aware). TB per box: "Character 1 of 6".
 - Primary: "Join" (enabled at 6 chars)
-**States:** checking → button shows progress "Checking…"; invalid: "That code doesn't match a group. Check the letters and try again."; expired: "This code has expired. Ask {name} for a new one." (if name known) / "Ask for a new code."; group full: "This group is full (5 people)."; already in a group: "You're already in a group. Leave it first in Friends > Group settings."; offline: banner "You're offline. Connect to join a group." and Join disabled. Error boxes turn `error`; invalid shows Primary "Try again", expired/full/already show Tonal "Back to Friends".
+**States:** checking → button shows progress "Checking…"; invalid: "That code doesn't match a group. Check the letters and try again."; expired: "This code has expired. Ask {name} for a new one." (if name known) / "Ask for a new code."; group full: "This group is full (5 people)."; already in 3 groups: "You're in 3 groups already. Leave one to join another."; offline: banner "You're offline. Connect to join a group." and Join disabled. Error boxes turn `error`; invalid shows Primary "Try again", expired/full/already show Tonal "Back to Friends".
 
 ### FR-05 Join preview (from link or code)
-- Label (tertiary): "{name} invited you". Title: "Join {group}?"
-- Member avatars and names, "{n} people, each on their own 30 days"
-- Field: "Your name in this group"
-- Body small: privacy rule.
+A non-member sees only the group name and the number of members. No member names, no avatars, no days.
+- Label (tertiary), **link only**: "{inviter} invited you". Invite links carry the inviter's display name in that group, because the inviter chose to share it. Codes carry nothing, so the label is dropped.
+- Title: "Join {group}?"
+- Line (people icon): "{n} people, each on their own 30 days"
+- Field: "Your name in this group", helper "First name or nickname. Only this group sees it."
+- Privacy line (eye icon): "They'll see your day and days kept. Never your letter or apps. You'll see who's in the group after you join."
 - Primary: "Join group" · Text: "Not now"
+**States:** same errors as FR-04 (expired, full, already in 3 groups, offline) when the link is opened.
 
 ### FR-06 Group
-
-- Title: "{group}" / "{n} people, each on their own 30 days"
-- Invite card (hidden when 5 members): code + copy + "Share link"
+Users can be in **up to 3 groups**. Each group is separate: its members see only that group, and your display name can differ per group.
+- Tab title: "Friends"; overflow menu "Group settings" (rename, leave this group) acts on the selected group.
+- **Group switcher** (only when in 2+ groups): a row of chips under the title, one per group; the selected chip is tonal with a check icon (never color alone). TalkBack: tab list "Your groups, 2 of 3".
+- Group line: "{group}. {n} people, each on their own 30 days." / "{group}. 5 people, the group is full." / "{group}. Just you so far."
+- "Start or join another group" entry (plus icon, "{n} of 3") under the member list while in fewer than 3 groups → FR-09. Hidden at 3.
+- Invite card (hidden when 5 members): "Invite more people" / code / "Expires {date}" / "Copy code" + "Share link" / Text "Get a new code"
 - Member rows (you first, then by name):
   - Checked in: "{name}" / "Day {d}, {k} days kept" / badge "Checked in"
   - Not yet: badge "Not yet"
   - Missed yesterday: moon + "Missed yesterday. A kind word helps." + small Outlined "Send encouragement"
   - Finished: badge "Day 30 done" (mustard check)
   - Paused (sub ended / blocking off): badge "Paused"
+  - Reset ended (ST-11): badge "Reset ended" (pause icon), no day shown
 - Footer: eye icon + privacy rule
-- Overflow menu: "Group settings" (rename, leave group)
 **States:** loading: skeleton rows from cached data first; offline: cached data + banner "You're offline. Showing the last update from {time}."; error: "Couldn't load your group. Pull down to try again."; you're the only member: subtitle "Just you so far", invite card enlarged: "Waiting for friends to join" / "Share the code or link. It works for 7 days." + big code + "Copy code" / "Share link".
 
 ### FR-07 Send encouragement (bottom sheet)
@@ -394,12 +402,22 @@ Privacy rule shown wherever relevant: "Friends see your day and days kept. Never
 - Preset options (radio cards): "Thinking of you." / "Tomorrow's a fresh page." / "Proud of you for still being here." / "Walk to that drawer. You've got this."
 - Primary: "Send" → snackbar "Sent to {name}"
 - Footnote: "One kind word per friend per day." After sending, the button reads "Sent today" (disabled).
+- Under Send: "{name} will see it next time they open the app." Delivery is not instant: kind words are stored and shown when the friend's app next syncs (on open, or the next background sync). The "{name} sent you a kind word" notification fires at that sync.
 - Received notification: "{name} sent you a kind word" / "“Tomorrow's a fresh page.”"
 
 ### FR-08 Leave group (dialog)
 - "Leave {group}?" / "Your friends will no longer see your progress. You can rejoin with a new code." / Text "Cancel" · Text (error color) "Leave group"
 
 ---
+
+### FR-09 Start or join another group (bottom sheet)
+- Title: "Start or join another group" / "You're in {n} of 3 groups."
+- Options: "Start a group" / "Name it and invite up to 4 people." → FR-02; "Join with a code" / "Six characters from a friend." → FR-04
+- Footnote (eye icon): "Each group sees only your day and days kept, under the name you choose for that group."
+- Text: "Cancel"
+
+### Home avatars across groups
+The Today status card shows up to 3 friend avatars from **all** your groups: friends who checked in today first, then most recently active; a person in two of your groups appears once. Tapping opens Friends on the group of the first avatar.
 
 ## 8. Letters tab
 
@@ -430,10 +448,10 @@ Privacy rule shown wherever relevant: "Friends see your day and days kept. Never
 
 - Title bar: "Your recap"
 - Segmented control "Story" / "Square" above the card; square adds "Square fits feeds and messages."
-- Card (9:16 or 1:1 preview, always night colors): "30-Day Reset" / "{start} to {end}" / "{kept} / 30" "days kept" / "{hours} hours" "back, about" / 30-cell mini calendar / cut-paper hills.
+- Card (9:16 or 1:1 preview, always night colors): "30-Day Reset" / "{start} to {end}" / "{kept} / 30" "days kept" / 30-cell calendar (kept filled, missed outlined) / cut-paper hills. No time estimate in v1.
 - Primary: "Share" (share sheet with PNG) · Outlined: "Save image" (MediaStore; snackbar "Saved to Photos")
 - Footnote: "Your letter is never on the card."
-**States:** baseline skipped → hours line hidden, kept number larger. Hours = (baseline midpoint − 15 min average unlocked time) × kept days, rounded down to whole hours; shown only if ≥ 1.
+**States:** none beyond story/square.
 
 ### D30-04 What next
 - Title: "What's next?" / "You kept {kept} of 30 days. Whatever you choose, it was worth it."
@@ -446,7 +464,7 @@ Privacy rule shown wherever relevant: "Friends see your day and days kept. Never
 
 ### ST-01 Settings
 Sections and rows (each row 56–72 dp, title + supporting text):
-- **Your reset**: "Unlock duration" / "{15 minutes}" · "Blocked apps" / "{4} apps" · "Sticker" / "Paired. In the {location}" · "Reminders" / "Every day at {21:00}"
+- **Your reset**: "Unlock duration" / "{15 minutes}" · "Blocked apps" / "{4} apps" · "Sticker" / "Paired. In the {location}" · "Reminders" / "Every day at {21:00}" · "End my reset" / "Stops blocking for good, after a 24-hour wait" (during the wait: "Ends in {h} h {m} min")
 - **Appearance**: "Theme" / "Match system" (Match system, Day, Night)
 - **Subscription**: "Plan" / "Yearly, renews {date}" or "Free trial, ends {date}" or "Not subscribed"
 - **Privacy**: "Privacy policy" · "Accessibility permission" / "On, used only to notice which app is open"
@@ -483,7 +501,7 @@ Sections and rows (each row 56–72 dp, title + supporting text):
 
 ### ST-07 Account and data
 - Cards: "On this phone" / "Your letter, check-ins, notes and app list." and "On our server" / "Your group name, display name, day and days kept, so friends can see them."
-- Rows: "Export my letters" (PDF/text via share sheet), "Leave my group", "Delete my data".
+- Rows: "Export my letters" (PDF/text via share sheet), "Your groups" / "{names} ({n} of 3)" (opens Friends; leave a group from its Group settings), "Delete my data".
 
 ### ST-08 Delete my data (confirm screen)
 - Title: "Delete everything?"
@@ -502,6 +520,27 @@ Screen "Privacy, in plain words" with four cards (phone, server, never collected
 
 ---
 
+### ST-11 End my reset
+**Purpose:** let someone stop for good, honestly, with the same 24-hour friction as an emergency unlock.
+- Top bar: "End my reset". Icon tile (pause, tertiary container).
+- Title: "End your reset?"
+- Body: "After a 24-hour wait, blocking stops for good and your 30 days end here. Stopping is allowed. It just isn't instant."
+- Points: "Blocking stays on during the wait. You can cancel anytime." / "Your letters stay readable. Your sealed letter still opens on {letter date}." / "Your calendar keeps every day you kept." / "Your groups see “Reset ended” instead of your day."
+- Note: "Your Google Play subscription isn't cancelled. Manage it in Google Play."
+- Primary: "Start the 24-hour wait" · Text: "Keep going"
+
+**Waiting state**
+- "Your reset ends in" / "{h} h {m} min"
+- Body: "Tomorrow at {time} blocking stops for good. Until then, everything works as usual." / "Your letters and calendar stay, always."
+- Card: "Changed your mind?" / "That's fine. Cancel and carry on from day {n}, as if nothing happened."
+- Tonal: "Cancel and keep going" (snackbar "Your reset continues.") · Text: "Keep waiting"
+- Today status card meanwhile: hourglass "Your reset ends in {h} h {m} min" / "Blocking stays on until then" / Text "Cancel".
+
+**After the wait (HM-01 "reset ended")**
+- Title "Reset ended", chip "{kept} days kept", neutral banner "You ended your reset on {date}. Blocking is off. Your letters and calendar are still here." Action "Start a new 30 days".
+- Letter card: "Your letter opens on {date}" / "It stays sealed until then". The day-30 notification still comes on that date.
+- Friends see the badge "Reset ended" (pause icon). Check-in card is hidden.
+
 ## 11. Notifications (channel → copy)
 
 | Channel | When | Title | Text | Action |
@@ -509,10 +548,10 @@ Screen "Privacy, in plain words" with four cards (phone, server, never collected
 | Check-in reminder | Daily at chosen time, if not checked in | "How did today go?" | "One tap to check in." | "Check in" (opens HM-02) |
 | Unlocked (ongoing) | While unlocked | "Unlocked until {time}" | "{m} minutes left." | "Lock now" |
 | Relock heads-up | 1 min before relock | "One minute left" | "{app} locks at {time}." | none |
-| Missed day (morning after, max once) | 09:00, only if the user enabled reminders | "A new day" | "Yesterday got away from you. Today is day {n}." | opens Home |
-| Encouragement | When received | "{name} sent you a kind word" | "“{message}”" | opens Friends |
+| Missed day (morning after, max once) | 09:00, only if the user enabled reminders | "A new day" | "Yesterday got away from you. Nothing resets. Today is day {n}." | opens Home |
+| Encouragement | When the app syncs and finds a new kind word (not instant) | "{name} sent you a kind word" | "“{message}”" | opens Friends |
 | Friend joined | When someone joins | "{name} joined {group}" | "You're {n} now." | opens Friends |
-| Emergency ready | After 24 h | "Your emergency unlock is ready" | "Your apps are open until {time} tomorrow." | opens EM-03 |
+| Emergency ready | After 24 h | "Your emergency unlock is ready" | "Open the app to unlock once for {duration}." | "Open" (EM-03) |
 | Trial ending | Day 5 of trial | "Your free trial ends in 2 days" | "After that it's {price} per year. Cancel anytime in Google Play." | "Manage" |
 | Day 30 | 07:00 day 30 | "Day 30. Your letter is ready." | "Open it when you have a quiet minute." | opens D30-01 |
 | Blocking stopped | Service disabled | "Blocking is paused" | "The Accessibility permission was turned off." | "Turn back on" |
@@ -521,9 +560,61 @@ No notification ever contains letter text. Max one non-ongoing notification per 
 
 ---
 
-## 12. Home-screen widgets
+## 12. App icon and splash
 
-Specs in `design-system.md` section 14; SVGs in `widgets/`.
+- Launcher label: "30-Day Reset" (fits under the icon at default size on 4- and 5-column grids).
+- Icon and splash specs: `design-system.md` sections 12–13; files in `icons/`.
+- The splash shows no text.
+
+## 13. Play Store listing (draft)
+
+- App name: "30-Day Reset: Stop Doomscrolling" (30 chars max; confirm)
+- Short description (80 max): "Thirty evenings, back. Lock your scroll apps; unlock with a walk to a sticker."
+- Screenshot captions: see `design-system.md` section 16.
+- Data safety summary must match ST-09: letters, check-ins and app list stay on the device; group name, display name, day and days kept are stored on the server; no screen content is collected.
+
+---
+
+## 14. Open questions for the owner
+
+Decided and removed from this list: paywall close (X → letters-only mode), missed days (days kept is the main number; nothing resets), the 4:00 a.m. day boundary, the Play-managed 7-day trial, age 18+, the emergency unlock outcome (one normal unlock window), up to 3 groups, and the items moved to "Later".
+
+Still open:
+1. **Price.** $19.99/year is a placeholder; also whether a yearly-only plan suits a 30-day program (monthly or one-time option?).
+2. **Final app name.** "Thirty Evenings" is a candidate; the design keeps "30-Day Reset" everywhere until decided.
+3. **Store listing name.** e.g. "30-Day Reset: Stop Doomscrolling"; needs a trademark check either way.
+4. **Accessibility vs. Usage access** for detecting the foreground app (affects PERM-01 and Play review).
+5. **Letter backup.** Letters stay on the phone, so a lost phone loses them. Add an optional encrypted backup?
+6. **Block-screen line.** Confirm the one-sentence split (ON-08) so the letter stays sealed.
+7. **Sign-in.** Assumed anonymous sign-in plus a display name per group, no email.
+8. **Inviter name in links.** FR-05 shows "{name} invited you" only for links. Confirm the link may carry the inviter's display name, or drop the label everywhere.
+9. **Ending early and the letter.** Designed: after "End my reset", the sealed letter still opens on its original date. Or should it open right away?
+10. **Icon direction** (paper calendar + sticker) and **dynamic color off**: confirm.
+
+---
+
+## Appendix: Later (not in v1)
+
+Designed, then moved out of v1. Kept for a later release; none of it is in the v1 flows above. Mockups are in the "Later: not in v1" section at the end of `mockups.html`.
+
+- **ON-04 Daily time** (was an optional question in step 1; step numbering is unchanged, still 1–4 of 4)
+- **"Hours back" on the recap** (v1 recap shows days kept only)
+- **Home-screen widgets** (Glance) and their SVGs in `widgets/`
+- **Quick settings tile** "Lock now"
+
+### ON-04 Daily time (later)
+**Purpose:** baseline for the "time back" estimate on the recap.
+- Title: "About how long do these apps take each day?"
+- Choices (single select, large radio cards): "Under 1 hour", "1–2 hours", "2–3 hours", "3–4 hours", "More than 4 hours"
+- Body small: "A rough guess is fine. It's only used for your day-30 recap and stays on this phone."
+- Primary: "Continue" · Text: "Skip"
+**States:** skipped → recap shows days kept only.
+If brought back, it feeds a recap line "{hours} hours back, about" = (baseline midpoint − average unlocked time) × kept days, rounded down, shown only if ≥ 1.
+
+
+### Home-screen widgets (later)
+
+Specs in `design-system.md` appendix "Later"; SVGs in `widgets/`.
 
 | Widget | State | Copy |
 |---|---|---|
@@ -539,40 +630,10 @@ Specs in `design-system.md` section 14; SVGs in `widgets/`.
 
 Subscription ended: widgets keep showing the day and calendar; Lock status shows "Paused" / "Blocking is off".
 
-## 13. Quick settings tile
+### Quick settings tile (later)
 
 - Label "Lock now", brand glyph icon.
 - Unlocked: active, subtitle "Unlocked, {m} min". Tap = lock immediately (same as "Lock now" in the notification).
 - Locked: inactive, label "Locked", subtitle "Tap your sticker". Tap opens the app on Today.
 - Not set up / blocking off: unavailable state, subtitle "Not set up".
 
-## 14. App icon and splash
-
-- Launcher label: "30-Day Reset" (fits under the icon at default size on 4- and 5-column grids).
-- Icon and splash specs: `design-system.md` sections 12–13; files in `icons/`.
-- The splash shows no text.
-
-## 15. Play Store listing (draft)
-
-- App name: "30-Day Reset: Stop Doomscrolling" (30 chars max; confirm)
-- Short description (80 max): "Thirty evenings, back. Lock your scroll apps; unlock with a walk to a sticker."
-- Screenshot captions: see `design-system.md` section 16.
-- Data safety summary must match ST-09: letters, check-ins and app list stay on the device; group name, display name, day and days kept are stored on the server; no screen content is collected.
-
----
-
-## 16. Open questions for the owner
-
-1. **Accessibility vs. UsageStats.** Foreground-app detection could use `UsageStatsManager` (Usage access) plus an overlay instead of an AccessibilityService. It avoids the strictest Play review path but polls and is less instant. Design for PERM-01 assumes Accessibility; a Usage-access variant needs a different disclosure screen.
-2. **What counts as a missed day?** v1 design: self-reported check-in ("Kept it / Mostly / Missed today"); no check-in by the 4:00 a.m. boundary = missed. Should app usage (e.g. many unlocks) ever mark a day as missed automatically? Recommendation: no.
-3. **Day boundary at 4:00 a.m.** OK, or midnight?
-4. **Emergency unlock outcome.** Design: after 24 h, apps open for 24 h, re-lock on sticker tap; the day still counts if checked in. Alternative: unlock for one unlock-duration only.
-5. **Paywall placement and pricing.** Design shows it after permissions (before Home) with a closable X leading to letters-only mode. Is a yearly-only plan right for a 30-day program, or add monthly / one-time "single reset"? Trial length 7 days assumed; price is a placeholder from Play Billing.
-6. **Letter storage.** Design promises the letter stays on the phone. That means a lost phone loses the letter. Add optional encrypted backup?
-7. **Block-screen line.** Design has the user pick one sentence (ON-08) so the letter stays sealed. Confirm this split.
-8. **Time-back estimate.** Uses an onboarding baseline guess. Accept "about" estimates, or read real usage via Usage access?
-9. **Sign-in.** Friend groups need an identity. Assumed Firebase anonymous auth + display name per group, no email. Confirm.
-10. **Dynamic color.** Off by design. Confirm.
-11. **Widget typography.** Glance can only use system fonts. Accept system serif for the widget day number, or render it as a bitmap with Young Serif?
-12. **Store name.** "30-Day Reset: Stop Doomscrolling" vs. plain "30-Day Reset"; also check for trademark conflicts with similar names.
-13. **Icon direction.** The new mark (paper calendar + sticker) replaces the sticker-with-arcs idea because that read as a Wi-Fi symbol. OK to proceed?

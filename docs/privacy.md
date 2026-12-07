@@ -11,7 +11,7 @@
 | Check-in history, mood, unlock events, emergency requests | Encrypted DB | **Never** | User | same |
 | Foreground app package (blocking) | Memory only, not stored | **Never** | — | — |
 | Anonymous Firebase uid | Firebase Auth + device | Yes (if groups used) | Group members see it in `memberIds` | Delete my data |
-| Display name, startDate, currentDay, daysKept, run, lastCheckIn, status | Firestore member doc | Yes (if groups used) | Members of that group | Leave group / Delete my data |
+| Display name, startDate, currentDay, daysKept, lastCheckIn, status | Firestore member doc | Yes (if groups used) | Members of that group | Leave group / Delete my data |
 | Group name, current invite code, member uids | Firestore group doc | Yes (if groups used) | Members of that group | Last member leaving |
 | Invite preview: group name, member count, expiry | Firestore invite doc | Yes (if groups used) | Anyone who has the code, for 7 days | New code / expiry cleanup / last member leaving |
 | Encouragement: sender uid, recipient uid, preset number, date | Firestore cheer doc | Yes (if used) | The recipient | Recipient after reading / leaving |
@@ -37,7 +37,7 @@ If offline: do local wipe immediately, keep a "pending server deletion" flag in 
 Web fallback: `firebase/hosting/public/delete-account/` (email request, owner handles manually within 30 days).
 
 ## Data safety form (draft answers. Owner confirms in Play Console)
-- **Data collected:** Personal info → Name (display name; optional, only for groups). App activity → Other actions (current day, days kept, run, status, check-in time, preset encouragements; optional, only for groups). App info and performance → none. Device or other IDs → Firebase uid (treat as "Device or other IDs" / user IDs; confirm against current Play definitions).
+- **Data collected:** Personal info → Name (display name; optional, only for groups). App activity → Other actions (current day, days kept, status, check-in time, preset encouragements; optional, only for groups). App info and performance → none. Device or other IDs → Firebase uid (treat as "Device or other IDs" / user IDs; confirm against current Play definitions).
 - **Purpose:** App functionality (friend groups). Not for analytics, ads or personalisation.
 - **Shared with third parties:** No (Google Firebase is a service provider processing on our behalf).
 - **Encrypted in transit:** Yes (Firebase uses TLS).

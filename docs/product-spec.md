@@ -25,14 +25,14 @@
 - **End my reset:** in Settings. Also starts a 24-hour wait, then stops blocking for good. Letters stay. Can be cancelled during the wait.
 - **Daily check-in:** one tap ("How did today go?": Kept it / Mostly / Missed today, optional note). Local reminder at a time the user picks (WorkManager / inexact alarm, no server push).
 - **Day boundary:** a program day ends at **4:00 a.m.** local time, so a 1 a.m. check-in counts for the evening before (`ProgramDay.DAY_BOUNDARY_HOUR`).
-- **Progress screen:** day X of 30, **days kept** (the main number), the current run, calendar of check-ins, unlock count (local only).
-- **Missed day:** supportive copy. A missed day resets nothing: "day X of 30" keeps counting and "days kept" simply doesn't grow. The current run is hidden after a miss instead of showing 0.
+- **Progress screen:** day X of 30, **days kept** (the main number), calendar of check-ins, unlock count (local only). No streak counter.
+- **Missed day:** supportive copy. A missed day resets nothing: "day X of 30" keeps counting and "days kept" simply doesn't grow.
 
 ### Friend groups
 - 2–5 people. Create a group (name, 1–30 characters) → share an invite link `https://<host>/join/<CODE>` or the 6-character code.
 - **Invite codes expire after 7 days.** Any member can make a new code; the old one stops working.
 - **Before joining**, someone with a code sees only the group name and the number of members. No names.
-- Each member sees every member's display name (1–20 characters), current day, days kept, current run, last check-in and status (checked in, not yet, missed yesterday, paused, day 30 done). Nothing else: never letters, app lists or unlock counts.
+- Each member sees every member's display name (1–20 characters), current day, days kept, last check-in and status (checked in, not yet, missed yesterday, paused, day 30 done). Nothing else: never letters, app lists or unlock counts.
 - **Encouragement:** members can send another member one preset kind word per day, from a fixed list. No free text, no conversations. It shows up when the recipient's app next syncs (no server push in v1).
 - A user can be in **up to 3 groups**. Leave anytime.
 
@@ -71,7 +71,7 @@
 ## Decisions (2026-12-07)
 | # | Topic | Decision |
 |---|---|---|
-| Q1 | Missed day | Resets nothing. "Days kept" is the main number; the current run is shown only while it's running. |
+| Q1 | Missed day | Resets nothing. "Days kept" is the main number. No streak counter anywhere. |
 | Q2 | Emergency unlock | After the 24-hour wait: one normal unlock window. Separate "End my reset" in Settings, also behind 24 hours. |
 | Q3 | Trial | Play-managed 7-day free trial on the yearly base plan. |
 | Q4 | Access lapses | Letters-only mode (see Payments). |

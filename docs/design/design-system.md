@@ -1,7 +1,7 @@
 # 30-Day Reset: Design System v1
 
 Status: draft for owner review. Target: Android, Jetpack Compose, Material 3.
-Companion files: `screens.md` (every screen, flow and string), `core/designsystem/src/main/kotlin/com/thirtydayreset/core/designsystem/*.kt` (theme code), `mockups.html` (visual reference).
+Companion files: `screens.md` (every screen, flow and string), `compose/*.kt` (theme code), `mockups.html` (visual reference).
 
 ---
 
@@ -43,17 +43,19 @@ The promo film shows cut paper at night, lit by one warm lamp. The product keeps
 | Block screen, repeated opens (3rd time in 10 min) | "Back again? That's okay. The sticker's still where you left it." |
 | Unlock success | "Unlocked for 15 minutes" · "Locks again at 21:58. We'll give you a heads-up one minute before." |
 | Relock warning (notification) | "One minute left. Short videos locks at 21:58." |
-| Missed day (home banner, next morning) | "Yesterday got away from you. That happens. Today is day 18, and it counts just as much." |
+| Missed day (home banner, next morning) | "Yesterday got away from you. That happens. Nothing resets: today is day 18, and it counts just as much." |
 | Missed day (check-in answer) | "Thanks for being honest. A missed day is part of 30 days, not the end of them." |
 | Friend missed a day | "Missed yesterday. A kind word helps." · Button: "Send encouragement" |
 | Encouragement presets | "Thinking of you." · "Tomorrow's a fresh page." · "Proud of you for still being here." · "Walk to that drawer. You've got this." |
 | Emergency unlock, intro | "Need your apps without the sticker? You can, after a 24-hour wait. The wait gives a hard evening time to pass." · Primary: "Start the 24-hour wait" · Secondary: "Not now" |
-| Emergency unlock, waiting | "Ready in 23 h 52 min" · "Tomorrow at 21:42 your apps unlock for 24 hours." |
-| Emergency unlock, ready | "Your emergency unlock is ready. Your apps are open until 21:42 tomorrow. Tap your sticker anytime to lock them again." |
-| Paywall | "Try it free for 7 days" · "7 days free, then $19.99 per year. Renews every year until you cancel." · "Cancel anytime in Google Play: Profile > Payments & subscriptions > Subscriptions." · "Your letters stay readable, even if you cancel." |
+| Emergency unlock, waiting | "Ready in 23 h 52 min" · "Tomorrow at 21:42 you can unlock once for 15 minutes, without your sticker. Then your apps lock again as usual." |
+| Emergency unlock, ready | "Your emergency unlock is ready" · "Unlock once for 15 minutes, without your sticker." · Primary: "Unlock for 15 minutes" · Text: "Save it for later" |
+| End my reset | "End your reset?" · "After a 24-hour wait, blocking stops for good and your 30 days end here. Stopping is allowed. It just isn't instant." · Primary: "Start the 24-hour wait" · Text: "Keep going" |
+| Encouragement sent | "Jonas will see it next time they open the app." |
+| Paywall | "Try it free for 7 days" · "7 days free, then $19.99 per year. Renews every year until you cancel." · "Cancel anytime in Google Play: Profile > Payments & subscriptions > Subscriptions. Cancel before the trial ends to avoid the charge." · "Your letters stay readable, even if you cancel." (Trial is a Play-managed free trial; closing the paywall leads to letters-only mode.) |
 | Day 30 | "Day 30" · "Your letter is here" · after reading: "You kept 28 of 30 days. Thirty days ago you wrote this. Today you get to answer it." |
 | Check-in reminder | "How did today go? One tap to check in." |
-| Empty friends | "Doing this with a friend helps. Invite up to 4 people. They'll see your day and days kept, never your letter or apps." |
+| Empty friends | "Better with a friend" · "Invite up to 4 people. You'll each see each other's day and days kept, never letters or apps." (You can be in up to 3 groups.) |
 
 ---
 
@@ -117,7 +119,7 @@ Why secondary is sage, not mustard: Material uses `secondaryContainer` for selec
 
 ### 3.3 Extended (app-specific) colors
 
-Provided via `LocalResetColors` in `core/designsystem/.../Color.kt`.
+Provided via `LocalResetColors` in `compose/Color.kt`.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
@@ -139,7 +141,7 @@ Provided via `LocalResetColors` in `core/designsystem/.../Color.kt`.
 
 ### 3.4 Computed contrast (WCAG 2.1)
 
-Computed with the WCAG 2.1 relative-luminance formula; rerun `python3 docs/design/tools/contrast.py` after any token change. AA requires 4.5:1 for body text, 3:1 for large text (≥ 24 sp regular or ≥ 18.67 sp bold) and for UI component boundaries/graphics.
+Computed with the WCAG 2.1 relative-luminance formula; rerun `python3 tools/contrast.py` after any token change. AA requires 4.5:1 for body text, 3:1 for large text (≥ 24 sp regular or ≥ 18.67 sp bold) and for UI component boundaries/graphics.
 
 | Pair | Use | Light | Ratio | Dark | Ratio |
 |---|---|---|---|---|---|
@@ -283,7 +285,7 @@ In dark theme tone does the work (lighter = higher); shadows are nearly invisibl
 - Sizes: 24 dp standard, 18–20 dp inside chips/buttons, 16 dp in badges.
 - Icons with meaning: check (`check`) kept/checked in, crescent moon (`bedtime`) missed/rest, clock (`schedule`) not yet, lock / lock_open, key (`key`) emergency unlock, `nfc` sticker, `qr_code_2` QR fallback, `mail` letter, `group` friends, `today` home, `tune` settings.
 - **Placeholder app icons** in designs and marketing: rounded squares in muted slate, plum, olive and teal with a generic white glyph (play triangle, ring, camera, speech bubble). Never real logos or brand colors (no black/cyan, pink-orange gradient, pure red or orange-red). At runtime the app picker shows each installed app's own launcher icon and label from `PackageManager`; that's the user's own device data.
-- **Brand glyph** (app icon monochrome layer, notification small icon, quick settings tile, widget picker): a paper calendar outline with two binding rings, tilted -8°, and the round sticker on its lower-right corner. The outline stops short of the sticker so both shapes stay separate when tinted. The 24 dp version drops the calendar cells. Don't add arcs or waves around the sticker in the mark: at icon sizes they read as a Wi-Fi symbol. (Ripples are fine in the in-app sticker prompt, where the context is clear.)
+- **Brand glyph** (app icon monochrome layer, notification small icon; later also the quick settings tile and widget picker): a paper calendar outline with two binding rings, tilted -8°, and the round sticker on its lower-right corner. The outline stops short of the sticker so both shapes stay separate when tinted. The 24 dp version drops the calendar cells. Don't add arcs or waves around the sticker in the mark: at icon sizes they read as a Wi-Fi symbol. (Ripples are fine in the in-app sticker prompt, where the context is clear.)
 - Every icon-only control has a `contentDescription`. Decorative icons next to a text label get `contentDescription = null`.
 - Illustrations: flat cut-paper shapes in the four brand colors and pine tints, 1–2 soft drop shadows, no outlines, no gradients except the lamp glow. Mark them decorative for TalkBack unless they carry information.
 
@@ -354,8 +356,8 @@ Labels say exactly what happens. No arrows or chevrons in button labels. Destruc
 - Compact variant (`ThirtyDayStrip`): 30 slim bars in a single row (block screen, recap card). Missed bars are short and outlined; kept bars filled.
 
 ### Streak display (`ProgressHeader`)
-- Date (bodyMedium, `onSurfaceVariant`), "Day 18 of 30" (displaySmall), then chips: "15 days kept" (tertiaryContainer + check) and "5-day run" (outlined).
-- Days kept is the main number; the consecutive run is secondary and is simply omitted (not shown as 0) on the day after a miss. Copy instead: "New run starts today."
+- Date (bodyMedium, `onSurfaceVariant`), "Day 18 of 30" (displaySmall), then one chip: "15 days kept" (tertiaryContainer + check).
+- Days kept is the only progress number. There is no consecutive-run or streak counter in v1, so a missed day never resets anything.
 
 ### Check-in card (`CheckInCard`)
 - Before: "How did today go?" + "One tap. Honest is better than perfect." + small primary "Check in".
@@ -414,6 +416,9 @@ Full-screen activity, no nav bar, `lampGlow` at top, 24 dp margins.
 | Camera viewfinder | Full-bleed, cream frame corners (5 dp, round caps), mustard when a code is found, red-tinted on a wrong code, flash toggle top-right. | ON-06, BL-03 |
 | Skeleton | `skeleton` blocks with radius 8; no shimmer with reduced motion. | PW-01 loading |
 | Progress (linear) | 4 dp, `surfaceContainerHighest` track; `error` color only for deletion. | ST-08 |
+| Group switcher | Chip row (filter chips, height 36) under the Friends title, one chip per group, shown only in 2+ groups; selected = `secondaryContainer` + check icon. Max 3 groups, so it always fits at 390 dp; on narrow screens it scrolls horizontally. Below the member list: text row "Start or join another group" + "{n} of 3" while under 3. | FR-06, FR-09 |
+| Invite card | Code (tabular, tracking .16 em) + "Expires {date}" with clock icon + Copy / Share link + text action "Get a new code". | FR-03, FR-06 |
+| Wait status (24 h) | Icon tile 56 (tertiary container) + "Ready in" / "Your reset ends in" + countdown in displaySmall, one honest sentence, a kind "while you wait" card, Tonal cancel + Text keep waiting. Shared by EM-02 and ST-11. | EM-02, ST-11 |
 | Placeholder app icon | 40 dp rounded square (radius 12) in muted slate, plum, olive, teal, sand, blue, violet or green with a white generic glyph. Mockups and marketing only. | Everywhere apps appear |
 
 ---
@@ -441,7 +446,44 @@ Full-screen activity, no nav bar, `lampGlow` at top, 24 dp margins.
 
 Keep the splash on screen only until the first frame of local data is ready (no network wait). Exit animation: icon scales 1.0 → 1.06 and fades out over 240 ms with emphasized-accelerate easing; with reduced motion, remove it immediately. Pre-Android 12, use the same background color and a centered static icon via the `core-splashscreen` compat library.
 
-## 14. Home-screen widgets (Jetpack Glance)
+## 14. Notifications
+
+| Channel id | Name (user-visible) | Importance | Style |
+|---|---|---|---|
+| `checkin` | Check-in reminders | Default | Standard, action "Check in" |
+| `unlock_ongoing` | Unlock timer | Low, ongoing, silent | Chronometer countdown + determinate progress bar, action "Lock now" |
+| `relock` | Lock-again heads-up | High (heads-up), once per unlock | Standard |
+| `friends` | Friends | Default | Standard; encouragement text in curly quotes. Posted when the app syncs and finds new kind words (not real-time push). |
+| `emergency` | Emergency unlock | High | "Your emergency unlock is ready" / "Open the app to unlock once for {duration}." Action "Open" |
+| `subscription` | Subscription | Default | Action "Manage" (Play deep link) |
+| `day30` | Day 30 | High | Standard |
+| `system` | Blocking status | High | Action "Turn back on" |
+
+Rules: small icon = brand glyph, accent `primary`; app name provided by the system; never put letter text in a notification; one non-ongoing notification per hour at most; quiet hours 22:30–08:00 except the relock heads-up. Exact titles and texts: `screens.md` section 11.
+
+
+## 15. Play Store assets
+
+- **Feature graphic** 1024 × 500 (`store/feature-graphic-1024x500.svg`): pine night scene with the lamp, paper hills, the drawer with the coral sticker and the phone showing "“I want my evenings back.”"; wordmark "30-Day Reset" in Young Serif, "Thirty evenings, back." No price, ranking or award claims; key content kept 80 px from edges.
+- **Screenshots** 1080 × 1920, caption in Young Serif above a real screen, alternating night and day backgrounds:
+  1. "Your own words, when you reach for the scroll" (block screen, night)
+  2. "Unlock with a short walk to your sticker" (pairing, night)
+  3. "Thirty days, on paper" (Today, day)
+  4. "Better with a friend, and always kind" (Friends, day)
+  5. "On day 30, your letter opens" (letter, night)
+- Icon: section 12.
+
+---
+
+## Later (not in v1)
+
+Designed, then moved out of v1 by the owner. Not part of the v1 build. Mockups are at the end of `mockups.html`.
+
+- **Daily time question (ON-04)** and the **"hours back" recap line**: removed. The v1 recap card shows "{kept} / 30 days kept" and the calendar only.
+- **Home-screen widgets** (spec below; SVGs in `widgets/`; `WidgetPalette` in `Color.kt` is unused in v1).
+- **Quick settings tile** (spec below).
+
+### Home-screen widgets (Jetpack Glance), later
 
 Widgets follow the **system** dark setting (not the in-app theme override) using `ColorProvider(day, night)` with `WidgetPalette` in `Color.kt`. Corner radius: `system_app_widget_background_radius` (fallback 24 dp). Padding 18–20 dp. Fonts: Glance text only offers system font families (`FontFamily.Serif`, `FontFamily.SansSerif`, or a named system font), not bundled font files. Use system serif for the big day number and system sans elsewhere; the mockups and SVGs show Young Serif/Manrope as the intent. If the serif matters, render just the day number as a small bitmap with the bundled font (see open questions). Layouts must hold with system fonts and large font scale.
 
@@ -457,30 +499,7 @@ Widgets follow the **system** dark setting (not the in-app theme override) using
 - Accessibility: each widget has a single content description, e.g. "Day 18 of 30, 15 days kept, not checked in today."
 - SVG references: `widgets/widget_{small|medium|lock}_{state}_{night|day}.svg`.
 
-## 15. Notifications and quick settings tile
 
-| Channel id | Name (user-visible) | Importance | Style |
-|---|---|---|---|
-| `checkin` | Check-in reminders | Default | Standard, action "Check in" |
-| `unlock_ongoing` | Unlock timer | Low, ongoing, silent | Chronometer countdown + determinate progress bar, action "Lock now" |
-| `relock` | Lock-again heads-up | High (heads-up), once per unlock | Standard |
-| `friends` | Friends | Default | Standard; encouragement text in curly quotes |
-| `emergency` | Emergency unlock | High | Action "Open" |
-| `subscription` | Subscription | Default | Action "Manage" (Play deep link) |
-| `day30` | Day 30 | High | Standard |
-| `system` | Blocking status | High | Action "Turn back on" |
-
-Rules: small icon = brand glyph, accent `primary`; app name provided by the system; never put letter text in a notification; one non-ongoing notification per hour at most; quiet hours 22:30–08:00 except the relock heads-up. Exact titles and texts: `screens.md` section 11.
+### Quick settings tile, later
 
 **Quick settings tile** (`TileService`, label "Lock now", icon = brand glyph): active state while unlocked, subtitle "Unlocked, 14 min"; tapping locks immediately and shows a toast-free state change. Inactive when locked, subtitle "Tap your sticker". The tile never unlocks anything.
-
-## 16. Play Store assets
-
-- **Feature graphic** 1024 × 500 (`store/feature-graphic-1024x500.svg`): pine night scene with the lamp, paper hills, the drawer with the coral sticker and the phone showing "“I want my evenings back.”"; wordmark "30-Day Reset" in Young Serif, "Thirty evenings, back." No price, ranking or award claims; key content kept 80 px from edges.
-- **Screenshots** 1080 × 1920, caption in Young Serif above a real screen, alternating night and day backgrounds:
-  1. "Your own words, when you reach for the scroll" (block screen, night)
-  2. "Unlock with a short walk to your sticker" (pairing, night)
-  3. "Thirty days, on paper" (Today, day)
-  4. "Better with a friend, and always kind" (Friends, day)
-  5. "On day 30, your letter opens" (letter, night)
-- Icon: section 12.
