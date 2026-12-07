@@ -1,0 +1,15 @@
+{
+  "name": "thirty-day-reset-play-tools",
+  "private": true,
+  "type": "module",
+  "description": "Promotes an existing release between Google Play tracks (used by .github/workflows/promote.yml)",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "promote": "node promote.mjs"
+  },
+  "dependencies": {
+    "@googleapis/androidpublisher": "^42.4.0"
+  }
+}

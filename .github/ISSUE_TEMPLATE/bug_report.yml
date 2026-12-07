@@ -1,0 +1,59 @@
+name: Bug report
+description: Something is broken (from a tester or a developer)
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please don't paste letter text, app lists, or anything personal. Screenshots of the block screen are fine if you crop the letter line.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: And what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Pick Instagram to block
+        2. Tap sticker
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Blocking / block screen
+        - NFC sticker / QR unlock
+        - Emergency unlock
+        - Check-in / streak / progress
+        - Letter / day-30 recap
+        - Friend groups / invites
+        - Paywall / subscription
+        - Reminders / notifications
+        - Onboarding / permissions
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone model and Android version
+      placeholder: Pixel 8, Android 16
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Settings > About in the app
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Blocking engine (if known)
+      options: [accessibility, usagestats, unknown]

@@ -1,0 +1,39 @@
+// On-device data: encrypted Room DB (SQLCipher, key wrapped by Android Keystore) + repositories.
+// MUST NOT depend on Firebase or :core:remote. scripts/check-privacy.sh enforces this.
+plugins {
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
+}
+
+android {
+    namespace = "com.thirtydayreset.core.data"
+    compileSdk = libs.versions.compileSdk.get().toInt()
+    defaultConfig {
+        minSdk = libs.versions.minSdk.get().toInt()
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+room {
+    // Exported schemas are committed; every schema change needs a migration + migration test.
+    schemaDirectory("$projectDir/schemas")
+}
+
+dependencies {
+    implementation(libs.room.runtime)
+    ksp(libs.room.compiler)
+    implementation(libs.sqlcipher.android)
+    implementation(libs.androidx.sqlite)
+    implementation(libs.kotlinx.coroutines.android)
+
+    testImplementation(libs.bundles.unit.test)
+    // SQLCipher is native: DB/encryption tests run on a device (connectedDebugAndroidTest).
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.kotlinx.coroutines.test)
+}

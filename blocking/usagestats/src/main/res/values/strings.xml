@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="blocking_fgs_channel_name">Reset in progress</string>
+    <string name="blocking_fgs_notification_text">Your reset is on. You\'ve got this.</string>
+</resources>

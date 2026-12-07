@@ -1,0 +1,54 @@
+name: Promote
+
+# Moves a release that is already on Play to a higher track (no rebuild, no re-upload).
+# internal -> closed testing (alpha) needs approval in the `play-closed` environment;
+# closed testing -> production needs approval in the `play-production` environment.
+on:
+  workflow_dispatch:
+    inputs:
+      to_track:
+        description: "Target track"
+        required: true
+        type: choice
+        options: [closed-testing, production]
+      version_code:
+        description: "Version code to promote (empty = newest on the source track)"
+        required: false
+        type: string
+      user_fraction:
+        description: "Production only: staged rollout fraction, e.g. 0.2 (empty = 100%)"
+        required: false
+        type: string
+
+concurrency:
+  group: promote
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  promote:
+    name: Promote to ${{ inputs.to_track }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.to_track == 'production' && 'play-production' || 'play-closed' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: scripts/play/package-lock.json
+      - run: npm --prefix scripts/play ci
+      - name: Promote
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PACKAGE_NAME: com.thirtydayreset.app
+          # "alpha" is Play's default closed-testing track. Set the repository variable
+          # PLAY_CLOSED_TRACK if you created a custom closed track instead.
+          FROM_TRACK: ${{ inputs.to_track == 'production' && (vars.PLAY_CLOSED_TRACK || 'alpha') || 'internal' }}
+          TO_TRACK: ${{ inputs.to_track == 'production' && 'production' || (vars.PLAY_CLOSED_TRACK || 'alpha') }}
+          VERSION_CODE: ${{ inputs.version_code }}
+          USER_FRACTION: ${{ inputs.user_fraction }}
+        run: node scripts/play/promote.mjs

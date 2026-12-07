@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">30-Day Reset</string>
+    <!-- All user-facing copy lives in string resources. Tone: encouraging, never shaming.
+         See docs/design/ (voice and tone) once the design pass lands. -->
+</resources>

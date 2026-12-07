@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from docs/design/icons/ic_notification.svg (svg2vectordrawable + fixes, render-checked). Edit the SVG, then regenerate. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="60"
+    android:viewportHeight="60">
+    <group android:translateX="-26" android:translateY="-22">
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="4.4"
+        android:strokeLineCap="round"
+        android:pathData="M69.835 47.634L67.886 33.77a6 6 0 0 0-6.777-5.106l-21.785 3.062a6 6 0 0 0-5.107 6.776l3.897 27.728a6 6 0 0 0 6.777 5.106l9.902-1.391"/>
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="4.4"
+        android:strokeLineCap="round"
+        android:pathData="M41.668 26.852l1.113 7.922m14.731-10.149l1.114 7.922"/>
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M66 52.5a13.5 13.5 0 1 1 0 27 13.5 13.5 0 0 1 0-27z m0 7.2a6.3 6.3 0 1 0 0 12.6 6.3 6.3 0 0 0 0-12.6z"/>
+    </group>
+</vector>

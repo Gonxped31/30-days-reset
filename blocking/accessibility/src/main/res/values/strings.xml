@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="blocking_accessibility_label">30-Day Reset app blocker</string>
+    <!-- Shown by Android on the Accessibility settings page. Must match the in-app disclosure
+         and the store listing description. Draft; owner to approve wording. -->
+    <string name="blocking_accessibility_description">30-Day Reset uses this service only to notice when an app you chose to block is opened, so it can show your block screen. It does not read, collect, or share anything on your screen, and nothing about your app use leaves your phone.</string>
+</resources>

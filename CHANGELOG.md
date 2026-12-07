@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes, newest first. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [SemVer](https://semver.org/).
+
+The release workflow publishes the section matching the tag (`## [X.Y.Z]`) as the GitHub Release notes. Its first 500 characters become the Play Store "What's new" text, so write the top lines for testers and users: short, plain and encouraging. See `docs/release.md`.
+
+## [Unreleased]
+
+### Added
+- Project skeleton: modules, Firestore rules with emulator tests, CI/CD workflows, design system theme, fonts and launcher icon.
+
+<!--
+Template for a release (move items out of Unreleased):
+
+## [0.1.0] - 2026-12-16
+
+First closed-test build.
+- Pick apps to block, pair your sticker, write your day-1 letter.
+- Blocked apps show your block screen; tap your sticker to unlock.
+
+### Fixed
+- …
+-->

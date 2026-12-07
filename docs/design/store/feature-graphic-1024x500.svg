@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 500" width="1024" height="500" role="img" aria-label="30-Day Reset feature graphic">
+      <defs><radialGradient id="fg-glow" cx="780" cy="40" r="520" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#E5B94E" stop-opacity=".35"/><stop offset="1" stop-color="#E5B94E" stop-opacity="0"/></radialGradient>
+      <filter id="fg-sh" x="-10%" y="-20%" width="120%" height="150%"><feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#000" flood-opacity=".35"/></filter></defs>
+      <rect width="1024" height="500" fill="#16302B"/><rect width="1024" height="500" fill="url(#fg-glow)"/>
+      <circle cx="830" cy="96" r="42" fill="#E5B94E"/>
+      <path d="M0 360 C160 320 300 350 470 330 C640 310 820 290 1024 320 L1024 500 L0 500Z" fill="#1C3832" filter="url(#fg-sh)"/>
+      <path d="M0 410 C200 380 380 410 560 392 C740 374 880 380 1024 390 L1024 500 L0 500Z" fill="#203E38" filter="url(#fg-sh)"/>
+      <g filter="url(#fg-sh)"><rect x="600" y="300" width="330" height="120" rx="10" fill="#25443D"/><rect x="614" y="312" width="302" height="96" rx="6" fill="#2C4C45"/><rect x="730" y="352" width="70" height="10" rx="5" fill="#16302B" opacity=".7"/></g>
+      <circle cx="870" cy="358" r="24" fill="#E9785A" filter="url(#fg-sh)"/><circle cx="870" cy="358" r="11" fill="none" stroke="#16302B" stroke-opacity=".3" stroke-width="2.4"/>
+      <g fill="none" stroke="#E5B94E" stroke-linecap="round"><path d="M832 318 a54 28 0 0 1 76 0" stroke-width="3" opacity=".9"/><path d="M816 300 a76 38 0 0 1 108 0" stroke-width="2.4" opacity=".55"/></g>
+      <g filter="url(#fg-sh)" transform="rotate(-9 720 190)"><rect x="660" y="80" width="120" height="200" rx="20" fill="#F3E9D6"/><rect x="670" y="92" width="100" height="176" rx="13" fill="#16302B"/>
+      <text x="681" y="150" font-family="Young Serif, Georgia, serif" font-size="14" fill="#F3E9D6">“I want</text><text x="681" y="170" font-family="Young Serif, Georgia, serif" font-size="14" fill="#F3E9D6">my evenings</text><text x="681" y="190" font-family="Young Serif, Georgia, serif" font-size="14" fill="#F3E9D6">back.”</text></g>
+      <text x="72" y="196" font-family="Young Serif, Georgia, serif" font-size="72" fill="#F3E9D6">30-Day Reset</text>
+      <text x="76" y="252" font-family="Manrope, system-ui, sans-serif" font-weight="600" font-size="28" fill="#C9C2B0">Thirty evenings, back.</text>
+      <text x="76" y="296" font-family="Manrope, system-ui, sans-serif" font-weight="500" font-size="20" fill="#C9C2B0">A sticker, a letter, and a little walk.</text>
+    </svg>

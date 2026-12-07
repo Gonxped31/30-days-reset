@@ -1,0 +1,19 @@
+{
+  "name": "thirty-day-reset-firebase",
+  "private": true,
+  "type": "module",
+  "description": "Firestore security rules tests and Firebase Hosting for 30-Day Reset",
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore --project demo-thirtydayreset \"node --test tests/*.test.mjs\"",
+    "emulators": "firebase emulators:start --only firestore,auth --project demo-thirtydayreset",
+    "serve:hosting": "firebase emulators:start --only hosting --project demo-thirtydayreset"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.4.0",
+    "firebase-tools": "^15.38.1"
+  }
+}

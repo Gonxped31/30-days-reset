@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Join a 30-Day Reset group</title>
+</head>
+<body>
+  <!-- Shown only when the App Link does not open the app (app not installed, or link
+       verification failed). Never put group data on this page: it is public. -->
+  <main>
+    <h1>You're invited to a 30-Day Reset group</h1>
+    <ol>
+      <li><a href="https://play.google.com/store/apps/details?id=com.thirtydayreset.app">Install 30-Day Reset</a></li>
+      <li>Open the app, choose <strong>Join a group</strong>, and enter this code:</li>
+    </ol>
+    <p id="code" style="font-size:2rem;letter-spacing:.3em;font-family:monospace"></p>
+  </main>
+  <script>
+    const code = (location.pathname.split('/')[2] || '').toUpperCase();
+    document.getElementById('code').textContent = /^[A-HJKMNP-Z2-9]{6}$/.test(code) ? code : 'Ask your friend for the 6-character code';
+  </script>
+</body>
+</html>

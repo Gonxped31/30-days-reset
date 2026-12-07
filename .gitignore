@@ -1,0 +1,42 @@
+# --- Secrets & owner-only config (never commit) ---
+google-services.json
+GoogleService-Info.plist
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+.env
+.env.*
+*service-account*.json
+play-publisher*.json
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# --- Android / Gradle ---
+local.properties
+.gradle/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+output-metadata.json
+
+# --- IDE ---
+.idea/
+*.iml
+.vscode/
+.kotlin/
+.DS_Store
+
+# --- Firebase / Node ---
+node_modules/
+firebase/.firebase/
+.firebase/
+*.log
+

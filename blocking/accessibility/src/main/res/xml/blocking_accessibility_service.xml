@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PRIVACY INVARIANT: this service only needs the package name of the window that came to
+     the foreground. Do not add event types, flags, or canRetrieveWindowContent="true".
+     Changing this file requires the checklist in docs/blocking.md and owner review. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagDefault"
+    android:canRetrieveWindowContent="false"
+    android:description="@string/blocking_accessibility_description"
+    android:isAccessibilityTool="false"
+    android:notificationTimeout="100" />

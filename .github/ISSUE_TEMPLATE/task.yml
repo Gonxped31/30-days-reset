@@ -1,0 +1,39 @@
+name: Task / feature
+description: A scoped piece of work, small enough for one PR
+labels: [task]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should be true when this is done? Reference docs/product-spec.md or docs/design/ where relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      placeholder: |
+        - [ ] ...
+        - [ ] Unit tests for ...
+    validations:
+      required: true
+  - type: dropdown
+    id: module
+    attributes:
+      label: Main module
+      multiple: true
+      options: [":app", ":core:designsystem", ":core:data", ":core:remote", ":blocking:*", ":unlock", "firebase/", "docs/", "CI"]
+  - type: dropdown
+    id: milestone
+    attributes:
+      label: Milestone (docs/timeline.md)
+      options: [M0 setup, M1 closed-test build, M2 groups + paywall, M3 launch hardening, Later]
+  - type: checkboxes
+    id: flags
+    attributes:
+      label: Flags
+      options:
+        - label: Touches privacy-sensitive code (blocking, data leaving device, permissions)
+        - label: Needs a design spec from docs/design/
+        - label: Needs owner action (Play Console / Firebase console)
