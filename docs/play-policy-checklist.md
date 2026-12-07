@@ -53,7 +53,7 @@ Draft disclosure (owner to approve):
 - [ ] Auto-renews until cancelled. How to cancel (Play Store → Payments & subscriptions → Subscriptions, deep link `https://play.google.com/store/account/subscriptions?sku=<id>&package=<pkg>`).
 - [ ] Links to terms and privacy policy. Restore purchases.
 - [ ] Clear close/back on the paywall where policy requires it. No misleading UI (e.g. hidden price, fake countdowns).
-- [ ] Subscription product, base plan (yearly), free-trial offer configured (owner).
+- [ ] Subscription product with base plans yearly ($29.99, 7-day free-trial offer) and monthly ($7.99, no offer) configured; converted prices reviewed (owner).
 
 ## 6. Target API and platform
 - [ ] `targetSdk = 36` (meets the Aug 31 2026 requirement for new apps; check the 2027 requirement).
