@@ -56,8 +56,8 @@ data class ResetSpacing(
     val xs: Dp = 8.dp,
     val sm: Dp = 12.dp,
     val md: Dp = 16.dp,
-    val lg: Dp = 20.dp,      // screen side margin (compact)
-    val xl: Dp = 24.dp,      // ritual-screen margin, section gaps
+    val lg: Dp = 20.dp, // screen side margin (compact)
+    val xl: Dp = 24.dp, // ritual-screen margin, section gaps
     val xxl: Dp = 32.dp,
     val xxxl: Dp = 48.dp,
     val screenMargin: Dp = 20.dp,
@@ -105,16 +105,17 @@ val LocalResetMotion = staticCompositionLocalOf { ResetMotion() }
 private fun rememberReducedMotion(): Boolean {
     val context = LocalContext.current
     val resolver = context.contentResolver
-    fun read(): Boolean =
-        Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+
+    fun read(): Boolean = Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
 
     var reduced by remember { mutableStateOf(read()) }
     DisposableEffect(resolver) {
-        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
-            override fun onChange(selfChange: Boolean) {
-                reduced = read()
+        val observer =
+            object : ContentObserver(Handler(Looper.getMainLooper())) {
+                override fun onChange(selfChange: Boolean) {
+                    reduced = read()
+                }
             }
-        }
         resolver.registerContentObserver(
             Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE),
             false,
@@ -133,11 +134,12 @@ fun ResetTheme(
     themeMode: ThemeMode = ThemeMode.System,
     content: @Composable () -> Unit,
 ) {
-    val dark = when (themeMode) {
-        ThemeMode.System -> isSystemInDarkTheme()
-        ThemeMode.Day -> false
-        ThemeMode.Night -> true
-    }
+    val dark =
+        when (themeMode) {
+            ThemeMode.System -> isSystemInDarkTheme()
+            ThemeMode.Day -> false
+            ThemeMode.Night -> true
+        }
     val colorScheme = if (dark) DarkResetColorScheme else LightResetColorScheme
     val extended = if (dark) DarkResetExtendedColors else LightResetExtendedColors
     val reducedMotion = rememberReducedMotion()
@@ -174,15 +176,20 @@ fun ResetTheme(
 /** Convenience accessors, mirroring MaterialTheme.colorScheme etc. */
 object ResetTheme {
     val colors: ResetExtendedColors
-        @Composable @ReadOnlyComposable get() = LocalResetColors.current
+        @Composable @ReadOnlyComposable
+        get() = LocalResetColors.current
     val text: ResetTextStyles
-        @Composable @ReadOnlyComposable get() = LocalResetTextStyles.current
+        @Composable @ReadOnlyComposable
+        get() = LocalResetTextStyles.current
     val spacing: ResetSpacing
-        @Composable @ReadOnlyComposable get() = LocalResetSpacing.current
+        @Composable @ReadOnlyComposable
+        get() = LocalResetSpacing.current
     val motion: ResetMotion
-        @Composable @ReadOnlyComposable get() = LocalResetMotion.current
+        @Composable @ReadOnlyComposable
+        get() = LocalResetMotion.current
     val reducedMotion: Boolean
-        @Composable @ReadOnlyComposable get() = LocalReducedMotion.current
+        @Composable @ReadOnlyComposable
+        get() = LocalReducedMotion.current
 }
 
 /** Returns [millis], or 0 when reduced motion is on. For custom tweens that must disappear entirely. */

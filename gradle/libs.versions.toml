@@ -8,7 +8,8 @@
 
 [versions]
 # --- SDK levels (read by every module's build file) ---
-compileSdk = "37"       # Compose BOM 2026.11 needs compileSdk 37 (release notes mention 37.1; adjust if sync complains)
+compileSdk = "37"
+compileSdkMinor = "1"  # Compose 1.13 libraries require compileSdk 37.1 or later
 targetSdk = "36"        # Android 16, decided in ADR-0001
 minSdk = "26"
 javaTarget = "17"

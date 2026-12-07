@@ -32,12 +32,30 @@ val uploadStoreFile = signingValue("storeFile", "RESET_UPLOAD_STORE_FILE")
 
 android {
     namespace = "com.thirtydayreset.app"
-    compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdk {
+        version =
+            release(
+                libs.versions.compileSdk
+                    .get()
+                    .toInt(),
+            ) {
+                minorApiLevel =
+                    libs.versions.compileSdkMinor
+                        .get()
+                        .toInt()
+            }
+    }
 
     defaultConfig {
         applicationId = "com.thirtydayreset.app" // OWNER DECISION: permanent once published
-        minSdk = libs.versions.minSdk.get().toInt()
-        targetSdk = libs.versions.targetSdk.get().toInt()
+        minSdk =
+            libs.versions.minSdk
+                .get()
+                .toInt()
+        targetSdk =
+            libs.versions.targetSdk
+                .get()
+                .toInt()
         // Release CI passes -Preset.versionCode / -Preset.versionName derived from the git tag.
         versionCode = providers.gradleProperty("reset.versionCode").get().toInt()
         versionName = providers.gradleProperty("reset.versionName").get()

@@ -24,7 +24,10 @@ data class Group(
     val memberIds: List<String>,
 )
 
-data class GroupMember(val uid: String, val status: MemberStatus)
+data class GroupMember(
+    val uid: String,
+    val status: MemberStatus,
+)
 
 interface GroupRepository {
     /** Silent anonymous sign-in; returns the uid. Idempotent. */
@@ -35,11 +38,20 @@ interface GroupRepository {
     fun observeMembers(groupId: String): Flow<List<GroupMember>>
 
     /** Creates a group with a fresh invite code, retrying on collision. Returns the group id. */
-    suspend fun createGroup(name: String, me: MemberStatus): String
+    suspend fun createGroup(
+        name: String,
+        me: MemberStatus,
+    ): String
 
-    suspend fun joinGroup(inviteCode: String, me: MemberStatus): JoinResult
+    suspend fun joinGroup(
+        inviteCode: String,
+        me: MemberStatus,
+    ): JoinResult
 
-    suspend fun updateMyStatus(groupId: String, me: MemberStatus)
+    suspend fun updateMyStatus(
+        groupId: String,
+        me: MemberStatus,
+    )
 
     suspend fun leaveGroup(groupId: String)
 
@@ -48,7 +60,9 @@ interface GroupRepository {
 }
 
 sealed interface JoinResult {
-    data class Joined(val groupId: String) : JoinResult
+    data class Joined(
+        val groupId: String,
+    ) : JoinResult
 
     /** Wrong code, or the group no longer exists. Rules cannot tell these apart to a non-member. */
     data object NotFoundOrFull : JoinResult

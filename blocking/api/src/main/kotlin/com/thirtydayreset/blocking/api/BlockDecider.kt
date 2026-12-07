@@ -3,7 +3,9 @@ package com.thirtydayreset.blocking.api
 sealed interface BlockDecision {
     data object Allow : BlockDecision
 
-    data class Block(val packageName: String) : BlockDecision
+    data class Block(
+        val packageName: String,
+    ) : BlockDecision
 }
 
 /**
