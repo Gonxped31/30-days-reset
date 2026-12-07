@@ -31,7 +31,7 @@
 ### Friend groups
 - 2–5 people. Create a group (name, 1–30 characters) → share an invite link `https://<host>/join/<CODE>` or the 6-character code.
 - **Invite codes expire after 7 days.** Any member can make a new code; the old one stops working.
-- **Before joining**, someone with a code sees only the group name and the number of members. No names.
+- **Before joining**, someone with a code sees only the group name and the number of members. No member names. A shared invite link also shows who sent it (the inviter's display name is part of the link).
 - Each member sees every member's display name (1–20 characters), current day, days kept, last check-in and status (checked in, not yet, missed yesterday, paused, day 30 done). Nothing else: never letters, app lists or unlock counts.
 - **Encouragement:** members can send another member one preset kind word per day, from a fixed list. No free text, no conversations. It shows up when the recipient's app next syncs (no server push in v1).
 - A user can be in **up to 3 groups**. Leave anytime.
@@ -86,6 +86,8 @@
 | D6 | Paywall | Closable, leading to letters-only mode. |
 | D8 | Scope | Daily time, hours back, widgets and quick settings tile move to Later. The system splash (app icon on the background color) stays. |
 | D9 | Lengths | Rules match the design: 30 / 20 characters. |
+| Q12 | Inviter name | Invite links carry the inviter's display name for that group (`https://<host>/join/<CODE>?from=<name>`), so the preview can say "{name} invited you". It lives only in the link the member shares; it isn't stored on the server. Typed codes carry no name. |
+| Q13 | Ending early | After "End my reset", the sealed letter still opens on its original day-30 date. It was written to the person on day 30, and it gives a reason to come back. |
 
 ## Still open
 | # | Question | Notes |
