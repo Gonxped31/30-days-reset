@@ -17,7 +17,7 @@ javaTarget = "17"
 agp = "9.5.3"
 kotlin = "2.3.20"
 ksp = "2.3.6"
-spotless = "8.0.0"
+spotless = "8.12.0"
 ktlint = "1.7.1"
 googleServices = "4.6.0"
 
