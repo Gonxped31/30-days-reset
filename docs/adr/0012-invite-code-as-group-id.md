@@ -1,6 +1,6 @@
 # ADR-0012: The invite code is the group document ID
 
-- Status: Proposed (owner to confirm)
+- Status: Superseded by ADR-0013 (2026-12-07)
 - Date: 2026-12-06
 
 ## Context

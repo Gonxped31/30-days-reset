@@ -12,32 +12,38 @@
 1. Welcome: what the 30 days look like.
 2. **Pick apps to block.** Lists launchable apps (via `<queries>` for launcher intents, no `QUERY_ALL_PACKAGES`). Suggests common ones (TikTok, Instagram, YouTube, Reddit, X, Facebook, Snapchat) if installed. System apps, Settings, Play Store, dialer and this app are not selectable.
 3. **Pair your key.** NFC phones: tap an NTAG213 sticker, then hide it somewhere inconvenient (copy suggests: garage, car, a friend's desk). No NFC (or user prefers): generate a QR code to print and hide. One key per user in v1.
-4. **Write your day-1 letter** to your future self. Stored only on the phone, sealed until day 30. A few lines are picked to show on the block screen (user can choose or the app picks sentences).
+4. **Write your day-1 letter** to your future self. Stored only on the phone, sealed until day 30. The user picks one line from it to show on the block screen; the rest stays sealed.
 5. **Blocking permission.** Prominent disclosure → explicit consent → system Accessibility settings (see `play-policy-checklist.md`). Declining is allowed. The app explains blocking won't work and offers to try again later.
 6. **Notifications permission** (for check-in reminders), asked in context.
-7. **Paywall** (see Payments). Shown after the letter, when the person is invested.
+7. **Paywall** (see Payments). Shown after the permissions, when the person is invested. It has a close button: closing it leads to letters-only mode.
 8. Optional: create or join a friend group.
 
 ### Daily use
 - **Block screen:** opening a blocked app shows a calm full-screen page with a line from the letter, the current day/streak, and "Tap your sticker to unlock". Back/home always work.
 - **Unlock:** tap the paired sticker (NFC reader mode on the block screen) or scan the QR → unlocked for a set time (default 15 min, user picks 5/15/30 at setup). Then it locks again, even if the app is still open.
-- **Emergency unlock:** always available from the block screen. Starts a 24-hour wait with a gentle message. After 24 hours it unlocks (see open question Q2). Can be cancelled during the wait.
-- **Daily check-in:** one tap ("How did today go?" with an optional mood). Keeps the streak. Local reminder at a time the user picks (WorkManager / inexact alarm, no server push).
-- **Progress screen:** day X of 30, streak, calendar of check-ins, unlock count (local only).
-- **Missed day:** supportive copy ("Welcome back. Day 12 is still yours."). Streak rule: see Q1.
+- **Emergency unlock:** always available from the block screen. Starts a 24-hour wait with a gentle message. After 24 hours it grants **one normal unlock window** (the user's unlock duration); the reset continues. Can be cancelled during the wait.
+- **End my reset:** in Settings. Also starts a 24-hour wait, then stops blocking for good. Letters stay. Can be cancelled during the wait.
+- **Daily check-in:** one tap ("How did today go?": Kept it / Mostly / Missed today, optional note). Local reminder at a time the user picks (WorkManager / inexact alarm, no server push).
+- **Day boundary:** a program day ends at **4:00 a.m.** local time, so a 1 a.m. check-in counts for the evening before (`ProgramDay.DAY_BOUNDARY_HOUR`).
+- **Progress screen:** day X of 30, **days kept** (the main number), the current run, calendar of check-ins, unlock count (local only).
+- **Missed day:** supportive copy. A missed day resets nothing: "day X of 30" keeps counting and "days kept" simply doesn't grow. The current run is hidden after a miss instead of showing 0.
 
 ### Friend groups
-- 2–5 people. Create a group (name) → share an invite link `https://<host>/join/<CODE>` or the 6-character code.
-- Each member sees every member's display name, current day, streak, and last check-in. Nothing else: never letters, app lists or unlock counts.
-- A user can be in more than one group (cap: 3 groups, see Q6). Leave anytime.
+- 2–5 people. Create a group (name, 1–30 characters) → share an invite link `https://<host>/join/<CODE>` or the 6-character code.
+- **Invite codes expire after 7 days.** Any member can make a new code; the old one stops working.
+- **Before joining**, someone with a code sees only the group name and the number of members. No names.
+- Each member sees every member's display name (1–20 characters), current day, days kept, current run, last check-in and status (checked in, not yet, missed yesterday, paused, day 30 done). Nothing else: never letters, app lists or unlock counts.
+- **Encouragement:** members can send another member one preset kind word per day, from a fixed list. No free text, no conversations. It shows up when the recipient's app next syncs (no server push in v1).
+- A user can be in **up to 3 groups**. Leave anytime.
 
 ### Day 30
 - The letter unlocks with a small ceremony screen.
-- **Shareable recap card** (image generated on device): days completed, streak, a line the user chooses to include (opt-in; the default card has no letter text). Shared through the Android share sheet.
+- **Shareable recap card** (image generated on device): days kept out of 30 and the 30-day calendar. No letter text. Shared through the Android share sheet.
 - Offer: start another reset (and, later, the 3-month/1-year letters).
 
 ### Payments
-- Free trial, then a **yearly subscription** via Google Play Billing. Hard paywall after the trial (see Q3 for trial mechanics).
+- **Play-managed 7-day free trial** on the yearly base plan, then a **yearly subscription** via Google Play Billing. Price: owner to set (Q5).
+- **Letters-only mode** when someone closes the paywall without starting the trial, or when access lapses: blocking, sticker unlock and friend groups pause (friends see "Paused"); check-ins and letters keep working, and the letter still opens on day 30.
 - **Letters stay readable after a subscription ends.** Only writing new letters is paid.
 - Paywall shows price, period, trial length, renewal and how to cancel (Play policy).
 - v1 checks purchases on device (Billing Library `queryPurchasesAsync`). No server verification.
@@ -48,6 +54,8 @@
 - Privacy policy, terms, subscription management link, app version.
 
 ## Later (not v1)
+- Daily-time question in onboarding and the "hours back" estimate on the recap.
+- Home-screen widgets and the "Lock now" quick settings tile (designs are in `docs/design/` under "Not in v1").
 - 3-month and 1-year letters.
 - Multiple stickers and schedules (e.g. work hours only).
 - Sticker packs (physical product).
@@ -60,31 +68,28 @@
 - Reading or analysing what people look at.
 - Shaming, leaderboards ranking friends against each other, public profiles.
 
-## Open questions (owner to decide; don't implement a guess)
-| # | Question | Proposal |
+## Decisions (2026-12-07)
+| # | Topic | Decision |
 |---|---|---|
-| Q1 | What does a missed day do to the streak? | Streak resets but "day X of 30" keeps counting; one "grace day" per reset keeps the streak. |
-| Q2 | What does the emergency unlock grant after 24h? | One unlock window of the normal length, not ending the reset. Separate "End my reset" in settings, also behind 24h. |
-| Q3 | Trial mechanics: Play-managed free trial (payment method up front, auto-converts) or app-managed trial (no card, then hard paywall)? Length? | Play-managed 7-day trial on the yearly base plan. Simpler, and Play handles eligibility. |
-| Q4 | What happens to an in-progress reset when access lapses (trial ends unpaid, subscription cancelled)? | Blocking and check-ins pause. Letter stays readable and still unlocks on day 30. |
-| Q5 | Price and countries. | Owner. |
-| Q6 | Max groups per user. | 3. |
-| Q7 | Display name rules (real name vs nickname, length). | Nickname, 1–30 chars, chosen when creating/joining a group. |
-| Q8 | Package name / applicationId (permanent once published). | `com.thirtydayreset.app` (placeholder in repo). |
-| Q9 | Minimum age / target audience in Play Console. | 18+ (avoids Families policy). Revisit for 13+. |
-| Q10 | **Day boundary**: when does a program day end? The design uses 4:00 a.m. (a 1 a.m. check-in counts for the evening before). This spec used midnight. | Undecided. Code uses the single constant `ProgramDay.DAY_BOUNDARY_HOUR` (currently 4, matching the approved copy). Changing it is one line. |
+| Q1 | Missed day | Resets nothing. "Days kept" is the main number; the current run is shown only while it's running. |
+| Q2 | Emergency unlock | After the 24-hour wait: one normal unlock window. Separate "End my reset" in Settings, also behind 24 hours. |
+| Q3 | Trial | Play-managed 7-day free trial on the yearly base plan. |
+| Q4 | Access lapses | Letters-only mode (see Payments). |
+| Q6 | Groups per user | Up to 3. |
+| Q7 | Names | Group name 1–30 characters, display name (nickname) 1–20, chosen per group. |
+| Q9 | Audience | 18+. |
+| Q10 | Day boundary | 4:00 a.m. local time. |
+| D1 | Join preview | Group name and member count only. |
+| D2 | Invite codes | Expire after 7 days; any member can make a new one. Replaces "code = group ID" (ADR-0013 supersedes ADR-0012). |
+| D3 | Encouragement | Kept, as preset messages only, one per sender per recipient per day. |
+| D4 | Member fields | Add `daysKept` and `status`. |
+| D6 | Paywall | Closable, leading to letters-only mode. |
+| D8 | Scope | Daily time, hours back, widgets and quick settings tile move to Later. The system splash (app icon on the background color) stays. |
+| D9 | Lengths | Rules match the design: 30 / 20 characters. |
 
-### Design vs. this spec (from `docs/design/screens.md`; owner to reconcile)
-The approved design adds or changes these. Each needs a decision before it's built:
-| # | Design says | Spec/backend today | Impact if adopted |
-|---|---|---|---|
-| D1 | FR-05 **Join preview**: a non-member sees group name, members and avatars before joining | Rules allow reads to members only | Needs a readable preview (e.g. a `get`-only rule for non-members, or a lookup doc). Rules + privacy change |
-| D2 | FR-03/04 **Invite codes expire after 7 days**, "ask for a new code" | Code = group ID (ADR-0012), no expiry, can't rotate | Expiry is enforceable in rules. Issuing a new code needs the lookup-collection alternative in ADR-0012 |
-| D3 | FR-07 **Send encouragement** (preset kind words, one per friend per day, received as a notification) | No messages on the server. No server push in v1 | New server data (sender, recipient, preset id, date) + rules. Delivery only when the recipient's app syncs (no FCM without a server) |
-| D4 | FR-06 shows **"days kept"** (total), **"Missed yesterday"**, **"Paused"**, **"Day 30 done"** | Member doc has `currentDay`, `streak` (consecutive), `lastCheckIn` | Probably add `daysKept` and a `status` field. Rules + data model + Data safety change |
-| D5 | FR-04 "**You're already in a group**": one group per user | Q6 proposed up to 3 | Settles Q6 at 1 if adopted |
-| D6 | PW-01 paywall has a **close X → letters-only mode** | "Hard paywall after trial" | Settles Q3/Q4: lapsed users keep letters, blocking pauses |
-| D7 | EM: after 24 h, apps open **for 24 h** | Q2 proposed one normal unlock window | Settles Q2 if adopted |
-| D8 | ON-04 daily time, "time back" estimate, **home-screen widgets** (Glance), quick-settings tile, splash screen | Not in v1 scope above | Scope: decide which ship by Jan 12 |
-| D9 | Group name 30 chars, display name 20 chars | Rules allow 40 / 30 | Tighten rules to match (no privacy impact) |
-
+## Still open
+| # | Question | Notes |
+|---|---|---|
+| Q5 | Price and countries | Owner. |
+| Q8 | Package name / applicationId (permanent once published) | Placeholder `com.thirtydayreset.app`. Decide with the app name, before the first Play upload. |
+| Q11 | App and store name | Working candidate "Thirty Evenings" (subtitle "Stop Doomscrolling"), pending a Play Store search and trademark check. "30-Day Reset" is used until then. |
