@@ -577,17 +577,14 @@ No notification ever contains letter text. Max one non-ongoing notification per 
 
 ## 14. Open questions for the owner
 
-Decided and removed from this list: paywall close (X → letters-only mode), missed days (days kept is the main number; nothing resets), the 4:00 a.m. day boundary, the Play-managed 7-day trial, age 18+, the emergency unlock outcome (one normal unlock window), up to 3 groups, the items moved to "Later", the inviter's name in invite links (allowed), and the sealed letter after ending early (still opens on its original date).
+Decided and removed from this list: paywall close (X → letters-only mode), missed days (days kept is the main number; nothing resets), the 4:00 a.m. day boundary, the Play-managed 7-day trial, age 18+, the emergency unlock outcome (one normal unlock window), up to 3 groups, the items moved to "Later", the inviter's name in invite links (allowed), the sealed letter after ending early (still opens on its original date), Accessibility service with a Usage-access fallback (ADR-0002), anonymous sign-in with a display name per group (ADR-0006), and the one-line split on ON-08.
 
 Still open:
 1. **Price.** $19.99/year is a placeholder; also whether a yearly-only plan suits a 30-day program (monthly or one-time option?).
 2. **Final app name.** "Thirty Evenings" is a candidate; the design keeps "30-Day Reset" everywhere until decided.
 3. **Store listing name.** e.g. "30-Day Reset: Stop Doomscrolling"; needs a trademark check either way.
-4. **Accessibility vs. Usage access** for detecting the foreground app (affects PERM-01 and Play review).
-5. **Letter backup.** Letters stay on the phone, so a lost phone loses them. Add an optional encrypted backup?
-6. **Block-screen line.** Confirm the one-sentence split (ON-08) so the letter stays sealed.
-7. **Sign-in.** Assumed anonymous sign-in plus a display name per group, no email.
-8. **Icon direction** (paper calendar + sticker) and **dynamic color off**: confirm.
+4. **Letter backup.** Letters stay on the phone, so a lost phone loses them. Add an optional encrypted backup?
+5. **Icon direction** (paper calendar + sticker) and **dynamic color off**: confirm.
 
 ---
 
