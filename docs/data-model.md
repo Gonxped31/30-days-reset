@@ -40,7 +40,6 @@ groups/{groupId}/members/{uid}
   startDate:   string "YYYY-MM-DD"
   currentDay:  int 0–400
   daysKept:    int 0–currentDay
-  run:         int 0–daysKept     # current run; the UI hides it after a miss
   lastCheckIn: timestamp | null
   status:      "active" | "paused" | "done"   # paused = letters-only mode or blocking off; "missed yesterday" is derived from lastCheckIn
 
