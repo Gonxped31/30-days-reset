@@ -6,7 +6,7 @@ internal fun EndRequestEntity.toModel() = EndRequest(requestedAt, requestedElaps
 
 internal fun BlockedAppEntity.toModel() = BlockedApp(packageName, label, addedAt)
 
-internal fun PairedKeyEntity.toModel() = PairedKey(kind, fingerprintSha256, pairedAt)
+internal fun PairedKeyEntity.toModel() = PairedKey(kind, fingerprintSha256, pairedAt, locationLabel)
 
 internal fun LetterEntity.toModel() = Letter(id, kind, body, createdAt, unlockOn, openedAt, StringListJson.decode(blockScreenLines))
 
@@ -31,3 +31,12 @@ internal fun fingerprintsMatch(
         a.lowercase().toByteArray(Charsets.UTF_8),
         b.lowercase().toByteArray(Charsets.UTF_8),
     )
+
+internal const val MAX_LOCATION_LABEL = 30
+
+/** Trims the label; a blank one becomes null. Longer than 30 characters is a bug in the caller. */
+fun normalizeLocationLabel(label: String?): String? {
+    val trimmed = label?.trim().orEmpty()
+    require(trimmed.length <= MAX_LOCATION_LABEL) { "location label must be at most $MAX_LOCATION_LABEL characters" }
+    return trimmed.ifEmpty { null }
+}

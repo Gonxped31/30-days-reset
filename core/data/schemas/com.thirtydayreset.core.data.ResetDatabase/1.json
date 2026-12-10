@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "caafc9b1f7b2521a7483e57b64b8bbeb",
+    "identityHash": "6aa811723ee854982e74e2e13e87a4a0",
     "entities": [
       {
         "tableName": "reset_plan",
@@ -119,7 +119,7 @@
       },
       {
         "tableName": "paired_key",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `kind` TEXT NOT NULL, `fingerprintSha256` TEXT NOT NULL, `pairedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `kind` TEXT NOT NULL, `fingerprintSha256` TEXT NOT NULL, `pairedAt` INTEGER NOT NULL, `locationLabel` TEXT, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -144,6 +144,11 @@
             "columnName": "pairedAt",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "locationLabel",
+            "columnName": "locationLabel",
+            "affinity": "TEXT"
           }
         ],
         "primaryKey": {
@@ -343,7 +348,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'caafc9b1f7b2521a7483e57b64b8bbeb')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6aa811723ee854982e74e2e13e87a4a0')"
     ]
   }
 }

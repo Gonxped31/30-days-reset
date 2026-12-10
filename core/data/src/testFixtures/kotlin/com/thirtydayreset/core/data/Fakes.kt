@@ -128,6 +128,10 @@ class FakeKeyRepository(
         key.value = null
     }
 
+    override suspend fun setLocationLabel(label: String?) {
+        key.value = key.value?.copy(locationLabel = normalizeLocationLabel(label))
+    }
+
     override suspend fun matches(fingerprint: String): Boolean = key.value?.fingerprintSha256.equals(fingerprint, ignoreCase = true)
 }
 

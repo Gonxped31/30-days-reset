@@ -82,6 +82,9 @@ interface KeyRepository {
     /** Forgets the paired key. */
     suspend fun clear()
 
+    /** Saves where the key is hidden (trimmed, at most 30 characters; blank clears it). Does nothing without a paired key. */
+    suspend fun setLocationLabel(label: String?)
+
     /** True when [fingerprint] equals the paired key's fingerprint (hex, case-insensitive). */
     suspend fun matches(fingerprint: String): Boolean
 }
