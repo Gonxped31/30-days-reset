@@ -40,11 +40,15 @@ data class BlockedApp(
 /** What kind of physical key unlocks blocked apps. */
 enum class KeyKind { NFC_TAG, QR_CODE }
 
-/** The paired key. Only a SHA-256 fingerprint is kept, never the raw tag id or QR secret. */
+/**
+ * The paired key. Only a SHA-256 fingerprint is kept, never the raw tag id or QR secret.
+ * [locationLabel] is where the person says they hid it (up to 30 characters), shown on the block screen.
+ */
 data class PairedKey(
     val kind: KeyKind,
     val fingerprintSha256: String,
     val pairedAt: Long,
+    val locationLabel: String? = null,
 )
 
 /** Which letter. Later releases add more kinds. */

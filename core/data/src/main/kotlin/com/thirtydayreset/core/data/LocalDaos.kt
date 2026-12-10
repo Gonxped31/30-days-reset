@@ -99,6 +99,9 @@ internal interface PairedKeyDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(key: PairedKeyEntity)
 
+    @Query("UPDATE paired_key SET locationLabel = :label WHERE id = 1")
+    suspend fun setLocationLabel(label: String?)
+
     @Query("DELETE FROM paired_key")
     suspend fun clear()
 }

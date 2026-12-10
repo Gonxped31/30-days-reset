@@ -38,6 +38,7 @@ internal data class PairedKeyEntity(
     val kind: KeyKind,
     val fingerprintSha256: String,
     val pairedAt: Long,
+    val locationLabel: String? = null,
 )
 
 /** One letter per kind. [blockScreenLines] holds a JSON array of strings (see [StringListJson]). */

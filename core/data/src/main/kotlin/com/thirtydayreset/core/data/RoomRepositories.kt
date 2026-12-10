@@ -98,6 +98,8 @@ internal class RoomKeyRepository(
 
     override suspend fun clear() = dao.clear()
 
+    override suspend fun setLocationLabel(label: String?) = dao.setLocationLabel(normalizeLocationLabel(label))
+
     override suspend fun matches(fingerprint: String): Boolean {
         val key = dao.get() ?: return false
         return fingerprintsMatch(key.fingerprintSha256, fingerprint)
