@@ -1,13 +1,14 @@
 rules_version = '2';
 
-// Design and reasoning: docs/data-model.md. Tests: firebase/tests/firestore.rules.test.mjs.
+// Design and reasoning: docs/data-model.md (ADR-0013). Tests: firebase/tests/firestore.rules.test.mjs.
 // Every change here needs a matching test change (process: CONTRIBUTING.md, "Changing Firestore rules").
 //
 // Model (nothing else exists on the server):
-//   groups/{groupId}                 groupId == inviteCode (ADR-0012)
-//     name, inviteCode, createdAt, memberIds (1..5 uids)
-//   groups/{groupId}/members/{uid}
-//     displayName, startDate, currentDay, streak, lastCheckIn
+//   invites/{code}                      groupId, groupName, memberCount, createdAt, expiresAt
+//   groups/{groupId}                    name, inviteCode, createdAt, memberIds (1..5 uids)
+//   groups/{groupId}/members/{uid}      displayName, startDate, currentDay, daysKept, lastCheckIn, status
+//   groups/{groupId}/cheers/{id}        from, to, presetId, sentAt   (id = {YYYY-MM-DD}_{from}_{to})
+//   users/{uid}                         groupIds (0..3)
 //
 // Anything not matched below is denied.
 
@@ -27,13 +28,26 @@ service cloud.firestore {
       return /databases/$(database)/documents/groups/$(groupId);
     }
 
+    function invitePath(code) {
+      return /databases/$(database)/documents/invites/$(code);
+    }
+
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
     // Must match core/remote InviteCode.ALPHABET (no I, L, O, 0, 1).
     function isInviteCode(s) {
       return s is string && s.matches('^[A-HJKMNP-Z2-9]{6}$');
     }
 
+    // Firestore auto ids: 20 letters/digits. Keeps group ids from looking like invite codes.
+    function isGroupId(s) {
+      return s is string && s.matches('^[A-Za-z0-9]{20}$');
+    }
+
     function validGroupName(n) {
-      return n is string && n.size() >= 1 && n.size() <= 40;
+      return n is string && n.size() >= 1 && n.size() <= 30;
     }
 
     function changedOnly(fields) {
@@ -49,67 +63,129 @@ service cloud.firestore {
       return signedIn() && me() in getAfter(groupPath(groupId)).data.memberIds;
     }
 
+    // users/{me}.groupIds as it will be after this request. Group create/join/leave must
+    // update it in the same batch, which is how "at most 3 groups" is enforced.
+    function userHasGroupAfter(groupId) {
+      return groupId in getAfter(userPath(me())).data.groupIds;
+    }
+
+    // ---------- invites ----------
+
+    // expiresAt is chosen by the client (rules cannot add 7 days to a server timestamp in a write),
+    // so it is bounded to a window around request.time + 7 days.
+    function validInvite(d) {
+      return d.keys().hasOnly(['groupId', 'groupName', 'memberCount', 'createdAt', 'expiresAt'])
+        && d.keys().hasAll(['groupId', 'groupName', 'memberCount', 'createdAt', 'expiresAt'])
+        && isGroupId(d.groupId)
+        && validGroupName(d.groupName)
+        && d.groupName == getAfter(groupPath(d.groupId)).data.name
+        && d.memberCount is int
+        && d.memberCount == getAfter(groupPath(d.groupId)).data.memberIds.size()
+        && d.createdAt == request.time
+        && d.expiresAt is timestamp
+        && d.expiresAt >= request.time + duration.value(6, 'd')
+        && d.expiresAt <= request.time + duration.value(8, 'd');
+    }
+
+    match /invites/{code} {
+      // Lookup by exact code only (no list): shows the group name and member count before joining.
+      allow get: if signedIn() && isInviteCode(code);
+
+      allow create: if signedIn()
+        && isInviteCode(code)
+        && validInvite(request.resource.data)
+        && isMemberAfter(request.resource.data.groupId)
+        && getAfter(groupPath(request.resource.data.groupId)).data.inviteCode == code;
+
+      // Keeps the preview truthful. The joiner is a member after the batch, the leaver before it.
+      allow update: if signedIn()
+        && changedOnly(['memberCount', 'groupName'])
+        && (isMemberOf(resource.data.groupId) || isMemberAfter(resource.data.groupId))
+        && request.resource.data.memberCount == getAfter(groupPath(resource.data.groupId)).data.memberIds.size()
+        && request.resource.data.groupName == getAfter(groupPath(resource.data.groupId)).data.name;
+
+      allow delete: if signedIn() && isMemberOf(resource.data.groupId);
+    }
+
     // ---------- groups ----------
-
-    // A non-member who knows the code may add exactly themselves, up to 5 members.
-    function isJoin() {
-      let before = resource.data.memberIds;
-      let after = request.resource.data.memberIds;
-      return changedOnly(['memberIds'])
-        && !(me() in before)
-        && me() in after
-        && after.hasAll(before)
-        && after.size() == before.size() + 1
-        && after.size() <= 5;
-    }
-
-    // A member may remove exactly themselves. The last member deletes the group instead.
-    function isLeave() {
-      let before = resource.data.memberIds;
-      let after = request.resource.data.memberIds;
-      return changedOnly(['memberIds'])
-        && me() in before
-        && !(me() in after)
-        && before.hasAll(after)
-        && after.size() == before.size() - 1
-        && after.size() >= 1;
-    }
-
-    function isRename() {
-      return changedOnly(['name'])
-        && me() in resource.data.memberIds
-        && validGroupName(request.resource.data.name);
-    }
-
-    // Member docs: exactly these fields. This is the server-side privacy guard: even a client
-    // bug cannot store a letter, an app list or a sticker ID here.
-    function validMember(d) {
-      return d.keys().hasOnly(['displayName', 'startDate', 'currentDay', 'streak', 'lastCheckIn'])
-        && d.keys().hasAll(['displayName', 'startDate', 'currentDay', 'streak'])
-        && d.displayName is string && d.displayName.size() >= 1 && d.displayName.size() <= 30
-        && d.startDate is string && d.startDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-        && d.currentDay is int && d.currentDay >= 0 && d.currentDay <= 400
-        && d.streak is int && d.streak >= 0 && d.streak <= d.currentDay
-        && (!('lastCheckIn' in d) || d.lastCheckIn == null || d.lastCheckIn is timestamp);
-    }
-
     match /groups/{groupId} {
+
+      // A non-member may add exactly themselves while the group's current invite is unexpired.
+      function isJoin() {
+        let before = resource.data.memberIds;
+        let after = request.resource.data.memberIds;
+        return changedOnly(['memberIds'])
+          && !(me() in before)
+          && me() in after
+          && after.hasAll(before)
+          && after.size() == before.size() + 1
+          && after.size() <= 5
+          && get(invitePath(resource.data.inviteCode)).data.expiresAt > request.time
+          && existsAfter(/databases/$(database)/documents/groups/$(groupId)/members/$(me()))
+          && userHasGroupAfter(groupId);
+      }
+
+      // A member may remove exactly themselves. The last member deletes the group instead.
+      function isLeave() {
+        let before = resource.data.memberIds;
+        let after = request.resource.data.memberIds;
+        return changedOnly(['memberIds'])
+          && me() in before
+          && !(me() in after)
+          && before.hasAll(after)
+          && after.size() == before.size() - 1
+          && after.size() >= 1
+          && !userHasGroupAfter(groupId);
+      }
+
+      function isRename() {
+        return changedOnly(['name'])
+          && me() in resource.data.memberIds
+          && validGroupName(request.resource.data.name);
+      }
+
+      // New code: the same batch creates invites/{new} for this group and deletes the old one.
+      function isNewCode() {
+        let c = request.resource.data.inviteCode;
+        return changedOnly(['inviteCode'])
+          && me() in resource.data.memberIds
+          && isInviteCode(c)
+          && existsAfter(invitePath(c))
+          && getAfter(invitePath(c)).data.groupId == groupId;
+      }
+
       // Members only. List queries must filter on memberIds array-contains <my uid>.
       allow read: if signedIn() && me() in resource.data.memberIds;
 
       allow create: if signedIn()
-        && isInviteCode(groupId)
+        && isGroupId(groupId)
         && request.resource.data.keys().hasOnly(['name', 'inviteCode', 'createdAt', 'memberIds'])
         && request.resource.data.keys().hasAll(['name', 'inviteCode', 'createdAt', 'memberIds'])
         && validGroupName(request.resource.data.name)
-        && request.resource.data.inviteCode == groupId
+        && isInviteCode(request.resource.data.inviteCode)
         && request.resource.data.createdAt == request.time
-        && request.resource.data.memberIds == [me()];
+        && request.resource.data.memberIds == [me()]
+        && userHasGroupAfter(groupId)
+        && existsAfter(invitePath(request.resource.data.inviteCode))
+        && getAfter(invitePath(request.resource.data.inviteCode)).data.groupId == groupId;
 
-      allow update: if signedIn() && (isJoin() || isLeave() || isRename());
+      allow update: if signedIn() && (isJoin() || isLeave() || isRename() || isNewCode());
 
       // Only the last remaining member can delete the group.
       allow delete: if signedIn() && resource.data.memberIds == [me()];
+
+      // Member docs: exactly these fields. This is the server-side privacy guard: even a client
+      // bug cannot store a letter, an app list or a sticker ID here.
+      function validMember(d) {
+        return d.keys().hasOnly(['displayName', 'startDate', 'currentDay', 'daysKept', 'lastCheckIn', 'status'])
+          && d.keys().hasAll(['displayName', 'startDate', 'currentDay', 'daysKept', 'status'])
+          && d.displayName is string && d.displayName.size() >= 1 && d.displayName.size() <= 20
+          && d.startDate is string && d.startDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && d.currentDay is int && d.currentDay >= 0 && d.currentDay <= 400
+          && d.daysKept is int && d.daysKept >= 0 && d.daysKept <= d.currentDay
+          && (!('lastCheckIn' in d) || d.lastCheckIn == null || d.lastCheckIn is timestamp)
+          && d.status in ['active', 'paused', 'done'];
+      }
 
       match /members/{memberId} {
         allow read: if isMemberOf(groupId);
@@ -127,6 +203,48 @@ service cloud.firestore {
         // Own doc only; allowed even after leaving so account deletion can clean up.
         allow delete: if signedIn() && memberId == me();
       }
+
+      // One preset kind word per sender per recipient per day (doc id = {YYYY-MM-DD}_{from}_{to}).
+      // The date in the id must be within a day of server time (any time zone), which stops a
+      // sender from inventing new "days" to send more.
+      match /cheers/{cheerId} {
+        function cheerDay() {
+          let p = cheerId.split('_')[0].split('-');
+          return timestamp.date(int(p[0]), int(p[1]), int(p[2]));
+        }
+
+        allow create: if signedIn()
+          && cheerId.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}_[^_/]+_[^_/]+$')
+          && cheerId.split('_')[1] == me()
+          && cheerId.split('_')[2] == request.resource.data.to
+          && request.resource.data.keys().hasOnly(['from', 'to', 'presetId', 'sentAt'])
+          && request.resource.data.keys().hasAll(['from', 'to', 'presetId', 'sentAt'])
+          && request.resource.data.from == me()
+          && request.resource.data.to != me()
+          && request.resource.data.presetId is int
+          && request.resource.data.presetId >= 0 && request.resource.data.presetId <= 3
+          && request.resource.data.sentAt == request.time
+          && cheerDay() >= request.time - duration.value(2, 'd')
+          && cheerDay() <= request.time + duration.value(1, 'd')
+          && isMemberOf(groupId)
+          && request.resource.data.to in get(groupPath(groupId)).data.memberIds;
+
+        // Read and delete: the recipient. No updates.
+        allow read, delete: if signedIn() && resource.data.to == me();
+      }
+    }
+
+    // ---------- users ----------
+    // Only the group ids the person belongs to. Enforces "up to 3 groups".
+    match /users/{uid} {
+      allow read, delete: if signedIn() && uid == me();
+
+      allow create, update: if signedIn()
+        && uid == me()
+        && request.resource.data.keys().hasOnly(['groupIds'])
+        && request.resource.data.keys().hasAll(['groupIds'])
+        && request.resource.data.groupIds is list
+        && request.resource.data.groupIds.size() <= 3;
     }
   }
 }
