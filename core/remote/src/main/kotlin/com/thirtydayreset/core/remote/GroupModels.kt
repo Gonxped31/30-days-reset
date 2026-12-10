@@ -2,11 +2,6 @@ package com.thirtydayreset.core.remote
 
 import kotlinx.coroutines.flow.Flow
 
-/**
- * The complete list of what one user shares with their group. Adding a field here means:
- * update firebase/firestore.rules (keys().hasOnly), its tests, docs/data-model.md,
- * docs/privacy.md and the Data safety answers. See CONTRIBUTING.md, "Changing Firestore rules".
- */
 /** Wire values of `members/{uid}.status`. "Missed yesterday" is derived from lastCheckIn, not stored. */
 enum class MemberState(
     val wire: String,
@@ -16,6 +11,11 @@ enum class MemberState(
     DONE("done"),
 }
 
+/**
+ * The complete list of what one user shares with their group. Adding a field here means:
+ * update firebase/firestore.rules (keys().hasOnly), its tests, docs/data-model.md,
+ * docs/privacy.md and the Data safety answers. See CONTRIBUTING.md, "Changing Firestore rules".
+ */
 data class MemberStatus(
     /** 1-20 characters, chosen per group. */
     val displayName: String,
