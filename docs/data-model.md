@@ -3,18 +3,20 @@
 Two stores with a hard wall between them: an **encrypted on-device DB** (`:core:data`) for everything personal, and **Firestore** (`:core:remote`) for the tiny amount of group data. The modules can't depend on each other (enforced by `scripts/check-privacy.sh`). `:app` maps local state to `MemberStatus` when syncing.
 
 ## On-device (Room + SQLCipher). Never leaves the phone
-Draft entities, to be finalised in M1:
+Entities as implemented in `ResetDatabase` (version 1). `GroupMembershipCache` is a later milestone.
 | Entity | Fields (draft) |
 |---|---|
-| `ResetPlan` | id, startDate (LocalDate), lengthDays (30), unlockMinutes, status (active/paused/completed/ended), endedAt |
+| `ResetPlan` | id (auto; the newest row is the current plan), startDate (LocalDate), lengthDays (30), unlockMinutes (5/15/30), status (ACTIVE/PAUSED/COMPLETED/ENDED), endedAt (epoch ms) |
+| `EndRequest` | id (always 1), requestedAt, requestedElapsedRealtime, requestedBootCount. Raw state of the "end my reset" wait; cleared on cancel, on completing or ending the plan, and on starting a new plan |
 | `BlockedApp` | packageName, label, addedAt |
 | `PairedKey` | kind (NFC_TAG/QR_CODE), fingerprintSha256, pairedAt |
-| `Letter` | id, kind (DAY1; later 3M/1Y), body, createdAt, unlockOn (LocalDate), openedAt, blockScreenLines (JSON list) |
-| `CheckIn` | date (LocalDate, PK), checkedInAt, mood (nullable) |
+| `Letter` | id, kind (DAY1; later 3M/1Y; unique, so one letter per kind), body, createdAt, unlockOn (LocalDate), openedAt, blockScreenLines (JSON array of strings, written by a small built-in encoder because kotlinx.serialization is not a dependency of this module) |
+| `CheckIn` | date (LocalDate, PK), checkedInAt, mood (KEPT/MOSTLY/MISSED, never null), note (nullable) |
 | `UnlockEvent` | startedAt, endsAt, source (KEY/EMERGENCY). Local stats only |
-| `EmergencyRequest` | requestedAt, requestedElapsedRealtime, readyAt, cancelledAt, consumedAt |
-| `GroupMembershipCache` | groupId, name, joinedAt, displayName. Local mirror for offline UI |
+| `EmergencyRequest` | id (auto), requestedAt, requestedElapsedRealtime, requestedBootCount, readyAt, cancelledAt, consumedAt. Raw fields only; readiness maths lives elsewhere. A new request cancels one still open |
+| `GroupMembershipCache` | groupId, name, joinedAt, displayName. Local mirror for offline UI. Not implemented yet |
 
+- Deviations from the first draft: `CheckIn.mood` is required and `CheckIn.note` was added (the check-in sheet has an optional note); `EmergencyRequest.requestedBootCount` and the `EndRequest` table were added so the 24-hour waits survive reboots and clock changes; `ResetPlan`, `Letter`, `UnlockEvent` and `EmergencyRequest` have auto ids; dates are stored as ISO strings; `PairedKey` is a single row.
 - DB key: random 32 bytes, wrapped by an AES-GCM Keystore key (`DatabasePassphrase`). Backups are disabled, so a new phone starts fresh. This is the intended trade-off.
 - Schema exported to `core/data/schemas/`. Every change needs a migration + test.
 
