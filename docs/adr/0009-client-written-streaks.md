@@ -1,6 +1,6 @@
 # ADR-0009: Clients write their own streak to Firestore
 
-- Status: Accepted
+- Status: Superseded by ADR-0014 (wording: streak became days kept)
 - Date: 2026-12-06
 
 ## Context

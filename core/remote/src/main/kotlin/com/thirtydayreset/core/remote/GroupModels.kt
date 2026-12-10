@@ -7,26 +7,56 @@ import kotlinx.coroutines.flow.Flow
  * update firebase/firestore.rules (keys().hasOnly), its tests, docs/data-model.md,
  * docs/privacy.md and the Data safety answers. See CONTRIBUTING.md, "Changing Firestore rules".
  */
+/** Wire values of `members/{uid}.status`. "Missed yesterday" is derived from lastCheckIn, not stored. */
+enum class MemberState(
+    val wire: String,
+) {
+    ACTIVE("active"),
+    PAUSED("paused"), // letters-only mode or blocking turned off
+    DONE("done"),
+}
+
 data class MemberStatus(
+    /** 1-20 characters, chosen per group. */
     val displayName: String,
     /** ISO-8601 local date the reset started, e.g. "2027-01-02". */
     val startDate: String,
     val currentDay: Int,
-    val streak: Int,
+    /** Days kept, 0..currentDay. The main number; there is no streak counter. */
+    val daysKept: Int,
     /** Server timestamp of the last check-in, as epoch millis; null before the first. */
     val lastCheckInEpochMs: Long?,
+    val state: MemberState,
 )
 
 data class Group(
-    /** Equals the invite code (ADR-0012). */
+    /** Random Firestore id, never shown to people. */
     val id: String,
+    /** 1-30 characters. */
     val name: String,
+    /** The current invite code. Older codes stop working when a new one is made. */
+    val inviteCode: String,
     val memberIds: List<String>,
 )
 
 data class GroupMember(
     val uid: String,
     val status: MemberStatus,
+)
+
+/** What someone with a code sees before joining: the group name and how many people are in it. */
+data class InvitePreview(
+    val groupId: String,
+    val groupName: String,
+    val memberCount: Int,
+    val expiresAtEpochMs: Long,
+)
+
+/** A preset kind word, as an index into the fixed list in strings.xml. Never free text. */
+data class Cheer(
+    val fromUid: String,
+    val presetId: Int,
+    val sentAtEpochMs: Long,
 )
 
 interface GroupRepository {
@@ -37,12 +67,16 @@ interface GroupRepository {
 
     fun observeMembers(groupId: String): Flow<List<GroupMember>>
 
-    /** Creates a group with a fresh invite code, retrying on collision. Returns the group id. */
+    /** Reads `invites/{code}` for the join preview. Null if missing or expired. */
+    suspend fun lookupInvite(code: String): InvitePreview?
+
+    /** Batch: group + invite + own member doc + users/{me}. Retries with a new code on collision. Returns the group id. */
     suspend fun createGroup(
         name: String,
         me: MemberStatus,
     ): String
 
+    /** Batch: add self, own member doc, invite memberCount, users/{me}. Refuses a fourth group. */
     suspend fun joinGroup(
         inviteCode: String,
         me: MemberStatus,
@@ -53,9 +87,27 @@ interface GroupRepository {
         me: MemberStatus,
     )
 
+    /** Batch: create the new invite, point the group at it, delete the old one. Returns the new code. */
+    suspend fun newInviteCode(groupId: String): String
+
+    suspend fun renameGroup(
+        groupId: String,
+        name: String,
+    )
+
+    /** One preset per sender per recipient per day; a second one the same day returns false. */
+    suspend fun sendCheer(
+        groupId: String,
+        toUid: String,
+        presetId: Int,
+    ): Boolean
+
+    /** Reads cheers addressed to me, then deletes them. */
+    suspend fun receiveCheers(groupId: String): List<Cheer>
+
     suspend fun leaveGroup(groupId: String)
 
-    /** Leaves every group, deletes my member docs, then deletes the anonymous Firebase user. */
+    /** Leaves every group, deletes my member docs and users/{me}, then deletes the anonymous Firebase user. */
     suspend fun deleteEverything()
 }
 
@@ -64,8 +116,14 @@ sealed interface JoinResult {
         val groupId: String,
     ) : JoinResult
 
-    /** Wrong code, or the group no longer exists. Rules cannot tell these apart to a non-member. */
-    data object NotFoundOrFull : JoinResult
+    /** Wrong code or the group no longer exists. */
+    data object NotFound : JoinResult
+
+    data object Expired : JoinResult
+
+    data object Full : JoinResult
+
+    data object TooManyGroups : JoinResult
 
     data object AlreadyMember : JoinResult
 }

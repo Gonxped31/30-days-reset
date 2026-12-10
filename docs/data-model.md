@@ -19,7 +19,7 @@ Draft entities, to be finalised in M1:
 - Schema exported to `core/data/schemas/`. Every change needs a migration + test.
 
 ## Firestore. The whole server-side model
-> Updated 2026-12-07 for the owner's decisions (product-spec D1–D4, Q6, Q7). `firebase/firestore.rules` and its tests still implement the previous model (code = group ID) until the rules change lands.
+> Updated 2026-12-07 for the owner's decisions (product-spec D1–D4, Q6, Q7). `firebase/firestore.rules` and its tests implement this model (54 emulator tests).
 
 ```
 invites/{code}                    # lookup + join preview. code: ^[A-HJKMNP-Z2-9]{6}$ (no I, L, O, 0, 1)
@@ -27,7 +27,7 @@ invites/{code}                    # lookup + join preview. code: ^[A-HJKMNP-Z2-9
   groupName:   string (1–30)      # copy of the group name, for the preview
   memberCount: int 1–5            # kept equal to size(memberIds) by the join/leave batches
   createdAt:   timestamp (== request.time on create)
-  expiresAt:   timestamp (== createdAt + 7 days)
+  expiresAt:   timestamp (client-chosen, between request.time + 6 and + 8 days)
 
 groups/{groupId}                  # random id, never shown to users
   name:       string (1–30)
@@ -61,17 +61,18 @@ A non-member with a code may only `get` `invites/{code}` (no `list`), which show
 | Operation | Allowed when |
 |---|---|
 | get invite | signed in; `list` denied |
-| create invite | caller is a member of `groupId`; fields valid; `expiresAt == request.time + 7 days`; the group's `inviteCode` is set to this code in the same batch |
+| create invite | caller is a member of `groupId`; fields valid; `expiresAt` between `request.time + 6 days` and `+ 8 days` (a client can't add 7 days to a server timestamp); `groupName` and `memberCount` equal the group's after the batch; the group's `inviteCode` is set to this code in the same batch |
 | delete invite | caller is a member of its group (used when making a new code or when the group is deleted) |
-| update invite | only `memberCount`, equal to the group's member count after the batch (`getAfter`) |
+| update invite | only `memberCount` and `groupName`, each equal to the group's value after the batch (`getAfter`); caller is a member before (leaver) or after (joiner) the batch |
 | read group | uid ∈ `memberIds` |
-| create group | random id; exactly the 4 fields; `memberIds == [uid]`; caller's `users` doc gains the id in the same batch (max 3) |
-| join group | only `memberIds` changes, adding exactly the caller; result ≤ 5; the invite for `inviteCode` exists and `expiresAt > request.time`; caller's `users` doc gains the id (max 3) |
+| create group | 20-character random id; the invite for `inviteCode` is created in the same batch and points at the group; exactly the 4 fields; `memberIds == [uid]`; caller's `users` doc gains the id in the same batch (max 3) |
+| join group | only `memberIds` changes, adding exactly the caller; result ≤ 5; the invite for `inviteCode` exists and `expiresAt > request.time`; own member doc created in the same batch; caller's `users` doc gains the id (max 3) |
+| new code | only `inviteCode` changes; caller is a member; the new invite exists after the batch and points at this group |
 | leave group | only `memberIds` changes, removing exactly the caller; caller's `users` doc drops the id |
 | rename group | only `name` changes; caller is a member |
 | delete group | caller is the only member |
 | member docs | read: members of the group. Write: own doc only, fields valid (`keys().hasOnly`) |
-| cheers | create: sender and recipient are members, doc id matches `{date}_{from}_{to}`, `presetId` 0–3, no update. Read and delete: the recipient |
+| cheers | create: sender and recipient are members, doc id matches `{date}_{from}_{to}` with the date between 2 days before and 1 day after server time (any time zone; stops inventing days), `presetId` 0–3, no update. Read and delete: the recipient |
 | users/{uid} | read/write: owner only; `groupIds` size ≤ 3 |
 | everything else | denied |
 
@@ -85,7 +86,7 @@ A non-member with a code may only `get` `invites/{code}` (no `list`), which show
 - **Leave / Delete my data:** as before, plus update the invite's `memberCount` and `users/{uid}`; deleting the last member also deletes the invite and cheers.
 
 ### Accepted trade-offs
-- A user can write any plausible progress for themselves (ADR-0009). Rules bound values but can't verify them.
+- A user can write any plausible progress for themselves (ADR-0014). Rules bound values but can't verify them.
 - Codes can be guessed in theory (31^6 ≈ 888 million, 7-day lifetime, App Check). A guessed code reveals only a group name and a count.
 - Encouragement arrives on the next sync, not instantly (no server push without Cloud Functions).
 

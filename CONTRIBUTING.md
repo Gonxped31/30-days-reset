@@ -40,7 +40,7 @@ JDK 21, Android SDK (platform 37), Node 22+.
 
 ## Privacy rules (non-negotiable)
 1. **Letters, blocked-app lists, sticker/QR pairing, check-in history and usage data stay on the device.** They live only in `:core:data`'s encrypted database. Never send them to Firebase, never log them, never include them in backups (`allowBackup="false"`), analytics or crash reports.
-2. **The server holds only** `groups/{code}` (name, inviteCode, createdAt, memberIds) and `groups/{code}/members/{uid}` (displayName, startDate, currentDay, streak, lastCheckIn). A new server field needs the rules process below, a privacy doc update and owner approval.
+2. **The server holds only** `invites/{code}`, `groups/{id}` (name, inviteCode, createdAt, memberIds), `groups/{id}/members/{uid}` (displayName, startDate, currentDay, daysKept, lastCheckIn, status), `groups/{id}/cheers/*` (preset ids only) and `users/{uid}` (groupIds). Details: `docs/data-model.md`. A new server field needs the rules process below, a privacy doc update and owner approval.
 3. **The Accessibility service reads only `event.packageName` from `TYPE_WINDOW_STATE_CHANGED`.** No screen content, no node info, no window lists, no global actions. See `docs/blocking.md`.
 4. **Never trap the user.** Never block Settings, the Play Store, the phone/dialer or this app. Never interfere with uninstalling or turning off the service. The 24-hour emergency unlock always works.
 5. No new permission, SDK or network call without updating `docs/play-policy-checklist.md` and `docs/privacy.md`.
