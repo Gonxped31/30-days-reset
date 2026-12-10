@@ -30,7 +30,7 @@ How we work, commands and rules: [`CONTRIBUTING.md`](CONTRIBUTING.md). Project s
 | `.github/` | CI, release, promote and Firebase deploy workflows, templates, Dependabot |
 
 ## Privacy in one paragraph
-Letters, your blocked-app list, your sticker pairing and your check-in history never leave your phone. If you join a friend group, the server stores only a nickname, your start date, current day, streak and last check-in, visible to that group. Details: [`docs/privacy.md`](docs/privacy.md).
+Letters, your blocked-app list, your sticker pairing and your check-in history never leave your phone. If you join a friend group, the server stores only a nickname, your start date, current day, days kept, last check-in and status, visible to that group. Details: [`docs/privacy.md`](docs/privacy.md).
 
 ## License
 Proprietary. All rights reserved (owner to confirm). Bundled fonts are under the SIL Open Font License 1.1. See `core/designsystem/src/main/assets/licenses/`.
