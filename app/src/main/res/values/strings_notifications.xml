@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Copy: docs/design/screens.md section 11. Never contains letter text. -->
+    <string name="channel_check_in_name">Check-in reminder</string>
+    <string name="channel_emergency_name">Emergency unlock</string>
+    <string name="notif_check_in_title">How did today go?</string>
+    <string name="notif_check_in_text">One tap to check in.</string>
+    <string name="notif_emergency_title">Your emergency unlock is ready</string>
+    <string name="notif_emergency_text">Open the app to unlock once for %1$d minutes.</string>
+</resources>

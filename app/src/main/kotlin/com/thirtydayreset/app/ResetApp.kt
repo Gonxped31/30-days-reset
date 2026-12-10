@@ -1,6 +1,7 @@
 package com.thirtydayreset.app
 
 import android.app.Application
+import com.thirtydayreset.app.reminders.Notifications
 import com.thirtydayreset.blocking.api.BlockConfig
 import com.thirtydayreset.blocking.api.BlockScreenLauncher
 import com.thirtydayreset.blocking.api.BlockingHost
@@ -17,6 +18,8 @@ class ResetApp :
         super.onCreate()
         RemoteSetup.init(this, useEmulator = BuildConfig.DEBUG && BuildConfig.USE_FIREBASE_EMULATOR)
         graph = AppGraph(this)
+        Notifications.ensureChannels(this)
+        graph.startTimers()
     }
 
     override val blockConfig: StateFlow<BlockConfig> get() = graph.blockConfig
