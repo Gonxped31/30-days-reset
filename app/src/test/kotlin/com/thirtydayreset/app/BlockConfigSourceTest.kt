@@ -1,0 +1,56 @@
+package com.thirtydayreset.app
+
+import app.cash.turbine.test
+import com.thirtydayreset.blocking.api.BlockConfig
+import com.thirtydayreset.core.data.FakeBlockedAppRepository
+import com.thirtydayreset.core.data.FakeResetRepository
+import com.thirtydayreset.core.data.FakeUnlockRepository
+import com.thirtydayreset.core.data.UnlockSource
+import kotlinx.coroutines.test.runTest
+import java.time.LocalDate
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class BlockConfigSourceTest {
+    private val start = LocalDate.parse("2027-01-02")
+
+    @Test
+    fun `no plan blocks nothing`() {
+        assertFalse(toBlockConfig(null, setOf("a.b"), null).resetActive)
+    }
+
+    @Test
+    fun `only an active reset blocks`() =
+        runTest {
+            val reset = FakeResetRepository()
+            reset.startPlan(start, unlockMinutes = 15)
+            blockConfigFlow(reset, FakeBlockedAppRepository(), FakeUnlockRepository()).test {
+                assertTrue(awaitItem().resetActive)
+                reset.markPaused()
+                assertFalse(awaitItem().resetActive)
+                reset.markResumed()
+                assertTrue(awaitItem().resetActive)
+                reset.markEnded(atMs = 5)
+                assertFalse(awaitItem().resetActive)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `blocked apps and the unlock window flow into the config`() =
+        runTest {
+            val reset = FakeResetRepository().also { it.startPlan(start, unlockMinutes = 15) }
+            val apps = FakeBlockedAppRepository()
+            val unlocks = FakeUnlockRepository()
+            blockConfigFlow(reset, apps, unlocks).test {
+                assertEquals(BlockConfig(true, emptySet(), null), awaitItem())
+                apps.add("com.zhiliaoapp.musically", "TikTok")
+                assertEquals(setOf("com.zhiliaoapp.musically"), awaitItem().blockedPackages)
+                unlocks.startUnlock(startedAtMs = 1_000, endsAtMs = 901_000, source = UnlockSource.KEY)
+                assertEquals(901_000L, awaitItem().unlockedUntilEpochMs)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+}

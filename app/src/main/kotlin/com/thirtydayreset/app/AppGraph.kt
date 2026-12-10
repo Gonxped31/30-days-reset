@@ -7,10 +7,13 @@ import com.thirtydayreset.blocking.api.BlockConfig
 import com.thirtydayreset.blocking.api.BlockScreenLauncher
 import com.thirtydayreset.blocking.api.BlockingEngine
 import com.thirtydayreset.blocking.impl.BlockingEngineFactory
+import com.thirtydayreset.core.data.ResetData
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 
 /**
  * Manual dependency graph (ADR-0011). One instance, owned by ResetApp. ViewModels get their
@@ -21,14 +24,18 @@ class AppGraph(
     context: Context,
 ) {
     private val appContext = context.applicationContext
-    val appScope = CoroutineScope(SupervisorJob())
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** Encrypted on-device storage. One instance; the database opens lazily on first use. */
+    val data: ResetData = ResetData.create(appContext)
 
     /** Resolves to whichever engine module Gradle bundled (-Preset.blocking=...). */
     val blockingEngine: BlockingEngine = BlockingEngineFactory.create(appContext)
 
-    // TODO(M1): derive from :core:data (blocked apps, active reset, current unlock window).
-    private val _blockConfig = MutableStateFlow(BlockConfig.Inactive)
-    val blockConfig: StateFlow<BlockConfig> = _blockConfig
+    /** Derived from the database. Inactive until the first emission, so nothing is blocked by mistake. */
+    val blockConfig: StateFlow<BlockConfig> =
+        blockConfigFlow(data.reset, data.blockedApps, data.unlocks)
+            .stateIn(appScope, SharingStarted.Eagerly, BlockConfig.Inactive)
 
     val blockScreenLauncher =
         BlockScreenLauncher { blockedPackage ->
