@@ -4,7 +4,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.material3.Text
+import com.thirtydayreset.app.navigation.ResetNavHost
+import com.thirtydayreset.app.navigation.Routes
 import com.thirtydayreset.core.designsystem.ResetTheme
 
 class MainActivity : ComponentActivity() {
@@ -13,8 +14,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge() // Edge-to-edge is mandatory when targeting API 36.
         setContent {
             ResetTheme {
-                // TODO(M1): ResetNavHost (navigation/). Screens: docs/design/ + docs/product-spec.md.
-                Text("30-Day Reset")
+                // TODO(M1): start at HOME once onboarding is complete (read from the reset repository).
+                ResetNavHost(startDestination = Routes.ONBOARDING)
             }
         }
     }
