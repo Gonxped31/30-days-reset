@@ -34,7 +34,7 @@ datastore = "1.2.0"
 work = "2.11.0"
 
 # --- Other ---
-sqlcipher = "4.18.0"
+sqlcipher = "4.21.0"
 firebaseBom = "35.2.0"
 playBilling = "9.1.0"
 codeScanner = "16.1.0"
