@@ -55,7 +55,7 @@ JDK 21, Android SDK (platform 37), Node 22+.
 - **Accessibility:** TalkBack labels from `screens.md`, touch targets ≥ 48dp, works at 200% font scale, reduced motion respected (`ResetTheme.reducedMotion`). Edge-to-edge and predictive back (mandatory at API 36).
 - **DI:** manual, through `AppGraph` (ADR-0011). Constructor injection elsewhere. ViewModels via `viewModelFactory { initializer { … } }`.
 - **Coroutines + Flow.** No `GlobalScope`, no `runBlocking` outside tests. Inject clocks/time zones.
-- **Which day is it?** Always `ProgramDay.dateOf(instant, zone)` (`:core:data`). Never `LocalDate.now()` for program logic. The day boundary hour is the single constant `ProgramDay.DAY_BOUNDARY_HOUR` (open question Q10).
+- **Which day is it?** Always `ProgramDay.dateOf(instant, zone)` (`:core:data`). Never `LocalDate.now()` for program logic. The day boundary hour is the single constant `ProgramDay.DAY_BOUNDARY_HOUR`.
 - **Firestore** documents are mapped by hand in `:core:remote` (no reflection). Field names match `firebase/firestore.rules` exactly.
 - **Dependencies** only through `gradle/libs.versions.toml`. Say why in the PR.
 - **Room schema changes:** bump the version, add a migration + migration test, commit `core/data/schemas/`.

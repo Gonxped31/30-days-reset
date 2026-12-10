@@ -38,8 +38,8 @@ Module reasons: `docs/adr/0010-module-split.md`.
 ### Emergency unlock
 Request stores `requestedAt` locally. Ready at `requestedAt + 24h` (monotonic-safe: also stores `elapsedRealtime` and treats wall-clock jumps conservatively). A notification fires when ready. Cancelling clears it.
 
-### Check-in and streak
-Local first: check-in rows in the encrypted DB, keyed by **program day** (`ProgramDay.dateOf`, `:core:data`). The day boundary hour is one constant (`ProgramDay.DAY_BOUNDARY_HOUR`, open question Q10). Streak/current day are computed by a pure `StreakCalculator` (unit-tested across DST, time-zone travel and the day boundary). After each check-in, if the user is in a group, `:app` maps the result to `MemberStatus` and calls `GroupRepository.updateMyStatus` for each group. Firestore's offline cache handles retries.
+### Check-in and days kept
+Local first: check-in rows in the encrypted DB, keyed by **program day** (`ProgramDay.dateOf`, `:core:data`). The day boundary hour is one constant (`ProgramDay.DAY_BOUNDARY_HOUR`, 4:00 a.m.). Days kept and the current day are computed by a pure `ProgressCalculator` (unit-tested across DST, time-zone travel and the day boundary). After each check-in, if the user is in a group, `:app` maps the result to `MemberStatus` and calls `GroupRepository.updateMyStatus` for each group. Firestore's offline cache handles retries.
 
 ### Groups
 Anonymous sign-in happens lazily the first time the user opens Groups (not at app start, so no network/auth for people who never use groups). Join = batched write (add self to `memberIds` + create own member doc). Details: `data-model.md`.
@@ -56,7 +56,7 @@ GitHub Actions: `ci.yml` (every PR), `release.yml` (tag → signed AAB → Play 
 ## Testing strategy
 | Layer | Where | How |
 |---|---|---|
-| Pure logic (BlockDecider, StreakCalculator, InviteCode, unlock windows, emergency timing) | module `src/test` | JUnit + kotlin.test, injected clock |
+| Pure logic (BlockDecider, ProgressCalculator, InviteCode, unlock windows, emergency timing) | module `src/test` | JUnit + kotlin.test, injected clock |
 | ViewModels | `app/src/test` | fakes for repositories, coroutines-test, Turbine |
 | Room + SQLCipher, Keystore | `core/data/src/androidTest` | device/emulator (`connectedDebugAndroidTest`) |
 | Firestore rules | `firebase/tests` | emulator via `npm --prefix firebase test` |

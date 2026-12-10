@@ -19,7 +19,7 @@
 8. Optional: create or join a friend group.
 
 ### Daily use
-- **Block screen:** opening a blocked app shows a calm full-screen page with a line from the letter, the current day/streak, and "Tap your sticker to unlock". Back/home always work.
+- **Block screen:** opening a blocked app shows a calm full-screen page with a line from the letter, the current day and days kept, and "Tap your sticker to unlock". Back/home always work.
 - **Unlock:** tap the paired sticker (NFC reader mode on the block screen) or scan the QR → unlocked for a set time (default 15 min, user picks 5/15/30 at setup). Then it locks again, even if the app is still open.
 - **Emergency unlock:** always available from the block screen. Starts a 24-hour wait with a gentle message. After 24 hours it grants **one normal unlock window** (the user's unlock duration); the reset continues. Can be cancelled during the wait.
 - **End my reset:** in Settings. Also starts a 24-hour wait, then stops blocking for good. Letters stay. Can be cancelled during the wait.
@@ -66,7 +66,7 @@
 - Sticker packs (physical product).
 - "Link Google account" so groups survive a new phone (Firebase `linkWithCredential`; plan the uid model for it now).
 - iOS.
-- Server-side purchase verification and streak validation (would need Blaze plan / Cloud Functions).
+- Server-side purchase verification and progress validation (would need Blaze plan / Cloud Functions).
 
 ## Non-goals
 - Parental control or monitoring someone else's phone.
