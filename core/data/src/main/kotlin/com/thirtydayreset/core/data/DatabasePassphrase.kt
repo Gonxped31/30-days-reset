@@ -26,6 +26,19 @@ class DatabasePassphrase(
 
     fun getOrCreate(): ByteArray = if (file.exists()) decrypt(file.readBytes()) else create()
 
+    /** Deletes the stored passphrase file and the Keystore wrapping key. The database becomes unreadable. */
+    fun delete() {
+        file.delete()
+        val keyStore = KeyStore.getInstance(KEYSTORE).apply { load(null) }
+        if (keyStore.containsAlias(ALIAS)) keyStore.deleteEntry(ALIAS)
+    }
+
+    /** True while either the passphrase file or the Keystore key exists. */
+    internal fun isStored(): Boolean {
+        val keyStore = KeyStore.getInstance(KEYSTORE).apply { load(null) }
+        return file.exists() || keyStore.containsAlias(ALIAS)
+    }
+
     private fun create(): ByteArray {
         val passphrase = ByteArray(32).also(SecureRandom()::nextBytes)
         val cipher = Cipher.getInstance(TRANSFORMATION).apply { init(Cipher.ENCRYPT_MODE, wrappingKey()) }
@@ -60,7 +73,3 @@ class DatabasePassphrase(
         const val IV_BYTES = 12
     }
 }
-
-// TODO(M1): ResetDatabase (Room) opened with
-//  SupportOpenHelperFactory(DatabasePassphrase(context).getOrCreate()) from net.zetetic:sqlcipher-android
-//  (call System.loadLibrary("sqlcipher") first). Entities: docs/data-model.md "On-device".

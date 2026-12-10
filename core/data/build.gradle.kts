@@ -32,6 +32,10 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    // In-memory fakes of every repository, for ViewModel tests and previews in other modules.
+    testFixtures {
+        enable = true
+    }
 }
 
 room {
@@ -44,11 +48,15 @@ dependencies {
     ksp(libs.room.compiler)
     implementation(libs.sqlcipher.android)
     implementation(libs.androidx.sqlite)
-    implementation(libs.kotlinx.coroutines.android)
+    // Flow appears in the public repository interfaces.
+    api(libs.kotlinx.coroutines.android)
+
+    testFixturesImplementation(libs.kotlinx.coroutines.android)
 
     testImplementation(libs.bundles.unit.test)
     // SQLCipher is native: DB/encryption tests run on a device (connectedDebugAndroidTest).
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.kotlinx.coroutines.test)
+    androidTestImplementation(libs.kotlin.test)
 }
