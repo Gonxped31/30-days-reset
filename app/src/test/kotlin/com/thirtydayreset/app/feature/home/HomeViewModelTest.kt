@@ -1,0 +1,415 @@
+package com.thirtydayreset.app.feature.home
+
+import com.thirtydayreset.core.data.CheckInMood
+import com.thirtydayreset.core.data.CoolingOff
+import com.thirtydayreset.core.data.DayState
+import com.thirtydayreset.core.data.FakeBlockedAppRepository
+import com.thirtydayreset.core.data.FakeCheckInRepository
+import com.thirtydayreset.core.data.FakeKeyRepository
+import com.thirtydayreset.core.data.FakeLetterRepository
+import com.thirtydayreset.core.data.FakeResetRepository
+import com.thirtydayreset.core.data.FakeUnlockRepository
+import com.thirtydayreset.core.data.KeyKind
+import com.thirtydayreset.core.data.LetterKind
+import com.thirtydayreset.core.data.ResetRepository
+import com.thirtydayreset.core.data.ResetStatus
+import com.thirtydayreset.core.data.UnlockSource
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import java.io.IOException
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+private class MutableClock(
+    var now: Instant,
+    private val zone: ZoneId = ZoneOffset.UTC,
+) : Clock() {
+    override fun getZone(): ZoneId = zone
+
+    override fun withZone(zone: ZoneId): Clock = MutableClock(now, zone)
+
+    override fun instant(): Instant = now
+}
+
+private class FakeDeviceClock(
+    var elapsed: Long = 0L,
+    var boot: Int = 1,
+) : DeviceClock {
+    override fun elapsedRealtimeMs(): Long = elapsed
+
+    override fun bootCount(): Int = boot
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class HomeViewModelTest {
+    private val start = LocalDate.parse("2027-01-02")
+    private val noon = Instant.parse("2027-01-02T12:00:00Z")
+
+    private val reset = FakeResetRepository()
+    private val checkIns = FakeCheckInRepository()
+    private val letters = FakeLetterRepository()
+    private val keys = FakeKeyRepository()
+    private val apps = FakeBlockedAppRepository()
+    private val unlocks = FakeUnlockRepository()
+    private val clock = MutableClock(noon)
+    private val device = FakeDeviceClock()
+    private var blockingOn = true
+
+    @BeforeTest
+    fun setUp() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+    }
+
+    @AfterTest
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    private fun TestScope.viewModel(resetRepo: ResetRepository = reset): HomeViewModel {
+        val vm =
+            HomeViewModel(
+                reset = resetRepo,
+                checkIns = checkIns,
+                letters = letters,
+                keys = keys,
+                blockedApps = apps,
+                unlocks = unlocks,
+                blocking = { blockingOn },
+                device = device,
+                clock = clock,
+                ticks = emptyFlow(),
+            )
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect { } }
+        return vm
+    }
+
+    private fun HomeViewModel.content(): HomeUiState.Content = assertIs<HomeUiState.Content>(state.value)
+
+    private suspend fun startOn(
+        date: LocalDate,
+        unlockMinutes: Int = 15,
+    ) = reset.startPlan(date, unlockMinutes)
+
+    @Test
+    fun `before a plan exists the screen stays on the empty first frame`() =
+        runTest {
+            val vm = viewModel()
+            assertEquals(HomeUiState.Loading, vm.state.value)
+        }
+
+    @Test
+    fun `day one shows the welcome state with no days kept`() =
+        runTest {
+            startOn(start)
+            val state = viewModel().content()
+            assertEquals(HomePhase.ACTIVE, state.phase)
+            assertEquals(1, state.currentDay)
+            assertEquals(0, state.daysKept)
+            assertTrue(state.isDayOne)
+            assertFalse(state.checkedInToday)
+            assertEquals(DayState.TODAY, state.days.first())
+        }
+
+    @Test
+    fun `a check-in before the 4 am boundary counts for the evening before`() =
+        runTest {
+            startOn(start)
+            clock.now = Instant.parse("2027-01-04T01:00:00Z")
+            val vm = viewModel()
+            vm.onEvent(HomeEvent.OpenCheckIn)
+            vm.onEvent(HomeEvent.SelectMood(CheckInMood.KEPT))
+            vm.onEvent(HomeEvent.SubmitCheckIn)
+            assertEquals(CheckInMood.KEPT, checkIns.get(LocalDate.parse("2027-01-03"))?.mood)
+            assertNull(checkIns.get(LocalDate.parse("2027-01-04")))
+            assertEquals(2, vm.content().currentDay)
+        }
+
+    @Test
+    fun `mostly counts as kept and the confirmation says how many are kept so far`() =
+        runTest {
+            startOn(start)
+            val vm = viewModel()
+            vm.onEvent(HomeEvent.OpenCheckIn)
+            vm.onEvent(HomeEvent.SelectMood(CheckInMood.MOSTLY))
+            vm.onEvent(HomeEvent.ChangeNote("slow evening"))
+            vm.onEvent(HomeEvent.SubmitCheckIn)
+
+            val state = vm.content()
+            assertEquals(1, state.daysKept)
+            assertTrue(state.checkedInToday)
+            val sheet = assertIs<HomeSheet.CheckIn>(state.sheet)
+            assertEquals(CheckInConfirmation(CheckInMood.MOSTLY, dayNumber = 1, daysKept = 1), sheet.confirmation)
+            assertEquals("slow evening", checkIns.get(start)?.note)
+
+            vm.onEvent(HomeEvent.DismissSheet)
+            assertEquals(HomeSheet.None, vm.content().sheet)
+        }
+
+    @Test
+    fun `check-in needs a choice and the note stops at 140 characters`() =
+        runTest {
+            startOn(start)
+            val vm = viewModel()
+            vm.onEvent(HomeEvent.OpenCheckIn)
+            vm.onEvent(HomeEvent.SubmitCheckIn)
+            assertNull(checkIns.get(start))
+
+            vm.onEvent(HomeEvent.ChangeNote("x".repeat(200)))
+            val sheet = assertIs<HomeSheet.CheckIn>(vm.content().sheet)
+            assertEquals(NOTE_MAX_LENGTH, sheet.note.length)
+            assertFalse(sheet.canSubmit)
+        }
+
+    @Test
+    fun `a blank note is saved as no note`() =
+        runTest {
+            startOn(start)
+            val vm = viewModel()
+            vm.onEvent(HomeEvent.OpenCheckIn)
+            vm.onEvent(HomeEvent.SelectMood(CheckInMood.MISSED))
+            vm.onEvent(HomeEvent.ChangeNote("   "))
+            vm.onEvent(HomeEvent.SubmitCheckIn)
+            assertNull(checkIns.get(start)?.note)
+            assertEquals(DayState.MISSED, vm.content().days.first())
+        }
+
+    @Test
+    fun `changing today's check-in starts from the saved answer`() =
+        runTest {
+            startOn(start)
+            checkIns.checkIn(start, CheckInMood.MISSED, "rough")
+            val vm = viewModel()
+            vm.onEvent(HomeEvent.ChangeTodayCheckIn)
+            val sheet = assertIs<HomeSheet.CheckIn>(vm.content().sheet)
+            assertEquals(CheckInMood.MISSED, sheet.mood)
+            assertEquals("rough", sheet.note)
+        }
+
+    @Test
+    fun `missed yesterday shows a calm card once and Okay dismisses it`() =
+        runTest {
+            startOn(start)
+            clock.now = Instant.parse("2027-01-04T12:00:00Z") // day 3, day 2 had no check-in
+            val vm = viewModel()
+            assertTrue(vm.content().showMissedYesterday)
+            assertEquals(3, vm.content().currentDay)
+            vm.onEvent(HomeEvent.DismissMissedYesterday)
+            assertFalse(vm.content().showMissedYesterday)
+        }
+
+    @Test
+    fun `there is no card when yesterday was kept`() =
+        runTest {
+            startOn(start)
+            checkIns.checkIn(start, CheckInMood.MOSTLY)
+            clock.now = Instant.parse("2027-01-03T12:00:00Z")
+            assertFalse(viewModel().content().showMissedYesterday)
+        }
+
+    @Test
+    fun `the status card shows locked apps and where the sticker is`() =
+        runTest {
+            startOn(start)
+            apps.add("a.b", "A")
+            apps.add("c.d", "C")
+            keys.pair(KeyKind.NFC_TAG, "abc")
+            keys.setLocationLabel("kitchen drawer")
+            val status = viewModel().content().lockStatus
+            assertEquals(LockStatus.Locked(appCount = 2, keyLocation = "kitchen drawer"), status)
+        }
+
+    @Test
+    fun `unlocked shows the minutes left and Lock now closes the window`() =
+        runTest {
+            startOn(start)
+            val now = noon.toEpochMilli()
+            unlocks.startUnlock(now - 3 * 60_000L, now + 12 * 60_000L + 1, UnlockSource.KEY)
+            val vm = viewModel()
+            assertEquals(LockStatus.Unlocked(untilMs = now + 12 * 60_000L + 1, minutesLeft = 13), vm.content().lockStatus)
+
+            vm.onEvent(HomeEvent.LockNow)
+            assertIs<LockStatus.Locked>(vm.content().lockStatus)
+        }
+
+    @Test
+    fun `an emergency wait shows the remaining hours and minutes`() =
+        runTest {
+            startOn(start)
+            val now = noon.toEpochMilli()
+            val requestedAt = now - (5 * 60 + 30) * 60_000L // 5 h 30 min ago
+            device.elapsed = 100_000_000L
+            unlocks.requestEmergency(requestedAt, device.elapsed - (5 * 60 + 30) * 60_000L, device.boot, requestedAt + CoolingOff.WAIT_MS)
+            assertEquals(LockStatus.EmergencyWait(hours = 18, minutes = 30), viewModel().content().lockStatus)
+        }
+
+    @Test
+    fun `a pending end request shows the wait and Cancel brings the normal card back`() =
+        runTest {
+            startOn(start)
+            apps.add("a.b", "A")
+            val now = noon.toEpochMilli()
+            device.elapsed = 50_000_000L
+            reset.requestEnd(now - 60 * 60_000L, device.elapsed - 60 * 60_000L, device.boot)
+            val vm = viewModel()
+            assertEquals(LockStatus.EndWait(hours = 23, minutes = 0), vm.content().lockStatus)
+
+            vm.onEvent(HomeEvent.CancelEnd)
+            assertIs<LockStatus.Locked>(vm.content().lockStatus)
+            assertEquals(ResetStatus.ACTIVE, reset.getPlan()?.status)
+        }
+
+    @Test
+    fun `when the end wait is over the reset ends and Today says so`() =
+        runTest {
+            startOn(start)
+            val now = noon.toEpochMilli()
+            device.elapsed = 500_000_000L
+            reset.requestEnd(now - CoolingOff.WAIT_MS - 1_000L, device.elapsed - CoolingOff.WAIT_MS - 1_000L, device.boot)
+            val state = viewModel().content()
+            assertEquals(HomePhase.ENDED, state.phase)
+            assertEquals(ResetStatus.ENDED, reset.getPlan()?.status)
+            assertEquals(LocalDate.parse("2027-01-02"), state.endedOn)
+        }
+
+    @Test
+    fun `changing the phone clock does not shorten the end wait`() =
+        runTest {
+            startOn(start)
+            val now = noon.toEpochMilli()
+            device.elapsed = 500_000_000L
+            // The wall clock says 2 days passed, the monotonic clock says 1 hour.
+            reset.requestEnd(now - 2 * CoolingOff.WAIT_MS, device.elapsed - 60 * 60_000L, device.boot)
+            val state = viewModel().content()
+            assertEquals(HomePhase.ACTIVE, state.phase)
+            assertIs<LockStatus.EndWait>(state.lockStatus)
+        }
+
+    @Test
+    fun `an ended reset shows the letter as sealed until its date`() =
+        runTest {
+            startOn(start)
+            letters.save(LetterKind.DAY1, "private words", start.plusDays(29), listOf("a line"))
+            reset.markEnded(noon.toEpochMilli())
+            val state = viewModel().content()
+            assertEquals(HomePhase.ENDED, state.phase)
+            assertEquals(LetterCardState.SealedUntil(start.plusDays(29)), state.letter)
+        }
+
+    @Test
+    fun `the letter card counts the days and never carries the text`() =
+        runTest {
+            startOn(start)
+            letters.save(LetterKind.DAY1, "private words that stay sealed", start.plusDays(29), listOf("a line"))
+            val state = viewModel().content()
+            assertEquals(LetterCardState.Sealed(start.plusDays(29), daysUntil = 29), state.letter)
+            assertFalse(state.toString().contains("private words"))
+        }
+
+    @Test
+    fun `after the last day the calendar is frozen and the letter can be read again`() =
+        runTest {
+            startOn(start)
+            letters.save(LetterKind.DAY1, "text", start.plusDays(29), listOf("a line"))
+            clock.now = Instant.parse("2027-02-05T12:00:00Z")
+            val state = viewModel().content()
+            assertEquals(HomePhase.FINISHED, state.phase)
+            assertIs<LetterCardState.ReadAgain>(state.letter)
+            assertEquals(30, state.currentDay)
+        }
+
+    @Test
+    fun `blocking paused follows the engine and is re-read on resume`() =
+        runTest {
+            startOn(start)
+            val vm = viewModel()
+            assertFalse(vm.content().blockingPaused)
+            blockingOn = false
+            vm.onResume()
+            assertTrue(vm.content().blockingPaused)
+            blockingOn = true
+            vm.onResume()
+            assertFalse(vm.content().blockingPaused)
+        }
+
+    @Test
+    fun `the evening line depends on the local time`() =
+        runTest {
+            startOn(start)
+            clock.now = Instant.parse("2027-01-02T19:00:00Z")
+            assertTrue(viewModel().content().isEvening)
+            clock.now = Instant.parse("2027-01-02T10:00:00Z")
+            assertFalse(viewModel().content().isEvening)
+        }
+
+    @Test
+    fun `tapping a day opens its sheet, and only today and yesterday can change`() =
+        runTest {
+            startOn(start)
+            checkIns.checkIn(start, CheckInMood.KEPT, "first night")
+            clock.now = Instant.parse("2027-01-05T12:00:00Z") // day 4
+            val vm = viewModel()
+
+            vm.onEvent(HomeEvent.OpenDay(start))
+            val old = assertIs<HomeSheet.DayDetail>(vm.content().sheet)
+            assertEquals(DayState.KEPT, old.state)
+            assertEquals("first night", old.note)
+            assertFalse(old.canChange)
+
+            vm.onEvent(HomeEvent.OpenDay(LocalDate.parse("2027-01-04")))
+            assertTrue(assertIs<HomeSheet.DayDetail>(vm.content().sheet).canChange)
+
+            vm.onEvent(HomeEvent.OpenDay(LocalDate.parse("2027-01-05")))
+            assertTrue(assertIs<HomeSheet.DayDetail>(vm.content().sheet).canChange)
+
+            vm.onEvent(HomeEvent.OpenDay(LocalDate.parse("2027-01-20")))
+            val future = assertIs<HomeSheet.DayDetail>(vm.content().sheet)
+            assertEquals(DayState.UPCOMING, future.state)
+            assertFalse(future.canChange)
+            assertEquals(19, future.dayNumber)
+        }
+
+    @Test
+    fun `changing yesterday's check-in saves it for yesterday`() =
+        runTest {
+            startOn(start)
+            clock.now = Instant.parse("2027-01-03T12:00:00Z") // day 2
+            val vm = viewModel()
+            vm.onEvent(HomeEvent.OpenDay(start))
+            vm.onEvent(HomeEvent.ChangeCheckIn(start))
+            vm.onEvent(HomeEvent.SelectMood(CheckInMood.KEPT))
+            vm.onEvent(HomeEvent.SubmitCheckIn)
+            assertEquals(CheckInMood.KEPT, checkIns.get(start)?.mood)
+            assertNull(checkIns.get(LocalDate.parse("2027-01-03")))
+            assertEquals(1, vm.content().daysKept)
+        }
+
+    @Test
+    fun `a failure reading local data shows the error state and never throws`() =
+        runTest {
+            val failing =
+                object : ResetRepository by FakeResetRepository() {
+                    override fun observePlan(): Flow<com.thirtydayreset.core.data.ResetPlan?> = flow { throw IOException("disk") }
+                }
+            assertEquals(HomeUiState.Error, viewModel(failing).state.value)
+        }
+}

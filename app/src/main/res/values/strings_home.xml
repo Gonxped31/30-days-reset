@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Copy from docs/design/screens.md: HM-01 Today, HM-02 Check-in sheet, HM-03 Day detail sheet,
+         plus the global banner and bottom navigation. Keys are prefixed with the screen ID. -->
+
+    <!-- Bottom navigation (shared by the tabs) -->
+    <string name="nav_today">Today</string>
+    <string name="nav_friends">Friends</string>
+    <string name="nav_letters">Letters</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Global state: blocking is off -->
+    <string name="global_blocking_off">Blocking is paused because the permission was turned off.</string>
+    <string name="global_blocking_off_action">Turn it back on</string>
+
+    <!-- HM-01 Today -->
+    <string name="hm01_title">Day %1$d of %2$d</string>
+    <string name="hm01_title_finished">30 days done</string>
+    <string name="hm01_title_ended">Reset ended</string>
+    <plurals name="hm01_chip_kept">
+        <item quantity="one">%d day kept</item>
+        <item quantity="other">%d days kept</item>
+    </plurals>
+    <string name="hm01_chip_of_total">of %d</string>
+    <string name="hm01_chip_day_one">Day one. Welcome.</string>
+
+    <string name="hm01_checkin_title">How did today go?</string>
+    <string name="hm01_checkin_body">One tap. Honest is better than perfect.</string>
+    <string name="hm01_checkin_body_day_one">Check in tonight to mark your first day.</string>
+    <string name="hm01_checkin_action">Check in</string>
+    <string name="hm01_checked_in_evening">Checked in. Sleep well.</string>
+    <string name="hm01_checked_in_day">Checked in. Nice.</string>
+    <string name="hm01_checked_in_change">Change</string>
+
+    <string name="hm01_missed_yesterday_body">Yesterday got away from you. That happens. Nothing resets: today is day %1$d, and it counts just as much.</string>
+    <string name="hm01_missed_yesterday_action">Okay</string>
+
+    <string name="hm01_calendar_title">Your 30 days</string>
+    <string name="hm01_calendar_range">%1$s to %2$s</string>
+    <string name="hm01_calendar_summary">Day %1$d of %2$d. %3$s, %4$d missed.</string>
+    <string name="hm01_cell_kept">Day %1$d, kept</string>
+    <string name="hm01_cell_missed">Day %1$d, missed</string>
+    <string name="hm01_cell_today">Day %1$d, today</string>
+    <string name="hm01_cell_upcoming">Day %1$d, upcoming</string>
+    <string name="hm01_legend_kept">Kept</string>
+    <string name="hm01_legend_missed">Missed</string>
+    <string name="hm01_legend_today">Today</string>
+
+    <plurals name="hm01_status_locked">
+        <item quantity="one">%d app locked</item>
+        <item quantity="other">%d apps locked</item>
+    </plurals>
+    <string name="hm01_status_sticker_location">Your sticker is in the %1$s</string>
+    <string name="hm01_status_tap_sticker">Tap your sticker to unlock</string>
+    <plurals name="hm01_status_unlocked">
+        <item quantity="one">Unlocked for %d more minute</item>
+        <item quantity="other">Unlocked for %d more minutes</item>
+    </plurals>
+    <string name="hm01_status_locks_again">Locks again at %1$s</string>
+    <string name="hm01_status_lock_now">Lock now</string>
+    <string name="hm01_status_emergency_title">Emergency unlock in %1$d h %2$d min</string>
+    <string name="hm01_status_emergency_body">Apps stay locked until then</string>
+    <string name="hm01_status_end_title">Your reset ends in %1$d h %2$d min</string>
+    <string name="hm01_status_end_body">Blocking stays on until then</string>
+    <string name="hm01_status_end_cancel">Cancel</string>
+    <string name="hm01_snackbar_reset_continues">Your reset continues.</string>
+
+    <plurals name="hm01_letter_opens_in">
+        <item quantity="one">Your letter opens in %d day</item>
+        <item quantity="other">Your letter opens in %d days</item>
+    </plurals>
+    <string name="hm01_letter_sealed_tb">Sealed letter, opens %1$s</string>
+    <string name="hm01_letter_opens_on">Your letter opens on %1$s</string>
+    <string name="hm01_letter_stays_sealed">It stays sealed until then</string>
+    <string name="hm01_letter_read_again">Read your letter again</string>
+    <string name="hm01_letter_written">Written %1$s</string>
+
+    <string name="hm01_ended_banner">You ended your reset on %1$s. Blocking is off. Your letters and calendar are still here.</string>
+
+    <string name="hm01_error">Something went wrong loading your progress. Your data is safe.</string>
+    <string name="hm01_error_retry">Try again</string>
+
+    <!-- HM-02 Check-in sheet -->
+    <string name="hm02_title">How did today go?</string>
+    <string name="hm02_subtitle">Day %1$d, %2$s</string>
+    <string name="hm02_option_kept">Kept it</string>
+    <string name="hm02_option_mostly">Mostly</string>
+    <string name="hm02_option_missed">Missed today</string>
+    <string name="hm02_note_label">Anything to remember? (only you see this)</string>
+    <string name="hm02_note_placeholder">Optional</string>
+    <string name="hm02_note_counter">%1$d / %2$d</string>
+    <string name="hm02_submit">Check in</string>
+    <string name="hm02_done_kept_title">Day %1$d kept</string>
+    <string name="hm02_done_kept_body">That\'s %1$d so far.</string>
+    <string name="hm02_done_mostly_title">Counted as kept</string>
+    <string name="hm02_done_mostly_body">Mostly is still a lot.</string>
+    <string name="hm02_done_missed_title">Thanks for being honest</string>
+    <string name="hm02_done_missed_body">A missed day is part of 30 days, not the end of them.</string>
+    <string name="hm02_done_action">Done</string>
+
+    <!-- HM-03 Day detail sheet -->
+    <string name="hm03_day">Day %1$d</string>
+    <string name="hm03_status_kept">Kept</string>
+    <string name="hm03_status_missed">Missed</string>
+    <string name="hm03_status_not_yet">Not checked in yet</string>
+    <string name="hm03_checked_in_at">Checked in at %1$s</string>
+    <string name="hm03_note_label">Your note</string>
+    <string name="hm03_change">Change check-in</string>
+    <string name="hm03_close">Close</string>
+    <string name="hm03_future">Day %1$d is on %2$s.</string>
+</resources>
