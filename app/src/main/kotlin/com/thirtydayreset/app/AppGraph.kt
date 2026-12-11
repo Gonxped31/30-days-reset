@@ -5,6 +5,8 @@ import android.content.Intent
 import android.os.SystemClock
 import android.provider.Settings
 import com.thirtydayreset.app.feature.block.BlockActivity
+import com.thirtydayreset.app.reminders.ReminderSettings
+import com.thirtydayreset.app.reminders.SharedPrefsReminderSettings
 import com.thirtydayreset.app.reminders.TimerAction
 import com.thirtydayreset.app.reminders.TimerLogic
 import com.thirtydayreset.app.reminders.TimerScheduler
@@ -13,11 +15,13 @@ import com.thirtydayreset.blocking.api.BlockScreenLauncher
 import com.thirtydayreset.blocking.api.BlockingEngine
 import com.thirtydayreset.blocking.impl.BlockingEngineFactory
 import com.thirtydayreset.core.data.ResetData
+import com.thirtydayreset.core.data.ResetStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -51,6 +55,13 @@ class AppGraph(
      */
     fun startTimers() {
         appScope.launch {
+            combine(reminderSettings.time, reminderSettings.enabled, data.reset.observePlan()) { time, enabled, plan ->
+                if (enabled && plan?.status == ResetStatus.ACTIVE) time else null
+            }.distinctUntilChanged().collect { time ->
+                if (time == null) TimerScheduler.cancelDailyReminder(appContext) else TimerScheduler.scheduleDailyReminder(appContext, time)
+            }
+        }
+        appScope.launch {
             data.unlocks.observeEmergency().distinctUntilChanged().collect { request ->
                 when (val action = TimerLogic.emergency(request, System.currentTimeMillis(), SystemClock.elapsedRealtime(), bootCount())) {
                     is TimerAction.RunAgainIn -> TimerScheduler.scheduleEmergencyCheck(appContext, action.delayMs)
@@ -68,6 +79,8 @@ class AppGraph(
             }
         }
     }
+
+    val reminderSettings: ReminderSettings = SharedPrefsReminderSettings(appContext)
 
     private fun bootCount(): Int = Settings.Global.getInt(appContext.contentResolver, Settings.Global.BOOT_COUNT, 0)
 

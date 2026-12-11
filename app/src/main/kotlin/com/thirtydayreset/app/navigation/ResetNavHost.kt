@@ -4,8 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
+import com.thirtydayreset.app.ResetApp
 import com.thirtydayreset.app.feature.home.homeGraph
 import com.thirtydayreset.app.feature.onboarding.onboardingGraph
+import com.thirtydayreset.app.feature.pairing.pairingGraph
+import com.thirtydayreset.app.feature.permissions.permissionsGraph
+import com.thirtydayreset.app.feature.settings.settingsGraph
 
 /**
  * Single NavHost for MainActivity. The block screen and the emergency unlock flow run in
@@ -19,6 +23,9 @@ fun ResetNavHost(
     val navController = rememberNavController()
     NavHost(navController = navController, startDestination = startDestination, modifier = modifier) {
         onboardingGraph(navController)
+        pairingGraph(navController)
+        permissionsGraph(navController)
         homeGraph(navController)
+        settingsGraph(navController) { context -> (context.applicationContext as ResetApp).graph.reminderSettings }
     }
 }
