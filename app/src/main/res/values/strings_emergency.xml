@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Emergency unlock, EM-01..EM-03 (docs/design/screens.md, section 6). Placeholders are positional. -->
+    <plurals name="em_duration_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+
+    <!-- EM-01 Intro (bottom sheet) -->
+    <string name="em01_title">Emergency unlock</string>
+    <string name="em01_body">Need your apps without the sticker? You can, after a 24-hour wait. The wait gives a hard evening time to pass.</string>
+    <string name="em01_bullet_one_unlock">When the wait is over, you get one unlock without your sticker: %1$s, like a sticker tap.</string>
+    <string name="em01_bullet_cancel">You can cancel anytime.</string>
+    <string name="em01_bullet_lost_sticker">Lost your sticker? Pairing a new one in Settings is quicker.</string>
+    <string name="em01_start">Start the 24-hour wait</string>
+    <string name="em01_not_now">Not now</string>
+
+    <!-- EM-02 Waiting -->
+    <string name="em02_title">Emergency unlock</string>
+    <string name="em02_ready_in">Ready in</string>
+    <string name="em02_remaining">%1$d h %2$d min</string>
+    <string name="em02_body">Tomorrow at %1$s you can unlock once for %2$s, without your sticker. Then your apps lock again as usual.</string>
+    <string name="em02_body_muted">Lost the sticker? You can pair a new one anytime in Settings, and skip the wait.</string>
+    <string name="em02_card_title">While you wait</string>
+    <string name="em02_card_body">If it\'s just a hard evening, that\'s normal around day %1$d. Your sticker is still in the %2$s.</string>
+    <string name="em02_card_body_no_location">If it\'s just a hard evening, that\'s normal around day %1$d.</string>
+    <string name="em02_cancel">Cancel the request</string>
+    <string name="em02_cancelled_toast">Request cancelled. Blocking continues as normal.</string>
+    <string name="em02_keep_waiting">Keep waiting</string>
+
+    <!-- EM-03 Ready -->
+    <string name="em03_title">Your emergency unlock is ready</string>
+    <string name="em03_body">Unlock once for %1$s, without your sticker. After that, your apps lock again as usual.</string>
+    <string name="em03_note">It stays ready until you use it.</string>
+    <string name="em03_unlock">Unlock for %1$s</string>
+    <string name="em03_save_for_later">Save it for later</string>
+</resources>
