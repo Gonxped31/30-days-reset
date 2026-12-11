@@ -1,0 +1,52 @@
+package com.thirtydayreset.app.feature.settings
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.thirtydayreset.app.reminders.ReminderSettings
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.LocalTime
+
+/**
+ * ST-05. When [notificationsAllowed] is false the card explains it and the controls are disabled.
+ * TODO(M2): the other switches in screens.md (heads-up, encouragement, someone joins) and quiet
+ * hours need settings the app doesn't store yet.
+ */
+internal data class RemindersUiState(
+    val enabled: Boolean = true,
+    val time: LocalTime = ReminderSettings.DEFAULT_TIME,
+    val notificationsAllowed: Boolean = true,
+)
+
+internal class RemindersViewModel(
+    private val reminders: ReminderSettings,
+) : ViewModel() {
+    private val notificationsAllowed = MutableStateFlow(true)
+
+    val state: StateFlow<RemindersUiState> =
+        combine(reminders.enabled, reminders.time, notificationsAllowed) { enabled, time, allowed ->
+            RemindersUiState(enabled, time, allowed)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RemindersUiState())
+
+    fun onEnabledChange(enabled: Boolean) {
+        viewModelScope.launch { reminders.set(currentTime(), enabled) }
+    }
+
+    fun onTimeChange(time: LocalTime) {
+        viewModelScope.launch { reminders.set(time, currentEnabled()) }
+    }
+
+    /** Call when the screen resumes, after the person may have changed the system setting. */
+    fun onNotificationsChecked(allowed: Boolean) {
+        notificationsAllowed.value = allowed
+    }
+
+    private suspend fun currentTime(): LocalTime = reminders.time.first()
+
+    private suspend fun currentEnabled(): Boolean = reminders.enabled.first()
+}

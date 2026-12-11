@@ -1,0 +1,212 @@
+package com.thirtydayreset.app.feature.settings
+
+import android.content.Context
+import androidx.compose.material3.Icon
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.thirtydayreset.app.R
+import com.thirtydayreset.core.designsystem.ResetTheme
+import java.time.LocalTime
+
+/** Where each row leads. The graph fills these with navigation. */
+internal class SettingsActions(
+    val onUnlockDuration: () -> Unit,
+    val onBlockedApps: () -> Unit,
+    val onSticker: () -> Unit,
+    val onReminders: () -> Unit,
+    val onEndReset: () -> Unit,
+    val onPrivacy: () -> Unit,
+    val onAccount: () -> Unit,
+    val onTurnOnBlocking: () -> Unit,
+)
+
+@Composable
+internal fun SettingsRoute(
+    viewModel: SettingsViewModel,
+    actions: SettingsActions,
+    endCancelled: Boolean,
+    onEndCancelledShown: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onResumed() }
+    val snackbar = remember { SnackbarHostState() }
+    val cancelledText = stringResource(R.string.st11_cancelled)
+    LaunchedEffect(endCancelled) {
+        if (endCancelled) {
+            onEndCancelledShown()
+            snackbar.showSnackbar(cancelledText)
+        }
+    }
+    SettingsScreen(state, actions, snackbar, modifier)
+}
+
+@Composable
+internal fun SettingsScreen(
+    state: SettingsUiState,
+    actions: SettingsActions,
+    snackbarHostState: SnackbarHostState?,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    SettingsScaffold(
+        title = stringResource(R.string.st01_title),
+        onBack = null,
+        modifier = modifier,
+        snackbarHostState = snackbarHostState,
+    ) {
+        SectionHeader(stringResource(R.string.st01_section_reset))
+        SettingsRow(
+            title = stringResource(R.string.st01_unlock_title),
+            supporting = pluralStringResource(R.plurals.st_minutes, state.unlockMinutes, state.unlockMinutes),
+            onClick = actions.onUnlockDuration,
+            trailing = { Chevron() },
+        )
+        SettingsRow(
+            title = stringResource(R.string.st01_apps_title),
+            supporting = pluralStringResource(R.plurals.st01_apps_value, state.blockedAppCount, state.blockedAppCount),
+            onClick = actions.onBlockedApps,
+            trailing = { Chevron() },
+        )
+        SettingsRow(
+            title = stringResource(R.string.st01_sticker_title),
+            supporting = stickerText(state.sticker),
+            onClick = actions.onSticker,
+            trailing = { Chevron() },
+        )
+        SettingsRow(
+            title = stringResource(R.string.st01_reminders_title),
+            supporting = remindersText(context, state),
+            onClick = actions.onReminders,
+            trailing = { Chevron() },
+        )
+        if (state.showEndReset) {
+            SettingsRow(
+                title = stringResource(R.string.st01_end_title),
+                supporting =
+                    state.endWait?.let { stringResource(R.string.st01_end_waiting, it.hours, it.minutes) }
+                        ?: stringResource(R.string.st01_end_value),
+                onClick = actions.onEndReset,
+                trailing = { Chevron() },
+            )
+        }
+
+        // TODO(M2): Theme picker (ST-10). Inert until the appearance setting exists.
+        SectionHeader(stringResource(R.string.st01_section_appearance))
+        SettingsRow(stringResource(R.string.st01_theme_title), stringResource(R.string.st01_theme_value))
+
+        // TODO(M2): Plan (ST-06). Inert until billing lands.
+        SectionHeader(stringResource(R.string.st01_section_subscription))
+        SettingsRow(stringResource(R.string.st01_plan_title), stringResource(R.string.st01_plan_value))
+
+        SectionHeader(stringResource(R.string.st01_section_privacy))
+        SettingsRow(
+            title = stringResource(R.string.st01_privacy_title),
+            supporting = null,
+            onClick = actions.onPrivacy,
+            trailing = { Chevron() },
+        )
+        SettingsRow(
+            title = stringResource(R.string.st01_accessibility_title),
+            supporting =
+                stringResource(
+                    if (state.accessibilityOn) R.string.st01_accessibility_on else R.string.st01_accessibility_off,
+                ),
+            onClick = if (state.accessibilityOn) null else actions.onTurnOnBlocking,
+        )
+
+        SectionHeader(stringResource(R.string.st01_section_account))
+        // TODO(M2): Export my letters. Inert until the letter export exists.
+        SettingsRow(stringResource(R.string.st01_export_title), null)
+        SettingsRow(
+            title = stringResource(R.string.st01_delete_title),
+            supporting = null,
+            onClick = actions.onAccount,
+            trailing = { Chevron() },
+        )
+
+        SectionHeader(stringResource(R.string.st01_section_about))
+        // TODO(M2): Help and contact. Inert until the support address is decided.
+        SettingsRow(stringResource(R.string.st01_help_title), null)
+        SettingsRow(stringResource(R.string.st01_version, state.versionName), null)
+    }
+}
+
+@Composable
+private fun Chevron() {
+    Icon(SettingsIcons.ChevronRight, contentDescription = null)
+}
+
+@Composable
+private fun stickerText(sticker: StickerSummary): String =
+    when (sticker) {
+        StickerSummary.NotPaired -> stringResource(R.string.st01_sticker_none)
+        is StickerSummary.Paired ->
+            sticker.location?.let { stringResource(R.string.st01_sticker_paired_at, it) }
+                ?: stringResource(R.string.st01_sticker_paired)
+    }
+
+@Composable
+private fun remindersText(
+    context: Context,
+    state: SettingsUiState,
+): String =
+    if (state.remindersEnabled) {
+        stringResource(R.string.st01_reminders_on, formatTimeOfDay(context, state.reminderTime))
+    } else {
+        stringResource(R.string.st01_reminders_off)
+    }
+
+private val PreviewActions = SettingsActions({}, {}, {}, {}, {}, {}, {}, {})
+
+@PreviewLightDark
+@Composable
+private fun SettingsDefaultPreview() {
+    ResetTheme {
+        Surface {
+            SettingsScreen(
+                SettingsUiState(
+                    unlockMinutes = 15,
+                    blockedAppCount = 4,
+                    sticker = StickerSummary.Paired("kitchen drawer"),
+                    reminderTime = LocalTime.of(21, 0),
+                    versionName = "0.1.0",
+                ),
+                PreviewActions,
+                null,
+            )
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun SettingsWaitingPreview() {
+    ResetTheme {
+        Surface {
+            SettingsScreen(
+                SettingsUiState(
+                    sticker = StickerSummary.NotPaired,
+                    remindersEnabled = false,
+                    endWait = WaitRemaining(23, 41),
+                    accessibilityOn = false,
+                    versionName = "0.1.0",
+                ),
+                PreviewActions,
+                null,
+            )
+        }
+    }
+}

@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings (docs/design/screens.md, section 10). Copy is verbatim. Keys carry the screen ID.
+         Strings marked "not in screens.md" are the smallest additions the flow needs. -->
+
+    <!-- Shared -->
+    <string name="st_back">Back</string>
+    <string name="st_cancel">Cancel</string>
+    <string name="st_save">Save</string>
+    <plurals name="st_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <string name="st_gate_title">Tap your sticker to confirm</string>
+    <string name="st_gate_status">Ready. Waiting for your sticker</string>
+    <!-- not in screens.md: shown when another tag or code is presented -->
+    <string name="st_gate_wrong">That isn\'t your sticker. Try again.</string>
+    <string name="st_gate_emergency">Emergency unlock</string>
+
+    <!-- ST-01 Settings -->
+    <string name="st01_title">Settings</string>
+    <string name="st01_section_reset">Your reset</string>
+    <string name="st01_unlock_title">Unlock duration</string>
+    <plurals name="st01_apps_value">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <string name="st01_apps_title">Blocked apps</string>
+    <string name="st01_sticker_title">Sticker</string>
+    <string name="st01_sticker_paired_at">Paired. In the %1$s</string>
+    <string name="st01_sticker_paired">Paired</string>
+    <!-- not in screens.md -->
+    <string name="st01_sticker_none">Not paired</string>
+    <string name="st01_reminders_title">Reminders</string>
+    <string name="st01_reminders_on">Every day at %1$s</string>
+    <!-- not in screens.md -->
+    <string name="st01_reminders_off">Off</string>
+    <string name="st01_end_title">End my reset</string>
+    <string name="st01_end_value">Stops blocking for good, after a 24-hour wait</string>
+    <string name="st01_end_waiting">Ends in %1$d h %2$d min</string>
+    <string name="st01_section_appearance">Appearance</string>
+    <string name="st01_theme_title">Theme</string>
+    <string name="st01_theme_value">Match system</string>
+    <string name="st01_section_subscription">Subscription</string>
+    <string name="st01_plan_title">Plan</string>
+    <string name="st01_plan_value">Not subscribed</string>
+    <string name="st01_section_privacy">Privacy</string>
+    <string name="st01_privacy_title">Privacy policy</string>
+    <string name="st01_accessibility_title">Accessibility permission</string>
+    <string name="st01_accessibility_on">On, used only to notice which app is open</string>
+    <!-- not in screens.md: shown when the permission is off -->
+    <string name="st01_accessibility_off">Off</string>
+    <string name="st01_section_account">Account and data</string>
+    <string name="st01_export_title">Export my letters</string>
+    <string name="st01_delete_title">Delete my data</string>
+    <string name="st01_section_about">About</string>
+    <string name="st01_help_title">Help and contact</string>
+    <string name="st01_version">Version %1$s</string>
+
+    <!-- ST-02 Unlock duration -->
+    <string name="st02_title">How long should a sticker tap unlock for?</string>
+    <string name="st02_hint">Shorter is usually kinder to your evening.</string>
+    <string name="st02_banner">Making it longer needs a sticker tap, so it can\'t be raised on impulse.</string>
+
+    <!-- ST-03 Blocked apps -->
+    <string name="st03_title">Blocked apps</string>
+    <string name="st03_banner">Adding apps takes effect right away. Removing one needs a sticker tap.</string>
+    <string name="st03_section_blocked">Blocked</string>
+    <string name="st03_section_not_blocked">Not blocked</string>
+    <string name="st03_gate_title">Tap your sticker to remove %1$s</string>
+    <string name="st03_gate_body">Removing an app needs a short walk, so it isn\'t done on impulse. Your sticker is in the %1$s.</string>
+    <!-- not in screens.md: same sentence when no location was saved -->
+    <string name="st03_gate_body_no_location">Removing an app needs a short walk, so it isn\'t done on impulse.</string>
+
+    <!-- ST-04 Sticker -->
+    <string name="st04_title">Sticker</string>
+    <string name="st04_paired_on">Paired on %1$s</string>
+    <string name="st04_location_edit">Edit where it is</string>
+    <string name="st04_location_title">Where will your sticker live?</string>
+    <string name="st04_location_field">Or describe it</string>
+    <string name="st04_location_counter">%1$d / %2$d</string>
+    <string name="st04_pair_new">Pair a new sticker</string>
+    <string name="st04_use_qr">Use a QR code instead</string>
+    <string name="st04_emergency">Emergency unlock</string>
+    <!-- not in screens.md: shown when no key is paired -->
+    <string name="st04_none">No sticker is paired yet.</string>
+
+    <!-- ST-05 Reminders -->
+    <string name="st05_title">Reminders</string>
+    <string name="st05_daily_switch">Daily check-in reminder</string>
+    <string name="st05_daily_time">Remind me at %1$s</string>
+    <string name="st05_time_dialog_title">Remind me at</string>
+    <string name="st05_off_title">Notifications are off for 30-Day Reset</string>
+    <string name="st05_off_body">Reminders can\'t reach you until you allow them.</string>
+    <string name="st05_off_action">Open settings</string>
+
+    <!-- ST-07 Account and data -->
+    <string name="st07_title">Account and data</string>
+    <string name="st07_phone_title">On this phone</string>
+    <string name="st07_phone_body">Your letter, check-ins, notes and app list.</string>
+    <string name="st07_server_title">On our server</string>
+    <string name="st07_server_body">Your group name, display name, day and days kept, so friends can see them.</string>
+    <string name="st07_export_title">Export my letters</string>
+    <string name="st07_delete_title">Delete my data</string>
+
+    <!-- ST-08 Delete my data -->
+    <string name="st08_title">Delete my data</string>
+    <string name="st08_heading">Delete everything?</string>
+    <string name="st08_body">This permanently deletes your letters, check-ins, sticker pairing and your group membership, on this phone and on our server. It can\'t be undone. Your Google Play subscription isn\'t cancelled automatically.</string>
+    <string name="st08_checkbox">I\'ve exported anything I want to keep</string>
+    <string name="st08_delete">Delete everything</string>
+    <string name="st08_manage">Manage subscription in Google Play</string>
+    <string name="st08_deleting_title">Deleting…</string>
+    <string name="st08_deleting_body">Removing your letters, check-ins and group membership. This takes a few seconds.</string>
+    <!-- not in screens.md: local wipe failed -->
+    <string name="st08_error">Couldn\'t delete everything. Please try again.</string>
+
+    <!-- ST-09 Privacy policy -->
+    <string name="st09_title">Privacy, in plain words</string>
+    <string name="st09_phone_title">What stays on your phone</string>
+    <string name="st09_phone_body">Your letter, check-ins, app list.</string>
+    <string name="st09_server_title">What we store</string>
+    <string name="st09_server_body">Your group name, display name, day number, days kept.</string>
+    <string name="st09_never_title">What we never collect</string>
+    <string name="st09_never_body">Screen content, typing, browsing, which apps you use.</string>
+    <string name="st09_access_title">Accessibility service</string>
+    <string name="st09_access_body">Used only to notice which app is open, so your block screen can appear.</string>
+    <string name="st09_read">Read the full privacy policy</string>
+
+    <!-- ST-11 End my reset -->
+    <string name="st11_title">End my reset</string>
+    <string name="st11_heading">End your reset?</string>
+    <string name="st11_body">After a 24-hour wait, blocking stops for good and your 30 days end here. Stopping is allowed. It just isn\'t instant.</string>
+    <string name="st11_point_blocking">Blocking stays on during the wait. You can cancel anytime.</string>
+    <string name="st11_point_letter">Your letters stay readable. Your sealed letter still opens on %1$s.</string>
+    <string name="st11_point_calendar">Your calendar keeps every day you kept.</string>
+    <string name="st11_point_groups">Your groups see “Reset ended” instead of your day.</string>
+    <string name="st11_note">Your Google Play subscription isn\'t cancelled. Manage it in Google Play.</string>
+    <string name="st11_start">Start the 24-hour wait</string>
+    <string name="st11_keep_going">Keep going</string>
+    <string name="st11_waiting_label">Your reset ends in</string>
+    <string name="st11_waiting_value">%1$d h %2$d min</string>
+    <string name="st11_waiting_body">Tomorrow at %1$s blocking stops for good. Until then, everything works as usual.</string>
+    <string name="st11_waiting_body2">Your letters and calendar stay, always.</string>
+    <string name="st11_changed_title">Changed your mind?</string>
+    <string name="st11_changed_body">That\'s fine. Cancel and carry on from day %1$d, as if nothing happened.</string>
+    <string name="st11_cancel">Cancel and keep going</string>
+    <string name="st11_keep_waiting">Keep waiting</string>
+    <string name="st11_cancelled">Your reset continues.</string>
+</resources>
