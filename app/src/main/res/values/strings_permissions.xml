@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- PERM-01 Accessibility disclosure (Google Play prominent disclosure). Copy: docs/design/screens.md.
+         Keep in step with the service description (blocking_accessibility_description), the store
+         listing and the privacy policy. Do not reword without the owner's approval. -->
+    <string name="perm01_step">Step 4 of 4</string>
+    <string name="perm01_back">Back</string>
+    <string name="perm01_title">One permission, used for one thing</string>
+    <string name="perm01_body">To lock the apps you picked, 30-Day Reset uses Android\'s Accessibility service.</string>
+    <string name="perm01_row1_title">What it does</string>
+    <string name="perm01_row1_body">Notices which app is open, so your block screen can appear when you open one you picked.</string>
+    <string name="perm01_row2_title">What it never does</string>
+    <string name="perm01_row2_body">Read, record or share what\'s on your screen. See your messages, passwords or typing. Send your app use anywhere.</string>
+    <string name="perm01_body_off">You can turn it off anytime in Settings &gt; Accessibility. Blocking stops, and your letter and progress stay.</string>
+    <string name="perm01_privacy_link">Read the privacy policy</string>
+    <string name="perm01_agree">Agree and continue</string>
+    <string name="perm01_not_now">Not now</string>
+
+    <!-- PERM-01b "Not now" sheet -->
+    <string name="perm01b_title">Blocking needs this permission</string>
+    <string name="perm01b_body">Without it, the app can\'t tell when you open a blocked app. You can still check in, use your calendar and read your letter.</string>
+    <string name="perm01b_go_back">Go back</string>
+    <string name="perm01b_continue_without">Continue without blocking</string>
+
+    <!-- PERM-02 System settings hand-off. The steps carry bold words as HTML. -->
+    <string name="perm02_title">Turn on 30-Day Reset in Accessibility</string>
+    <string name="perm02_step1">1. Tap &lt;b&gt;Open settings&lt;/b&gt;</string>
+    <string name="perm02_step2">2. Find &lt;b&gt;Installed apps&lt;/b&gt; or &lt;b&gt;Downloaded apps&lt;/b&gt;, then &lt;b&gt;30-Day Reset&lt;/b&gt;</string>
+    <string name="perm02_step3">3. Turn on &lt;b&gt;Use 30-Day Reset&lt;/b&gt;, then confirm</string>
+    <string name="perm02_toggle_label">Use 30-Day Reset</string>
+    <string name="perm02_open_settings">Open settings</string>
+    <string name="perm02_on_title">Blocking is on</string>
+    <string name="perm02_on_body">Your picked apps will now show your block screen.</string>
+    <string name="perm02_continue">Continue</string>
+    <string name="perm02_not_on">It\'s not on yet. The switch is under Installed apps &gt; 30-Day Reset.</string>
+    <string name="perm02_try_again">Try again</string>
+    <string name="perm02_later">Do this later</string>
+    <string name="perm02_back">Back</string>
+
+    <!-- PERM-03 Notifications -->
+    <string name="perm03_title">A gentle nudge each evening?</string>
+    <string name="perm03_body">One reminder to check in, a heads-up before apps lock again, and a note when friends cheer you on. Never your letter.</string>
+    <string name="perm03_allow">Allow notifications</string>
+    <string name="perm03_not_now">Not now</string>
+</resources>
