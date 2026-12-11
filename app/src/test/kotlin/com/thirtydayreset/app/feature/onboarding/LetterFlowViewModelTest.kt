@@ -1,0 +1,220 @@
+package com.thirtydayreset.app.feature.onboarding
+
+import androidx.lifecycle.SavedStateHandle
+import com.thirtydayreset.app.feature.onboarding.letter.LetterFlowViewModel
+import com.thirtydayreset.app.feature.onboarding.letter.SealUiState
+import com.thirtydayreset.core.data.FakeLetterRepository
+import com.thirtydayreset.core.data.FakeResetRepository
+import com.thirtydayreset.core.data.LetterKind
+import com.thirtydayreset.core.data.LetterRepository
+import com.thirtydayreset.core.data.ResetStatus
+import com.thirtydayreset.core.data.UnlockWindow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class LetterFlowViewModelTest {
+    // 2027-01-02, 20:00 UTC: after the 4 a.m. boundary, so the program day is the 2nd.
+    private val clock = Clock.fixed(Instant.parse("2027-01-02T20:00:00Z"), ZoneOffset.UTC)
+    private val start = LocalDate.parse("2027-01-02")
+    private val reset = FakeResetRepository()
+    private val letters = FakeLetterRepository()
+    private val savedState = SavedStateHandle()
+
+    @BeforeTest
+    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @AfterTest
+    fun tearDown() = Dispatchers.resetMain()
+
+    private fun viewModel(repository: LetterRepository = letters) =
+        LetterFlowViewModel(savedState, reset, repository, clock, { ZoneOffset.UTC }, { date -> "Dear me in ${date.month}," })
+
+    private val story = "Dear me in JANUARY,\n\nI want my evenings back. I keep reaching for my phone."
+
+    @Test
+    fun `the letter starts with the greeting for the month it opens in`() {
+        val vm = viewModel()
+        assertEquals("Dear me in JANUARY,\n\n", vm.writeState.value.body)
+        assertEquals(start, vm.writeState.value.today)
+        assertEquals(start.plusDays(29), vm.writeState.value.unlockOn)
+        assertFalse(vm.writeState.value.canContinue)
+    }
+
+    @Test
+    fun `next is allowed from forty characters and not over the limit`() {
+        val vm = viewModel()
+        vm.onBodyChange("x".repeat(40))
+        assertTrue(vm.writeState.value.canContinue)
+        vm.onBodyChange("x".repeat(2001))
+        assertTrue(vm.writeState.value.overLimit)
+        assertFalse(vm.writeState.value.canContinue)
+    }
+
+    @Test
+    fun `the draft survives a new view model with the same saved state`() {
+        viewModel().onBodyChange(story)
+        assertEquals(story, viewModel().writeState.value.body)
+    }
+
+    @Test
+    fun `lines come from the letter without the greeting and the first one is picked`() {
+        val vm = viewModel()
+        vm.onBodyChange(story)
+        val line = vm.lineState.value
+        assertEquals(listOf("I want my evenings back.", "I keep reaching for my phone."), line.options.map { it.full })
+        assertEquals(0, line.selectedIndex)
+        assertEquals("I want my evenings back.", line.chosenLine)
+        vm.onSelectLine(1)
+        assertEquals("I keep reaching for my phone.", vm.lineState.value.chosenLine)
+    }
+
+    @Test
+    fun `a custom line replaces the picked sentence and is limited to 120 characters`() {
+        val vm = viewModel()
+        vm.onBodyChange(story)
+        vm.onCustomLineChange("y".repeat(200))
+        val line = vm.lineState.value
+        assertNull(line.selectedIndex)
+        assertEquals(120, line.chosenLine?.length)
+        vm.onSelectLine(0)
+        assertEquals("I want my evenings back.", vm.lineState.value.chosenLine)
+    }
+
+    @Test
+    fun `a letter with no sentences opens the custom field`() {
+        val vm = viewModel()
+        vm.onBodyChange("...")
+        assertTrue(vm.lineState.value.customOpen)
+        assertFalse(vm.lineState.value.canUse)
+        vm.onCustomLineChange("Tonight is mine.")
+        assertTrue(vm.lineState.value.canUse)
+    }
+
+    @Test
+    fun `editing a long sentence moves a shortened copy into the custom field`() {
+        val vm = viewModel()
+        vm.onBodyChange("Dear me in JANUARY,\n\n" + "word ".repeat(60).trim() + ".")
+        assertTrue(
+            vm.lineState.value.options
+                .single()
+                .isTrimmed,
+        )
+        vm.onEditLongLine(0)
+        assertTrue(vm.lineState.value.customOpen)
+        assertTrue(vm.lineState.value.customText.length <= 120)
+        assertTrue(
+            vm.lineState.value.customText
+                .isNotBlank(),
+        )
+    }
+
+    @Test
+    fun `sealing saves the letter with the chosen line and starts the plan`() =
+        runTest {
+            val vm = viewModel()
+            vm.onBodyChange(story)
+            vm.onSelectLine(1)
+
+            vm.seal()
+
+            val letter = letters.get(LetterKind.DAY1)!!
+            assertEquals(story, letter.body)
+            assertEquals(start.plusDays(29), letter.unlockOn)
+            assertEquals(listOf("I keep reaching for my phone."), letter.blockScreenLines)
+            val plan = reset.getPlan()!!
+            assertEquals(start, plan.startDate)
+            assertEquals(UnlockWindow.DEFAULT_MINUTES, plan.unlockMinutes)
+            assertEquals(ResetStatus.ACTIVE, plan.status)
+            assertEquals(SealUiState.Sealed(start.plusDays(29)), vm.sealState.value)
+        }
+
+    @Test
+    fun `sealing keeps a plan that already exists`() =
+        runTest {
+            val earlier = LocalDate.parse("2026-12-20")
+            reset.startPlan(earlier, unlockMinutes = 30)
+            val vm = viewModel()
+            vm.onBodyChange(story)
+            vm.seal()
+            assertEquals(earlier, reset.getPlan()!!.startDate)
+            assertEquals(30, reset.getPlan()!!.unlockMinutes)
+        }
+
+    @Test
+    fun `sealing again with nothing changed does not save twice`() =
+        runTest {
+            val counting = CountingLetters()
+            val vm = viewModel(counting)
+            vm.onBodyChange(story)
+            vm.seal()
+            vm.seal()
+            assertEquals(1, counting.saves)
+            vm.onBodyChange("$story More.")
+            vm.seal()
+            assertEquals(2, counting.saves)
+        }
+
+    @Test
+    fun `sealing without a line fails and saves nothing`() =
+        runTest {
+            val vm = viewModel()
+            vm.onBodyChange("...")
+            vm.seal()
+            assertIs<SealUiState.Failed>(vm.sealState.value)
+            assertNull(letters.get(LetterKind.DAY1))
+            assertNull(reset.getPlan())
+        }
+
+    @Test
+    fun `a failing save shows the failed state and can be retried`() =
+        runTest {
+            val failing = CountingLetters(failures = 1)
+            val vm = viewModel(failing)
+            vm.onBodyChange(story)
+            vm.seal()
+            assertIs<SealUiState.Failed>(vm.sealState.value)
+            assertNull(reset.getPlan())
+            vm.seal()
+            assertIs<SealUiState.Sealed>(vm.sealState.value)
+            assertEquals(1, failing.saves)
+        }
+
+    /** Wraps the in-memory fake to count saves and fail the first ones. */
+    private class CountingLetters(
+        private var failures: Int = 0,
+        private val inner: FakeLetterRepository = FakeLetterRepository(),
+    ) : LetterRepository by inner {
+        var saves = 0
+
+        override suspend fun save(
+            kind: LetterKind,
+            body: String,
+            unlockOn: LocalDate,
+            blockScreenLines: List<String>,
+        ) {
+            if (failures > 0) {
+                failures--
+                error("disk full")
+            }
+            saves++
+            inner.save(kind, body, unlockOn, blockScreenLines)
+        }
+    }
+}
