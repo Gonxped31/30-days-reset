@@ -1,0 +1,81 @@
+package com.thirtydayreset.app.feature.settings
+
+import com.thirtydayreset.app.reminders.FakeReminderSettings
+import com.thirtydayreset.core.data.FakeBlockedAppRepository
+import com.thirtydayreset.core.data.FakeKeyRepository
+import com.thirtydayreset.core.data.FakeResetRepository
+import com.thirtydayreset.core.data.KeyKind
+import kotlinx.coroutines.test.runTest
+import java.time.LocalDate
+import java.time.LocalTime
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class SettingsViewModelTest : MainDispatcherTest() {
+    private val reset = FakeResetRepository()
+    private val apps = FakeBlockedAppRepository()
+    private val keys = FakeKeyRepository()
+    private val reminders = FakeReminderSettings()
+    private val clock = FakeSettingsClock()
+    private var permissionOn = true
+
+    private fun viewModel() = SettingsViewModel(reset, apps, keys, reminders, clock, OneTick, "1.2.3") { permissionOn }
+
+    @Test
+    fun `summarises the reset, apps, key and reminder`() =
+        runTest {
+            reset.startPlan(LocalDate.of(2027, 1, 2), unlockMinutes = 30)
+            apps.add("a.b", "A")
+            apps.add("c.d", "C")
+            keys.pair(KeyKind.NFC_TAG, "abc")
+            keys.setLocationLabel("hallway")
+            reminders.set(LocalTime.of(21, 0), enabled = true)
+
+            val vm = viewModel()
+            keepActive(vm.state)
+            val state = vm.state.value
+            assertEquals(30, state.unlockMinutes)
+            assertEquals(2, state.blockedAppCount)
+            assertEquals(StickerSummary.Paired("hallway"), state.sticker)
+            assertEquals(LocalTime.of(21, 0), state.reminderTime)
+            assertTrue(state.remindersEnabled)
+            assertNull(state.endWait)
+            assertTrue(state.showEndReset)
+            assertEquals("1.2.3", state.versionName)
+        }
+
+    @Test
+    fun `shows the time left while the end of the reset is waiting`() =
+        runTest {
+            reset.startPlan(LocalDate.of(2027, 1, 2), unlockMinutes = 15)
+            reset.requestEnd(clock.now, clock.elapsed, clock.boot)
+            clock.advance(60 * 60_000L)
+            val vm = viewModel()
+            keepActive(vm.state)
+            assertEquals(WaitRemaining(23, 0), vm.state.value.endWait)
+        }
+
+    @Test
+    fun `hides End my reset once the reset has ended`() =
+        runTest {
+            reset.startPlan(LocalDate.of(2027, 1, 2), unlockMinutes = 15)
+            reset.markEnded(atMs = 1)
+            val vm = viewModel()
+            keepActive(vm.state)
+            assertFalse(vm.state.value.showEndReset)
+        }
+
+    @Test
+    fun `re-reads the blocking permission when the screen resumes`() =
+        runTest {
+            val vm = viewModel()
+            keepActive(vm.state)
+            assertTrue(vm.state.value.accessibilityOn)
+            permissionOn = false
+            vm.onResumed()
+            assertFalse(vm.state.value.accessibilityOn)
+        }
+}
