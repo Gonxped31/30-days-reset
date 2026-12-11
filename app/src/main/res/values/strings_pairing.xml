@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ON-05 Pair sticker. Copy: docs/design/screens.md -->
+    <string name="on05_step">Step 2 of 4</string>
+    <string name="on05_back">Back</string>
+    <string name="on05_title">Pair your sticker</string>
+    <string name="on05_body">Hold the back of your phone flat against the coral sticker. Keep it there for a second.</string>
+    <string name="on05_status_listening">Ready. Waiting for your sticker</string>
+    <string name="on05_status_reading">Hold still…</string>
+    <string name="on05_status_paired">Paired. Continuing in a moment</string>
+    <string name="on05_title_paired">Paired</string>
+    <string name="on05_body_paired">This sticker is now your key.</string>
+    <string name="on05_error_read">Couldn\'t read that. Hold the phone still against the sticker for a second.</string>
+    <string name="on05_nfc_off">NFC is turned off.</string>
+    <string name="on05_turn_on_nfc">Turn on NFC</string>
+    <string name="on05_tip_title">Put it somewhere you have to walk to.</string>
+    <string name="on05_tip_body">A drawer in another room works well. The walk is the point.</string>
+    <string name="on05_use_qr">No NFC? Use a QR code instead</string>
+    <string name="on05_no_sticker">Don\'t have a sticker yet?</string>
+    <string name="on05_sheet_body">Any NFC sticker works (NTAG213 or similar, a few cents each). Until it arrives, you can use a printed QR code.</string>
+    <string name="on05_sheet_use_qr">Use a QR code for now</string>
+    <string name="on05_sheet_close">Close</string>
+    <string name="on05_continue">Continue</string>
+
+    <!-- ON-05b Where is it? -->
+    <string name="on05b_title">Where will your sticker live?</string>
+    <string name="on05b_chip_kitchen_drawer">Kitchen drawer</string>
+    <string name="on05b_chip_hallway">Hallway</string>
+    <string name="on05b_chip_bookshelf">Bookshelf</string>
+    <string name="on05b_chip_another_room">Another room</string>
+    <string name="on05b_chip_somewhere_else">Somewhere else</string>
+    <string name="on05b_field_label">Or describe it</string>
+    <string name="on05b_field_placeholder">e.g. Top shelf, blue box</string>
+    <string name="on05b_counter">%1$d / %2$d</string>
+    <string name="on05b_body">We\'ll remind you where it is when you need it.</string>
+    <string name="on05b_continue">Continue</string>
+    <string name="on05b_skip">Skip</string>
+
+    <!-- ON-06 QR code fallback -->
+    <string name="on06_title">Your unlock code</string>
+    <string name="on06_intro_no_nfc">Your phone doesn\'t have NFC, so you\'ll use a printed code instead.</string>
+    <string name="on06_body">Print this code or save it to another device, and put it somewhere you have to walk to. Scanning it unlocks your apps.</string>
+    <string name="on06_caption">30-Day Reset unlock code</string>
+    <string name="on06_footnote">A random code. It contains nothing about you.</string>
+    <string name="on06_print">Print or save as PDF</string>
+    <string name="on06_test">I\'ve placed it, scan to test</string>
+    <string name="on06_skip_test">Skip the test</string>
+    <string name="on06_found_title">That\'s the one</string>
+    <string name="on06_found_body">Your code is paired. Scanning it will unlock your apps.</string>
+    <string name="on06_continue">Continue</string>
+    <string name="on06_wrong_code">That\'s a different code. Scan the one you printed from 30-Day Reset.</string>
+    <string name="on06_print_failed">Couldn\'t open printing on this phone. Try again.</string>
+    <string name="on06_print_job">30-Day Reset unlock code</string>
+</resources>
