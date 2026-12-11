@@ -24,7 +24,6 @@ import com.thirtydayreset.core.data.ResetPlan
 import com.thirtydayreset.core.data.ResetRepository
 import com.thirtydayreset.core.data.ResetStatus
 import com.thirtydayreset.core.data.UnlockRepository
-import com.thirtydayreset.core.data.UnlockSource
 import com.thirtydayreset.core.data.UnlockWindow
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -186,11 +185,7 @@ class HomeViewModel(
 
     private fun lockNow() {
         viewModelScope.launch {
-            val now = clock.millis()
-            // There is no "end the window" call in the repository yet. A window that already ended
-            // (it ran from one millisecond ago to now) takes over as the latest window, so the lock
-            // comes back at once.
-            unlocks.startUnlock(startedAtMs = now - 1, endsAtMs = now, source = UnlockSource.KEY)
+            unlocks.endUnlock(clock.millis())
         }
     }
 

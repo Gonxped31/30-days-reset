@@ -170,6 +170,8 @@ internal class RoomUnlockRepository(
         dao.insertEvent(UnlockEventEntity(startedAt = startedAtMs, endsAt = endsAtMs, source = source))
     }
 
+    override suspend fun endUnlock(atMs: Long) = dao.endLatest(atMs)
+
     override fun observeUnlockCount(): Flow<Int> = dao.observeCount()
 
     override suspend fun requestEmergency(

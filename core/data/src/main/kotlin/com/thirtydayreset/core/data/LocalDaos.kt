@@ -151,6 +151,12 @@ internal abstract class UnlockDao {
     @Query("SELECT endsAt FROM unlock_event ORDER BY startedAt DESC, id DESC LIMIT 1")
     abstract fun observeLatestEndsAt(): Flow<Long?>
 
+    @Query(
+        "UPDATE unlock_event SET endsAt = MAX(startedAt, :atMs) WHERE endsAt > :atMs AND id = " +
+            "(SELECT id FROM unlock_event ORDER BY startedAt DESC, id DESC LIMIT 1)",
+    )
+    abstract suspend fun endLatest(atMs: Long)
+
     @Query("SELECT COUNT(*) FROM unlock_event")
     abstract fun observeCount(): Flow<Int>
 
