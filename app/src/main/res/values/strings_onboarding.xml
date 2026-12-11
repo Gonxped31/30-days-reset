@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Copy is verbatim from docs/design/screens.md, section 1 (Onboarding). Keys are prefixed with the screen ID. -->
+
+    <!-- Shared by the onboarding screens -->
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_step_of">Step %1$d of %2$d</string>
+
+    <!-- ON-01 Welcome -->
+    <string name="on01_title">Thirty evenings, back</string>
+    <string name="on01_body">A small daily ritual to step away from endless scrolling. No shame, no streak police. Just you, a sticker and a letter.</string>
+    <string name="on01_legal">For people 18 and over. By continuing, you agree to the %1$s and %2$s.</string>
+    <string name="on01_legal_terms">Terms</string>
+    <string name="on01_legal_privacy">Privacy Policy</string>
+    <string name="on01_invite_card">%1$s invited you to %2$s. You\'ll join after setup.</string>
+    <string name="on01_begin">Begin</string>
+    <string name="on01_invite_code">I have an invite code</string>
+
+    <!-- ON-02 How it works -->
+    <string name="on02_title">How it works</string>
+    <string name="on02_item1_lead">Pick the apps that pull you in.</string>
+    <string name="on02_item1_rest">Opening one shows your own words instead.</string>
+    <string name="on02_item2_lead">Unlock by walking to a sticker.</string>
+    <string name="on02_item2_rest">Put it in another room. The short walk gives you a moment to choose.</string>
+    <string name="on02_item3_lead">Write to yourself today.</string>
+    <string name="on02_item3_rest">Your letter opens on day 30.</string>
+    <string name="on02_footnote">Stuck? An emergency unlock is always there, after a 24-hour wait.</string>
+    <string name="on02_primary">Pick my apps</string>
+
+    <!-- ON-03 Pick apps -->
+    <string name="on03_title">Which apps pull you in?</string>
+    <string name="on03_body">Pick the ones you open without thinking. You can change this later.</string>
+    <string name="on03_search_placeholder">Search apps</string>
+    <string name="on03_section_suggested">Suggested</string>
+    <string name="on03_section_all">All apps</string>
+    <plurals name="on03_results">
+        <item quantity="one">%1$d result</item>
+        <item quantity="other">%1$d results</item>
+    </plurals>
+    <plurals name="on03_picked">
+        <item quantity="one">%1$d app picked</item>
+        <item quantity="other">%1$d apps picked</item>
+    </plurals>
+    <string name="on03_no_match">No apps match “%1$s”.</string>
+    <string name="on03_many_note">That\'s a lot. Fewer apps often works better, but it\'s your call.</string>
+    <string name="on03_continue">Continue</string>
+    <string name="on03_continue_disabled_tb">Continue, pick at least one app</string>
+    <!-- Accessibility labels that screens.md does not give -->
+    <string name="on03_clear_search_tb">Clear search</string>
+    <string name="on03_loading_tb">Loading apps</string>
+
+    <!-- ON-07 Write your letter -->
+    <string name="on07_title">Write to yourself, 30 days from now</string>
+    <string name="on07_body">Why are you doing this? How do you feel tonight? You\'ll read it again on day 30.</string>
+    <string name="on07_chip_why">Why I\'m doing this</string>
+    <string name="on07_chip_feel">How I feel right now</string>
+    <string name="on07_chip_evenings">What I want my evenings to feel like</string>
+    <string name="on07_chip_worried">What I\'m worried about</string>
+    <string name="on07_placeholder">Dear me in %1$s,</string>
+    <string name="on07_footer">Stays on this phone, sealed until %1$s</string>
+    <string name="on07_counter">%1$d / %2$d</string>
+    <string name="on07_over_limit">That\'s the limit. Keep the rest for the next letter.</string>
+    <string name="on07_next">Next: pick a line to carry</string>
+    <string name="on07_next_disabled_tb">Write at least a few sentences to continue</string>
+
+    <!-- ON-08 Pick your line -->
+    <string name="on08_title">Pick one line to carry with you</string>
+    <string name="on08_body">You\'ll see it whenever you open a blocked app. The rest of your letter stays sealed.</string>
+    <string name="on08_edit">…edit</string>
+    <string name="on08_edit_tb">Edit this line</string>
+    <string name="on08_other">Write a different line</string>
+    <string name="on08_custom_label">Your own line</string>
+    <string name="on08_preview_label">Preview on your block screen</string>
+    <string name="on08_preview_quote">“%1$s”</string>
+    <string name="on08_use">Use this line</string>
+
+    <!-- ON-09 Seal -->
+    <string name="on09_title">Sealed until %1$s</string>
+    <string name="on09_body">Only you can open it, on day 30. It\'s stored on this phone and never sent anywhere.</string>
+    <string name="on09_continue">Continue</string>
+    <string name="on09_envelope_tb">A sealed envelope</string>
+    <!-- Not in screens.md: failure state while saving. Needs owner copy review. -->
+    <string name="on09_error">Your letter couldn\'t be sealed. Please try again.</string>
+    <string name="on09_retry">Try again</string>
+</resources>
