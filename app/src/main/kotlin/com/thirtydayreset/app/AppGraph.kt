@@ -2,7 +2,12 @@ package com.thirtydayreset.app
 
 import android.content.Context
 import android.content.Intent
+import android.os.SystemClock
+import android.provider.Settings
 import com.thirtydayreset.app.feature.block.BlockActivity
+import com.thirtydayreset.app.reminders.TimerAction
+import com.thirtydayreset.app.reminders.TimerLogic
+import com.thirtydayreset.app.reminders.TimerScheduler
 import com.thirtydayreset.blocking.api.BlockConfig
 import com.thirtydayreset.blocking.api.BlockScreenLauncher
 import com.thirtydayreset.blocking.api.BlockingEngine
@@ -13,7 +18,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /**
  * Manual dependency graph (ADR-0011). One instance, owned by ResetApp. ViewModels get their
@@ -36,6 +43,33 @@ class AppGraph(
     val blockConfig: StateFlow<BlockConfig> =
         blockConfigFlow(data.reset, data.blockedApps, data.unlocks)
             .stateIn(appScope, SharingStarted.Eagerly, BlockConfig.Inactive)
+
+    /**
+     * Books the background checks for the two 24-hour waits whenever a request appears or changes:
+     * the "emergency unlock is ready" notification and the final end of the reset. WorkManager keeps
+     * them across reboots. A wait that is already over at startup is not announced again.
+     */
+    fun startTimers() {
+        appScope.launch {
+            data.unlocks.observeEmergency().distinctUntilChanged().collect { request ->
+                when (val action = TimerLogic.emergency(request, System.currentTimeMillis(), SystemClock.elapsedRealtime(), bootCount())) {
+                    is TimerAction.RunAgainIn -> TimerScheduler.scheduleEmergencyCheck(appContext, action.delayMs)
+                    else -> TimerScheduler.cancelEmergencyCheck(appContext)
+                }
+            }
+        }
+        appScope.launch {
+            data.reset.observeEndRequest().distinctUntilChanged().collect { request ->
+                when (val action = TimerLogic.endReset(request, System.currentTimeMillis(), SystemClock.elapsedRealtime(), bootCount())) {
+                    is TimerAction.RunAgainIn -> TimerScheduler.scheduleEndResetCheck(appContext, action.delayMs)
+                    TimerAction.EndReset -> TimerScheduler.scheduleEndResetCheck(appContext, 0)
+                    else -> TimerScheduler.cancelEndResetCheck(appContext)
+                }
+            }
+        }
+    }
+
+    private fun bootCount(): Int = Settings.Global.getInt(appContext.contentResolver, Settings.Global.BOOT_COUNT, 0)
 
     val blockScreenLauncher =
         BlockScreenLauncher { blockedPackage ->
