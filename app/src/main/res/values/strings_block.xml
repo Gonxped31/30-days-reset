@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Block and unlock, BL-01..BL-03 (docs/design/screens.md, section 5). Placeholders are positional. -->
+
+    <!-- BL-01 Block screen -->
+    <string name="bl01_title">%1$s is locked</string>
+    <string name="bl01_title_unknown_app">This app is locked</string>
+    <string name="bl01_day">Day %1$d of %2$d</string>
+    <string name="bl01_letter_label">You wrote on day 1</string>
+    <string name="bl01_quote">“%1$s”</string>
+    <plurals name="bl01_days_kept">
+        <item quantity="one">%d day kept so far.</item>
+        <item quantity="other">%d days kept so far.</item>
+    </plurals>
+    <string name="bl01_sticker_title">Walk to your sticker</string>
+    <string name="bl01_sticker_body">Tap it with the back of your phone. It\'s in the %1$s.</string>
+    <string name="bl01_sticker_body_no_location">Tap it with the back of your phone.</string>
+    <string name="bl01_qr_title">Walk to your code</string>
+    <string name="bl01_qr_body">Scan it with this phone. It\'s in the %1$s.</string>
+    <string name="bl01_qr_body_no_location">Scan it with this phone.</string>
+    <string name="bl01_scan_code">Scan code</string>
+    <string name="bl01_wrong_tag">That isn\'t your paired sticker. Yours is in the %1$s.</string>
+    <string name="bl01_wrong_tag_no_location">That isn\'t your paired sticker.</string>
+    <string name="bl01_nfc_off">NFC is off. Turn it on to use your sticker.</string>
+    <string name="bl01_turn_on_nfc">Turn on NFC</string>
+    <string name="bl01_repeated_open">Back again? That\'s okay. The sticker\'s still where you left it.</string>
+    <string name="bl01_times_up">Time\'s up. Locked again.</string>
+    <string name="bl01_back_home">Back to home screen</string>
+    <string name="bl01_emergency">Emergency unlock</string>
+    <string name="bl01_emergency_wait">Emergency unlock in %1$d h %2$d min</string>
+
+    <!-- BL-02 Unlock success -->
+    <plurals name="bl02_duration_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <string name="bl02_title">Unlocked for %1$s</string>
+    <string name="bl02_title_emergency">Emergency unlock: %1$s</string>
+    <string name="bl02_caption">minutes left</string>
+    <string name="bl02_body">Locks again at %1$s. We\'ll give you a heads-up one minute before.</string>
+    <string name="bl02_chip_sticker">Sticker tapped. Nice walk.</string>
+    <string name="bl02_chip_emergency">Used your emergency unlock</string>
+    <string name="bl02_open_app">Open %1$s</string>
+    <string name="bl02_done">Done</string>
+
+    <!-- BL-03 QR scan unlock -->
+    <string name="bl03_title">Scan your code</string>
+    <string name="bl03_close">Close</string>
+    <string name="bl03_body">Point the camera at the code you printed. It\'s in the %1$s.</string>
+    <string name="bl03_body_no_location">Point the camera at the code you printed.</string>
+    <string name="bl03_wrong_code">That\'s a different code.</string>
+</resources>
