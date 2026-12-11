@@ -146,6 +146,12 @@ interface UnlockRepository {
         source: UnlockSource,
     )
 
+    /**
+     * Ends the latest unlock window at [atMs] ("Lock now"). Does nothing if that window has already
+     * ended by then. Never adds an event, so the unlock count stays the same.
+     */
+    suspend fun endUnlock(atMs: Long)
+
     /** Emits how many unlocks have happened, for local stats. */
     fun observeUnlockCount(): Flow<Int>
 

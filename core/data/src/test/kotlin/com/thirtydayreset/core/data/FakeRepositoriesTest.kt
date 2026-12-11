@@ -174,6 +174,26 @@ class FakeRepositoriesTest {
         }
 
     @Test
+    fun `endUnlock closes the latest window without adding an event`() =
+        runTest {
+            val repo = FakeUnlockRepository()
+            repo.endUnlock(500) // nothing to end
+            assertNull(repo.observeUnlockedUntil().first())
+
+            repo.startUnlock(1_000, 9_000, UnlockSource.KEY)
+            repo.endUnlock(4_000)
+            assertEquals(4_000L, repo.observeUnlockedUntil().first())
+            assertEquals(1, repo.observeUnlockCount().first())
+
+            repo.endUnlock(6_000) // already ended by then: unchanged
+            assertEquals(4_000L, repo.observeUnlockedUntil().first())
+
+            repo.startUnlock(10_000, 20_000, UnlockSource.KEY)
+            repo.endUnlock(5_000) // never ends before it started
+            assertEquals(10_000L, repo.observeUnlockedUntil().first())
+        }
+
+    @Test
     fun `emergency request keeps raw fields and tracks cancel and consume`() =
         runTest {
             val repo = FakeUnlockRepository()

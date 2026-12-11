@@ -221,6 +221,18 @@ class FakeUnlockRepository : UnlockRepository {
         events.update { it + Event(startedAtMs, endsAtMs, source) }
     }
 
+    override suspend fun endUnlock(atMs: Long) {
+        events.update { list ->
+            val latest =
+                list.withIndex().maxWithOrNull(compareBy({ it.value.startedAt }, { it.index }))
+                    ?: return@update list
+            if (latest.value.endsAt <= atMs) return@update list
+            list.mapIndexed { i, e ->
+                if (i == latest.index) Event(e.startedAt, maxOf(e.startedAt, atMs), e.source) else e
+            }
+        }
+    }
+
     override fun observeUnlockCount(): Flow<Int> = events.map { it.size }
 
     override suspend fun requestEmergency(
