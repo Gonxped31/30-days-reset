@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Copy from docs/design/screens.md: LT-01 Letters. Keys are prefixed with the screen ID. -->
+    <string name="lt01_title">Letters</string>
+    <string name="lt01_sealed_title">Your day-1 letter</string>
+    <plurals name="lt01_sealed_opens">
+        <item quantity="one">Opens on %1$s, in %2$d day</item>
+        <item quantity="other">Opens on %1$s, in %2$d days</item>
+    </plurals>
+    <string name="lt01_sealed_tb">Sealed letter, opens %1$s</string>
+    <string name="lt01_sealed_sheet">Sealed until day 30. It\'ll be worth the wait.</string>
+    <string name="lt01_sealed_sheet_close">Close</string>
+
+    <string name="lt01_line_title">The line you carry</string>
+    <string name="lt01_line_quote">“%1$s”</string>
+    <string name="lt01_line_change">Change line</string>
+
+    <string name="lt01_after_subtitle">Always readable, with or without a subscription.</string>
+    <string name="lt01_preview_title">%1$s, day-1 letter</string>
+
+    <string name="lt01_change_title">Change the line you carry</string>
+    <string name="lt01_change_body">Your letter stays sealed, so write the line fresh.</string>
+    <string name="lt01_change_label">Your line</string>
+    <string name="lt01_change_counter">%1$d / %2$d</string>
+    <string name="lt01_change_save">Save line</string>
+</resources>
