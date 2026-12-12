@@ -105,6 +105,15 @@ interface LetterRepository {
     /** One-shot read of the letter of [kind]. */
     suspend fun get(kind: LetterKind): Letter?
 
+    /**
+     * Replaces only the block-screen lines of the letter of [kind]. The text, creation time and
+     * opened state stay as they are, and the body is never read. Does nothing if there is no such letter.
+     */
+    suspend fun setBlockScreenLines(
+        kind: LetterKind,
+        lines: List<String>,
+    )
+
     /** Emits only the chosen block-screen lines of the day-1 letter, empty when there are none. */
     fun observeBlockScreenLines(): Flow<List<String>>
 

@@ -130,6 +130,11 @@ internal class RoomLetterRepository(
 
     override suspend fun get(kind: LetterKind): Letter? = dao.get(kind)?.toModel()
 
+    override suspend fun setBlockScreenLines(
+        kind: LetterKind,
+        lines: List<String>,
+    ) = dao.setBlockScreenLines(kind, StringListJson.encode(lines))
+
     override fun observeBlockScreenLines(): Flow<List<String>> =
         dao.observeDay1BlockScreenLines().map { json -> json?.let(StringListJson::decode).orEmpty() }
 

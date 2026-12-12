@@ -112,6 +112,23 @@ class RepositoriesRoundTripTest {
         }
 
     @Test
+    fun setBlockScreenLinesChangesOnlyTheLines() =
+        runBlocking {
+            val repo = RoomLetterRepository(db.letterDao(), clock)
+            repo.setBlockScreenLines(LetterKind.DAY1, listOf("nothing to change")) // no letter: no-op
+            assertNull(repo.get(LetterKind.DAY1))
+
+            repo.save(LetterKind.DAY1, "body", day1.plusDays(30), listOf("one"))
+            repo.markOpened(LetterKind.DAY1, 100)
+            val before = repo.get(LetterKind.DAY1)!!
+
+            val lines = listOf("two \"quoted\"")
+            repo.setBlockScreenLines(LetterKind.DAY1, lines)
+            assertEquals(before.copy(blockScreenLines = lines), repo.get(LetterKind.DAY1))
+            assertEquals(lines, repo.observeBlockScreenLines().first())
+        }
+
+    @Test
     fun letter() =
         runBlocking {
             val repo = RoomLetterRepository(db.letterDao(), clock)

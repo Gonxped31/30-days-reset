@@ -95,12 +95,8 @@ class LettersViewModel(
         if (!current.canSave || line.isEmpty() || current.saving) return
         sheet.value = current.copy(saving = true)
         viewModelScope.launch {
-            val letter = letters.get(LetterKind.DAY1)
-            if (letter != null) {
-                // The letter is read only to write it back unchanged next to the new line. Its body is
-                // never shown, copied into state or logged here.
-                letters.save(LetterKind.DAY1, letter.body, letter.unlockOn, listOf(line))
-            }
+            // Only the chosen line is written. The letter's body is never read here.
+            letters.setBlockScreenLines(LetterKind.DAY1, listOf(line))
             sheet.value = LettersSheet.None
         }
     }

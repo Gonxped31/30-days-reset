@@ -155,6 +155,16 @@ class FakeLetterRepository(
 
     override suspend fun get(kind: LetterKind): Letter? = letters.value[kind]
 
+    override suspend fun setBlockScreenLines(
+        kind: LetterKind,
+        lines: List<String>,
+    ) {
+        letters.update { map ->
+            val letter = map[kind] ?: return@update map
+            map + (kind to letter.copy(blockScreenLines = lines))
+        }
+    }
+
     override fun observeBlockScreenLines(): Flow<List<String>> = letters.map { it[LetterKind.DAY1]?.blockScreenLines.orEmpty() }
 
     override suspend fun markOpened(
