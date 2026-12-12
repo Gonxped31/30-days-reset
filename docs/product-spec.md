@@ -24,7 +24,7 @@
 - **Emergency unlock:** always available from the block screen. Starts a 24-hour wait with a gentle message. After 24 hours it grants **one normal unlock window** (the user's unlock duration); the reset continues. Can be cancelled during the wait.
 - **End my reset:** in Settings. Also starts a 24-hour wait, then stops blocking for good. Letters stay. Can be cancelled during the wait.
 - **Daily check-in:** one tap ("How did today go?": Kept it / Mostly / Missed today, optional note). Local reminder at a time the user picks (WorkManager / inexact alarm, no server push).
-- **Day boundary:** a program day ends at **4:00 a.m.** local time, so a 1 a.m. check-in counts for the evening before (`ProgramDay.DAY_BOUNDARY_HOUR`).
+- **Day boundary:** a program day ends at **4:00 a.m.** local time, so a 1 a.m. check-in counts for the evening before (`ProgramDay.DAY_BOUNDARY_HOUR`). Between midnight and 4:00 a.m. Today shows a notice that it is still the previous day for the reset (HM-01). Confirmed 2026-12-12 after the owner saw the app a day behind the phone.
 - **Progress screen:** day X of 30, **days kept** (the main number), calendar of check-ins, unlock count (local only). No streak counter.
 - **Missed day:** supportive copy. A missed day resets nothing: "day X of 30" keeps counting and "days kept" simply doesn't grow.
 

@@ -17,6 +17,12 @@ internal object HomeFormat {
         locale: Locale,
     ): String = format(date, locale, "EEEEMMMMd")
 
+    /** "Thursday" */
+    fun weekday(
+        date: LocalDate,
+        locale: Locale,
+    ): String = format(date, locale, "EEEE")
+
     /** "December 10" */
     fun monthAndDay(
         date: LocalDate,

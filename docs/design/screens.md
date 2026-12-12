@@ -242,6 +242,7 @@ Requirements met: shown during normal use, not only in the privacy policy; state
 ### HM-01 Today
 **Purpose:** where am I, what's today's one action.
 - Date (bodyMedium): "{weekday}, {date}"
+- Day notice (bodySmall, under the date, only between midnight and the 4:00 a.m. day change, while the reset day is still yesterday on the phone's calendar): "Still {weekday} for your reset, until {time}." The time follows the device's 12/24-hour setting.
 - Title (displaySmall): "Day {n} of 30" (TB: "Day 18 of 30")
 - Chip: "{kept} days kept" (check, mustard). No run/streak chip: a missed day doesn't reset anything.
 - Check-in card: "How did today go?" / "One tap. Honest is better than perfect." / small Primary "Check in"
