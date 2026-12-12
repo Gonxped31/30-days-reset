@@ -5,8 +5,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -16,6 +14,7 @@ import com.thirtydayreset.app.ResetApp
 import com.thirtydayreset.app.navigation.Routes
 import com.thirtydayreset.app.reminders.FakeReminderSettings
 import com.thirtydayreset.app.reminders.ReminderSettings
+import com.thirtydayreset.app.vmFactory
 
 /** Result flag ST-11 leaves on ST-01's saved state so ST-01 can say "Your reset continues." */
 private const val RESULT_END_CANCELLED = "st11_end_cancelled"
@@ -41,22 +40,20 @@ fun NavGraphBuilder.settingsGraph(
         val viewModel: SettingsViewModel =
             viewModel(
                 factory =
-                    viewModelFactory {
-                        initializer {
-                            SettingsViewModel(
-                                reset = graph.data.reset,
-                                blockedApps = graph.data.blockedApps,
-                                keys = graph.data.keys,
-                                reminders = reminderSettings(context),
-                                theme = graph.themeSettings,
-                                clock = AndroidSettingsClock(context),
-                                ticker = periodicTicker(),
-                                versionName = BuildConfig.VERSION_NAME,
-                                isBlockingPermissionOn = {
-                                    graph.blockingEngine.requirements.all { graph.blockingEngine.isMet(it) }
-                                },
-                            )
-                        }
+                    vmFactory {
+                        SettingsViewModel(
+                            reset = graph.data.reset,
+                            blockedApps = graph.data.blockedApps,
+                            keys = graph.data.keys,
+                            reminders = reminderSettings(context),
+                            theme = graph.themeSettings,
+                            clock = AndroidSettingsClock(context),
+                            ticker = periodicTicker(),
+                            versionName = BuildConfig.VERSION_NAME,
+                            isBlockingPermissionOn = {
+                                graph.blockingEngine.requirements.all { graph.blockingEngine.isMet(it) }
+                            },
+                        )
                     },
             )
         val cancelled by entry.savedStateHandle.getStateFlow(RESULT_END_CANCELLED, false).collectAsStateWithLifecycle()
@@ -82,7 +79,7 @@ fun NavGraphBuilder.settingsGraph(
     composable(Routes.SETTINGS_UNLOCK_DURATION) {
         val graph = LocalContext.current.graph()
         val viewModel: UnlockDurationViewModel =
-            viewModel(factory = viewModelFactory { initializer { UnlockDurationViewModel(graph.data.reset, graph.data.keys) } })
+            viewModel(factory = vmFactory { UnlockDurationViewModel(graph.data.reset, graph.data.keys) })
         UnlockDurationRoute(viewModel, onBack = { navController.popBackStack() })
     }
 
@@ -92,10 +89,8 @@ fun NavGraphBuilder.settingsGraph(
         val viewModel: BlockedAppsViewModel =
             viewModel(
                 factory =
-                    viewModelFactory {
-                        initializer {
-                            BlockedAppsViewModel(graph.data.blockedApps, graph.data.keys, PackageManagerInstalledApps(context))
-                        }
+                    vmFactory {
+                        BlockedAppsViewModel(graph.data.blockedApps, graph.data.keys, PackageManagerInstalledApps(context))
                     },
             )
         BlockedAppsRoute(
@@ -109,7 +104,7 @@ fun NavGraphBuilder.settingsGraph(
         val context = LocalContext.current
         val graph = context.graph()
         val viewModel: StickerViewModel =
-            viewModel(factory = viewModelFactory { initializer { StickerViewModel(graph.data.keys) } })
+            viewModel(factory = vmFactory { StickerViewModel(graph.data.keys) })
         StickerRoute(
             viewModel = viewModel,
             onStartPairing = { how ->
@@ -123,14 +118,14 @@ fun NavGraphBuilder.settingsGraph(
     composable(Routes.SETTINGS_REMINDERS) {
         val context = LocalContext.current.applicationContext
         val viewModel: RemindersViewModel =
-            viewModel(factory = viewModelFactory { initializer { RemindersViewModel(reminderSettings(context)) } })
+            viewModel(factory = vmFactory { RemindersViewModel(reminderSettings(context)) })
         RemindersRoute(viewModel, onBack = { navController.popBackStack() })
     }
 
     composable(Routes.SETTINGS_APPEARANCE) {
         val graph = LocalContext.current.graph()
         val viewModel: AppearanceViewModel =
-            viewModel(factory = viewModelFactory { initializer { AppearanceViewModel(graph.themeSettings) } })
+            viewModel(factory = vmFactory { AppearanceViewModel(graph.themeSettings) })
         AppearanceRoute(viewModel, onBack = { navController.popBackStack() })
     }
 
@@ -145,7 +140,7 @@ fun NavGraphBuilder.settingsGraph(
         val context = LocalContext.current.applicationContext
         val viewModel: DeleteDataViewModel =
             viewModel(
-                factory = viewModelFactory { initializer { DeleteDataViewModel(AndroidLocalWipe(context), AndroidAppRestart(context)) } },
+                factory = vmFactory { DeleteDataViewModel(AndroidLocalWipe(context), AndroidAppRestart(context)) },
             )
         DeleteDataRoute(
             viewModel = viewModel,
@@ -168,10 +163,8 @@ fun NavGraphBuilder.settingsGraph(
         val viewModel: EndResetViewModel =
             viewModel(
                 factory =
-                    viewModelFactory {
-                        initializer {
-                            EndResetViewModel(graph.data.reset, graph.data.letters, AndroidSettingsClock(context), periodicTicker())
-                        }
+                    vmFactory {
+                        EndResetViewModel(graph.data.reset, graph.data.letters, AndroidSettingsClock(context), periodicTicker())
                     },
             )
         EndResetRoute(

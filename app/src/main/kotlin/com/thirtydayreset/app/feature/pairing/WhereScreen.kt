@@ -23,10 +23,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.thirtydayreset.app.R
 import com.thirtydayreset.app.ResetApp
+import com.thirtydayreset.app.vmFactory
 import com.thirtydayreset.core.designsystem.ResetTheme
 
 internal sealed interface WhereAction {
@@ -54,7 +53,7 @@ internal fun WhereRoute(
 ) {
     val app = LocalContext.current.applicationContext as ResetApp
     val viewModel: WhereViewModel =
-        viewModel(factory = viewModelFactory { initializer { WhereViewModel(app.graph.data.keys) } })
+        viewModel(factory = vmFactory { WhereViewModel(app.graph.data.keys) })
     val state by viewModel.state.collectAsState()
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->

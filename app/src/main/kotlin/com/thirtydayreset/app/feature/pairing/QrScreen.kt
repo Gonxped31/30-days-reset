@@ -36,10 +36,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.thirtydayreset.app.R
 import com.thirtydayreset.app.ResetApp
+import com.thirtydayreset.app.vmFactory
 import com.thirtydayreset.core.designsystem.ResetShape
 import com.thirtydayreset.core.designsystem.ResetTheme
 import com.thirtydayreset.unlock.QrKey
@@ -69,11 +68,9 @@ internal fun QrRoute(
     val viewModel: QrViewModel =
         viewModel(
             factory =
-                viewModelFactory {
-                    initializer {
-                        val hasNfc = android.nfc.NfcAdapter.getDefaultAdapter(app) != null
-                        QrViewModel(app.graph.data.keys, noNfcHardware = !hasNfc)
-                    }
+                vmFactory {
+                    val hasNfc = android.nfc.NfcAdapter.getDefaultAdapter(app) != null
+                    QrViewModel(app.graph.data.keys, noNfcHardware = !hasNfc)
                 },
         )
     val state by viewModel.state.collectAsState()

@@ -39,10 +39,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.thirtydayreset.app.R
 import com.thirtydayreset.app.ResetApp
+import com.thirtydayreset.app.vmFactory
 import com.thirtydayreset.blocking.api.Requirement
 import com.thirtydayreset.core.designsystem.ResetShape
 import com.thirtydayreset.core.designsystem.ResetTheme
@@ -71,10 +70,8 @@ internal fun SettingsHandoffRoute(
     val viewModel: SettingsHandoffViewModel =
         viewModel(
             factory =
-                viewModelFactory {
-                    initializer {
-                        SettingsHandoffViewModel(isServiceOn = { engine.isMet(Requirement.ACCESSIBILITY_SERVICE) })
-                    }
+                vmFactory {
+                    SettingsHandoffViewModel(isServiceOn = { engine.isMet(Requirement.ACCESSIBILITY_SERVICE) })
                 },
         )
     val state by viewModel.state.collectAsState()

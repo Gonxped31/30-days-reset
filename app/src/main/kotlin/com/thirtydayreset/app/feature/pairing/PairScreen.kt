@@ -50,10 +50,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.thirtydayreset.app.R
 import com.thirtydayreset.app.ResetApp
+import com.thirtydayreset.app.vmFactory
 import com.thirtydayreset.core.designsystem.ResetShape
 import com.thirtydayreset.core.designsystem.ResetTheme
 
@@ -83,7 +82,7 @@ internal fun PairRoute(
     val context = LocalContext.current
     val app = context.applicationContext as ResetApp
     val viewModel: PairViewModel =
-        viewModel(factory = viewModelFactory { initializer { PairViewModel(app.graph.data.keys) } })
+        viewModel(factory = vmFactory { PairViewModel(app.graph.data.keys) })
     val state by viewModel.state.collectAsState()
     val activity = remember(context) { context.findActivity() }
     val nfc = remember(activity) { ActivityNfcPairing(activity) }
