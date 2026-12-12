@@ -37,6 +37,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thirtydayreset.app.R
+import com.thirtydayreset.app.ui.Glyphs
 import com.thirtydayreset.core.designsystem.ResetTheme
 import java.time.LocalTime
 
@@ -85,7 +86,7 @@ internal fun RemindersScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(ResetTheme.spacing.md),
                 ) {
-                    Icon(SettingsIcons.Notifications, contentDescription = null)
+                    Icon(Glyphs.Notifications, contentDescription = null)
                     Column(verticalArrangement = Arrangement.spacedBy(ResetTheme.spacing.xxs)) {
                         Text(stringResource(R.string.st05_off_title), style = MaterialTheme.typography.titleMedium)
                         Text(

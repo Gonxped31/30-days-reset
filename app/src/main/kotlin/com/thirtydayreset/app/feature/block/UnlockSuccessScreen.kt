@@ -45,6 +45,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.thirtydayreset.app.R
 import com.thirtydayreset.app.feature.emergency.rememberClockTime
+import com.thirtydayreset.app.ui.Glyphs
 import com.thirtydayreset.core.data.UnlockSource
 import com.thirtydayreset.core.designsystem.ResetTheme
 
@@ -94,7 +95,7 @@ fun UnlockSuccessScreen(
                     )
                     Chip(
                         text = stringResource(if (emergency) R.string.bl02_chip_emergency else R.string.bl02_chip_sticker),
-                        icon = BlockIcons.Check,
+                        icon = Glyphs.Check,
                     )
                     Spacer(Modifier.height(spacing.xs))
                     Button(

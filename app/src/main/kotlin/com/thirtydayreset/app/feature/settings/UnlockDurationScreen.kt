@@ -22,6 +22,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thirtydayreset.app.R
+import com.thirtydayreset.app.ui.Glyphs
 import com.thirtydayreset.core.designsystem.ResetTheme
 
 @Composable
@@ -84,7 +85,7 @@ internal fun UnlockDurationScreen(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        InfoBanner(stringResource(R.string.st02_banner), SettingsIcons.Lock)
+        InfoBanner(stringResource(R.string.st02_banner), Glyphs.Lock)
     }
     state.gate?.let { gate ->
         KeyGateSheet(

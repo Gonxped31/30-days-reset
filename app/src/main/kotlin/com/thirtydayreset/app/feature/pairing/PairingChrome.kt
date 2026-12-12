@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.thirtydayreset.app.R
+import com.thirtydayreset.app.ui.Glyphs
 import com.thirtydayreset.core.designsystem.ResetTheme
 
 /** Day and night previews for every state, as the compose-screen workflow asks. */
@@ -87,7 +88,7 @@ internal fun PairingScaffold(
             ) {
                 IconButton(onClick = onBack) {
                     Icon(
-                        imageVector = PairingIcons.Back,
+                        imageVector = Glyphs.Back,
                         contentDescription = stringResource(R.string.on05_back),
                     )
                 }

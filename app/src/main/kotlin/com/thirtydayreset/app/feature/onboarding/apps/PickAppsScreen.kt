@@ -48,6 +48,7 @@ import com.thirtydayreset.app.feature.onboarding.ui.OnboardingFrame
 import com.thirtydayreset.app.feature.onboarding.ui.OnboardingIcons
 import com.thirtydayreset.app.feature.onboarding.ui.PrimaryAction
 import com.thirtydayreset.app.feature.onboarding.ui.ScreenTitle
+import com.thirtydayreset.app.ui.Glyphs
 import com.thirtydayreset.core.designsystem.ResetShape
 import com.thirtydayreset.core.designsystem.ResetTheme
 
@@ -175,7 +176,7 @@ private fun SearchField(
             if (query.isNotEmpty()) {
                 {
                     IconButton(onClick = { onQueryChange("") }) {
-                        Icon(OnboardingIcons.Close, contentDescription = stringResource(R.string.on03_clear_search_tb))
+                        Icon(Glyphs.Close, contentDescription = stringResource(R.string.on03_clear_search_tb))
                     }
                 }
             } else {
