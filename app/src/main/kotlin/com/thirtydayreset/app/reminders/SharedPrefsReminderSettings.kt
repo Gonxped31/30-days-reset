@@ -35,9 +35,9 @@ class SharedPrefsReminderSettings(
     private fun readTime(): LocalTime =
         prefs.getString(KEY_TIME, null)?.let { runCatching { LocalTime.parse(it) }.getOrNull() } ?: ReminderSettings.DEFAULT_TIME
 
-    private companion object {
+    internal companion object {
         const val FILE = "reminder_settings"
-        const val KEY_TIME = "time"
-        const val KEY_ENABLED = "enabled"
+        private const val KEY_TIME = "time"
+        private const val KEY_ENABLED = "enabled"
     }
 }

@@ -5,7 +5,9 @@ import android.content.Intent
 import android.os.Process
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.work.WorkManager
 import com.thirtydayreset.app.MainActivity
+import com.thirtydayreset.app.reminders.SharedPrefsReminderSettings
 import com.thirtydayreset.core.data.LocalDataWiper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -30,7 +32,16 @@ internal fun interface AppRestart {
 internal class AndroidLocalWipe(
     private val context: Context,
 ) : LocalWipe {
-    override fun wipeAll() = LocalDataWiper.wipeAll(context)
+    override fun wipeAll() {
+        // Stop every timer and reminder first, so nothing fires for data that is gone.
+        WorkManager
+            .getInstance(context)
+            .cancelAllWork()
+            .result
+            .get()
+        context.applicationContext.deleteSharedPreferences(SharedPrefsReminderSettings.FILE)
+        LocalDataWiper.wipeAll(context)
+    }
 }
 
 internal class AndroidAppRestart(
