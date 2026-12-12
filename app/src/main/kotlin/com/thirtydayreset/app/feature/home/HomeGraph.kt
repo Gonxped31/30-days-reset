@@ -1,5 +1,6 @@
 package com.thirtydayreset.app.feature.home
 
+import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
@@ -10,6 +11,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.thirtydayreset.app.ResetApp
+import com.thirtydayreset.app.feature.block.BlockActivity
 import com.thirtydayreset.app.feature.letters.LettersRoute
 import com.thirtydayreset.app.navigation.Routes
 
@@ -19,12 +21,17 @@ import com.thirtydayreset.app.navigation.Routes
  */
 fun NavGraphBuilder.homeGraph(navController: NavController) {
     composable(Routes.HOME) {
+        val context = LocalContext.current
         HomeRoute(
             onOpenTab = navController::navigateToTab,
             onTurnBlockingBackOn = { navController.navigate(Routes.PERM_DISCLOSURE) },
             onOpenLetter = { navController.navigateToTab(MainTab.LETTERS) },
-            // TODO(M2): EM-02 lives in BlockActivity's own host, so there is nothing to open from here yet.
-            onOpenEmergencyWait = {},
+            // EM-02 lives in BlockActivity's own host; the extra skips BL-01 and goes to the emergency flow.
+            onOpenEmergencyWait = {
+                context.startActivity(
+                    Intent(context, BlockActivity::class.java).putExtra(BlockActivity.EXTRA_OPEN_EMERGENCY, true),
+                )
+            },
         )
     }
     composable(Routes.LETTERS) {
