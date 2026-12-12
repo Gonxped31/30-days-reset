@@ -119,6 +119,22 @@ class FakeRepositoriesTest {
         }
 
     @Test
+    fun `setBlockScreenLines changes only the lines`() =
+        runTest {
+            val repo = FakeLetterRepository(clock)
+            repo.setBlockScreenLines(LetterKind.DAY1, listOf("nothing to change")) // no letter: no-op
+            assertNull(repo.get(LetterKind.DAY1))
+
+            repo.save(LetterKind.DAY1, "body", day1.plusDays(30), listOf("one"))
+            repo.markOpened(LetterKind.DAY1, 100)
+            val before = repo.get(LetterKind.DAY1)!!
+
+            repo.setBlockScreenLines(LetterKind.DAY1, listOf("two"))
+            assertEquals(before.copy(blockScreenLines = listOf("two")), repo.get(LetterKind.DAY1))
+            assertEquals(listOf("two"), repo.observeBlockScreenLines().first())
+        }
+
+    @Test
     fun `letter save replaces and resets opened, markOpened keeps the first time`() =
         runTest {
             val repo = FakeLetterRepository(clock)

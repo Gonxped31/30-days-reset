@@ -121,6 +121,12 @@ internal interface LetterDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(letter: LetterEntity)
 
+    @Query("UPDATE letter SET blockScreenLines = :lines WHERE kind = :kind")
+    suspend fun setBlockScreenLines(
+        kind: LetterKind,
+        lines: String,
+    )
+
     @Query("UPDATE letter SET openedAt = :atMs WHERE kind = :kind AND openedAt IS NULL")
     suspend fun markOpened(
         kind: LetterKind,
