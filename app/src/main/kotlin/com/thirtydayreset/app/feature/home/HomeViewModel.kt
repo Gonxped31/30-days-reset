@@ -40,6 +40,7 @@ import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
 /**
@@ -253,8 +254,24 @@ class HomeViewModel(
                         zone,
                     )
                 },
+            dayChangesAtMs = dayChangesAtMs(now, zone, today).takeIf { phase == HomePhase.ACTIVE },
             sheet = currentSheet,
         )
+    }
+
+    /** The next day change, or null when [today] is already the phone's calendar date. */
+    private fun dayChangesAtMs(
+        now: Instant,
+        zone: ZoneId,
+        today: LocalDate,
+    ): Long? {
+        val phoneDate = now.atZone(zone).toLocalDate()
+        if (phoneDate == today) return null
+        return phoneDate
+            .atTime(ProgramDay.DAY_BOUNDARY_HOUR, 0)
+            .atZone(zone)
+            .toInstant()
+            .toEpochMilli()
     }
 
     private fun lockStatus(

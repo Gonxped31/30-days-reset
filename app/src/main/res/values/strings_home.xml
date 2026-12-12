@@ -15,6 +15,7 @@
 
     <!-- HM-01 Today -->
     <string name="hm01_title">Day %1$d of %2$d</string>
+    <string name="hm01_day_notice">Still %1$s for your reset, until %2$s.</string>
     <string name="hm01_title_finished">30 days done</string>
     <string name="hm01_title_ended">Reset ended</string>
     <plurals name="hm01_chip_kept">

@@ -148,6 +148,13 @@ private fun Header(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        state.dayChangesAtMs?.let { changesAt ->
+            Text(
+                text = stringResource(R.string.hm01_day_notice, HomeFormat.weekday(state.today, locale), rememberTimeText(changesAt)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         Text(
             text = title,
             style = MaterialTheme.typography.displaySmall,

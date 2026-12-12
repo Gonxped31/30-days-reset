@@ -31,6 +31,11 @@ sealed interface HomeUiState {
         val letter: LetterCardState?,
         /** The day the reset was ended, for the ended banner. Null unless [phase] is [HomePhase.ENDED]. */
         val endedOn: LocalDate?,
+        /**
+         * When the program day changes, only while it still lags the phone's date (between midnight
+         * and the day boundary, so [today] is yesterday on the phone's calendar). Null otherwise.
+         */
+        val dayChangesAtMs: Long? = null,
         val sheet: HomeSheet = HomeSheet.None,
     ) : HomeUiState {
         val isDayOne: Boolean get() = phase == HomePhase.ACTIVE && currentDay == 1 && daysKept == 0

@@ -145,6 +145,26 @@ class HomeViewModelTest {
         }
 
     @Test
+    fun `between midnight and the day change Today says when the day changes`() =
+        runTest {
+            startOn(start)
+            clock.now = Instant.parse("2027-01-04T01:00:00Z")
+            val state = viewModel().content()
+            assertEquals(LocalDate.parse("2027-01-03"), state.today)
+            assertEquals(Instant.parse("2027-01-04T04:00:00Z").toEpochMilli(), state.dayChangesAtMs)
+        }
+
+    @Test
+    fun `outside those hours there is no day change notice`() =
+        runTest {
+            startOn(start)
+            for (time in listOf("2027-01-03T04:00:00Z", "2027-01-03T12:00:00Z", "2027-01-03T23:59:00Z")) {
+                clock.now = Instant.parse(time)
+                assertNull(viewModel().content().dayChangesAtMs, time)
+            }
+        }
+
+    @Test
     fun `mostly counts as kept and the confirmation says how many are kept so far`() =
         runTest {
             startOn(start)
