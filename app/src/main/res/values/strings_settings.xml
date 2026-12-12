@@ -154,4 +154,5 @@
     <string name="st11_cancel">Cancel and keep going</string>
     <string name="st11_keep_waiting">Keep waiting</string>
     <string name="st11_cancelled">Your reset continues.</string>
+    <string name="st08_snackbar_deleted">Your data has been deleted.</string>
 </resources>
