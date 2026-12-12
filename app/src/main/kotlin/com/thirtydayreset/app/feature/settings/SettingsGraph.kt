@@ -26,8 +26,7 @@ private val placeholderReminders by lazy { FakeReminderSettings() }
 private fun Context.graph(): AppGraph = (applicationContext as ResetApp).graph
 
 /**
- * Settings: ST-01 to ST-05, ST-07 to ST-09 and ST-11. ST-06 (subscription) and ST-10 (appearance)
- * come later.
+ * Settings: ST-01 to ST-05, ST-07 to ST-11. ST-06 (subscription) comes later.
  *
  * [reminderSettings] supplies the real reminder store. The default is an in-memory stand-in that
  * schedules nothing, so pass the real one from the app graph.
@@ -49,6 +48,7 @@ fun NavGraphBuilder.settingsGraph(
                                 blockedApps = graph.data.blockedApps,
                                 keys = graph.data.keys,
                                 reminders = reminderSettings(context),
+                                theme = graph.themeSettings,
                                 clock = AndroidSettingsClock(context),
                                 ticker = periodicTicker(),
                                 versionName = BuildConfig.VERSION_NAME,
@@ -68,6 +68,7 @@ fun NavGraphBuilder.settingsGraph(
                     onBlockedApps = { navController.navigate(Routes.SETTINGS_BLOCKED_APPS) },
                     onSticker = { navController.navigate(Routes.SETTINGS_STICKER) },
                     onReminders = { navController.navigate(Routes.SETTINGS_REMINDERS) },
+                    onAppearance = { navController.navigate(Routes.SETTINGS_APPEARANCE) },
                     onEndReset = { navController.navigate(Routes.SETTINGS_END_RESET) },
                     onPrivacy = { navController.navigate(Routes.SETTINGS_PRIVACY) },
                     onAccount = { navController.navigate(Routes.SETTINGS_ACCOUNT) },
@@ -124,6 +125,13 @@ fun NavGraphBuilder.settingsGraph(
         val viewModel: RemindersViewModel =
             viewModel(factory = viewModelFactory { initializer { RemindersViewModel(reminderSettings(context)) } })
         RemindersRoute(viewModel, onBack = { navController.popBackStack() })
+    }
+
+    composable(Routes.SETTINGS_APPEARANCE) {
+        val graph = LocalContext.current.graph()
+        val viewModel: AppearanceViewModel =
+            viewModel(factory = viewModelFactory { initializer { AppearanceViewModel(graph.themeSettings) } })
+        AppearanceRoute(viewModel, onBack = { navController.popBackStack() })
     }
 
     composable(Routes.SETTINGS_ACCOUNT) {

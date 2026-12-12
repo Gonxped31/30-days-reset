@@ -40,7 +40,14 @@
     <string name="st01_end_waiting">Ends in %1$d h %2$d min</string>
     <string name="st01_section_appearance">Appearance</string>
     <string name="st01_theme_title">Theme</string>
-    <string name="st01_theme_value">Match system</string>
+    <!-- ST-10 Appearance -->
+    <string name="st10_system">Match system</string>
+    <string name="st10_system_body">Night after dark, day otherwise</string>
+    <string name="st10_day">Day</string>
+    <string name="st10_day_body">Cream paper, pine ink</string>
+    <string name="st10_night">Night</string>
+    <string name="st10_night_body">Pine ground, cream ink</string>
+    <string name="st10_footnote">The block screen and your letter follow the same choice.</string>
     <string name="st01_section_subscription">Subscription</string>
     <string name="st01_plan_title">Plan</string>
     <string name="st01_plan_value">Not subscribed</string>

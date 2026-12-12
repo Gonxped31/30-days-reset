@@ -6,6 +6,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thirtydayreset.app.ResetApp
 import com.thirtydayreset.core.designsystem.ResetTheme
 
@@ -28,8 +30,10 @@ class BlockActivity : ComponentActivity() {
         enableEdgeToEdge()
         // A rotation or another configuration change keeps the view model: don't count it as a new block.
         if (savedInstanceState == null) announce(intent)
+        val themeSettings = (application as ResetApp).graph.themeSettings
         setContent {
-            ResetTheme {
+            val themeMode by themeSettings.mode.collectAsStateWithLifecycle()
+            ResetTheme(themeMode) {
                 BlockRoute(viewModel = viewModel, onFinish = ::finish, onGoHome = ::goHome)
             }
         }

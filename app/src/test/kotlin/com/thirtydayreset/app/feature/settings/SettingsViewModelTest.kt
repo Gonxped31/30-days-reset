@@ -1,10 +1,12 @@
 package com.thirtydayreset.app.feature.settings
 
+import com.thirtydayreset.app.appearance.FakeThemeSettings
 import com.thirtydayreset.app.reminders.FakeReminderSettings
 import com.thirtydayreset.core.data.FakeBlockedAppRepository
 import com.thirtydayreset.core.data.FakeKeyRepository
 import com.thirtydayreset.core.data.FakeResetRepository
 import com.thirtydayreset.core.data.KeyKind
+import com.thirtydayreset.core.designsystem.ThemeMode
 import kotlinx.coroutines.test.runTest
 import java.time.LocalDate
 import java.time.LocalTime
@@ -19,10 +21,22 @@ class SettingsViewModelTest : MainDispatcherTest() {
     private val apps = FakeBlockedAppRepository()
     private val keys = FakeKeyRepository()
     private val reminders = FakeReminderSettings()
+    private val theme = FakeThemeSettings()
     private val clock = FakeSettingsClock()
     private var permissionOn = true
 
-    private fun viewModel() = SettingsViewModel(reset, apps, keys, reminders, clock, OneTick, "1.2.3") { permissionOn }
+    private fun viewModel() = SettingsViewModel(reset, apps, keys, reminders, theme, clock, OneTick, "1.2.3") { permissionOn }
+
+    @Test
+    fun `the theme row follows the saved choice`() =
+        runTest {
+            val vm = viewModel()
+            keepActive(vm.state)
+            assertEquals(ThemeMode.System, vm.state.value.themeMode)
+
+            theme.set(ThemeMode.Night)
+            assertEquals(ThemeMode.Night, vm.state.value.themeMode)
+        }
 
     @Test
     fun `summarises the reset, apps, key and reminder`() =
