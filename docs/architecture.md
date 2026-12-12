@@ -27,7 +27,7 @@ Module reasons: `docs/adr/0010-module-split.md`.
 ### Blocking
 1. Engine observes foreground changes (Accessibility `TYPE_WINDOW_STATE_CHANGED` → `event.packageName`, or UsageStats `ACTIVITY_RESUMED` polling).
 2. Engine calls `BlockDecider.decide(pkg, ownPackage, host.blockConfig.value, now)`.
-3. On `Block`, engine calls `BlockingHost.blockScreenLauncher.show(pkg)` → `:app` starts `BlockActivity`.
+3. On `Block`, engine calls `BlockingHost.blockScreenLauncher.show(pkg, relocked)` → `:app` starts `BlockActivity`. `relocked` is true when an unlock window ran out while the app was in use (the "time's up" screen).
    - Accessibility services are exempt from background-activity-launch limits. The fallback relies on its overlay window + `SYSTEM_ALERT_WINDOW`.
 4. `BlockConfig` is a `StateFlow` built in `:app` from `:core:data` (blocked packages, reset active, `unlockedUntil`). It's in memory so the decision needs no DB read on the main thread.
 5. Relock: when `unlockedUntil` passes while a blocked app is in front, the engine re-checks (scheduled at the expiry time) and shows the block screen.

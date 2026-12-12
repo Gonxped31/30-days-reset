@@ -55,5 +55,12 @@ interface BlockingHost {
 }
 
 fun interface BlockScreenLauncher {
-    fun show(blockedPackage: String)
+    /**
+     * Shows the block screen over [blockedPackage]. [relocked] is true when an unlock window ran
+     * out while that app was in use, so the screen can say time is up instead of greeting a fresh open.
+     */
+    fun show(
+        blockedPackage: String,
+        relocked: Boolean,
+    )
 }
