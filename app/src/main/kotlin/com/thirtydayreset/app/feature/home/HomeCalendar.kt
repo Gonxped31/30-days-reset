@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.thirtydayreset.app.R
+import com.thirtydayreset.app.ui.Glyphs
 import com.thirtydayreset.core.data.DayState
 import com.thirtydayreset.core.designsystem.ResetShape
 import com.thirtydayreset.core.designsystem.ResetTheme
@@ -135,7 +136,7 @@ private fun DayCell(
     ) {
         when {
             state == DayState.KEPT -> {
-                Icon(HomeIcons.Check, contentDescription = null, tint = colors.onDayKept, modifier = Modifier.size(20.dp))
+                Icon(Glyphs.Check, contentDescription = null, tint = colors.onDayKept, modifier = Modifier.size(20.dp))
                 if (showCorner) CornerNumber(number, colors.onDayKept)
             }
             state == DayState.MISSED -> {

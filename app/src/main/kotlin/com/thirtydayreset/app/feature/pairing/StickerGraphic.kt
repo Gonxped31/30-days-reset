@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.thirtydayreset.app.ui.Glyphs
 import com.thirtydayreset.core.designsystem.ResetTheme
 
 /** What the sticker illustration shows. */
@@ -126,7 +127,7 @@ internal fun StickerGraphic(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = PairingIcons.Check,
+                        imageVector = Glyphs.Check,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onTertiaryContainer,
                         modifier = Modifier.size(24.dp),

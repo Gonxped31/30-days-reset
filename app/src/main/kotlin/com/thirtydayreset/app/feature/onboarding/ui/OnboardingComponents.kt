@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.thirtydayreset.app.R
+import com.thirtydayreset.app.ui.Glyphs
 import com.thirtydayreset.core.designsystem.ResetTheme
 
 /** Day and night previews, so every state is checked in both. */
@@ -84,7 +85,7 @@ internal fun OnboardingFrame(
             ) {
                 if (onBack != null) {
                     IconButton(onClick = onBack, modifier = Modifier.size(spacing.minTouchTarget)) {
-                        Icon(OnboardingIcons.Back, contentDescription = stringResource(R.string.onboarding_back))
+                        Icon(Glyphs.Back, contentDescription = stringResource(R.string.onboarding_back))
                     }
                 } else {
                     Box(Modifier.size(spacing.minTouchTarget))

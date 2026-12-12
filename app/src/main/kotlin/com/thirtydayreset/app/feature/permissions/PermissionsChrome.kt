@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.thirtydayreset.app.ui.Glyphs
 import com.thirtydayreset.core.designsystem.ResetShape
 import com.thirtydayreset.core.designsystem.ResetTheme
 
@@ -78,7 +79,7 @@ internal fun PermissionsScaffold(
             ) {
                 if (onBack != null) {
                     IconButton(onClick = onBack) {
-                        Icon(PermissionsIcons.Back, contentDescription = backDescription)
+                        Icon(Glyphs.Back, contentDescription = backDescription)
                     }
                 }
                 if (stepLabel != null) {

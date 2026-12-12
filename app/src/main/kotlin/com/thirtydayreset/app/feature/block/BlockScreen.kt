@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import com.thirtydayreset.app.R
 import com.thirtydayreset.app.feature.emergency.HoursMinutes
 import com.thirtydayreset.app.feature.emergency.KeyIcon
+import com.thirtydayreset.app.ui.Glyphs
 import com.thirtydayreset.core.data.DayState
 import com.thirtydayreset.core.data.KeyKind
 import com.thirtydayreset.core.designsystem.ResetShape
@@ -293,7 +294,7 @@ private fun AppIconTile(appIcon: ImageBitmap?) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = BlockIcons.Lock,
+                imageVector = Glyphs.Lock,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp),

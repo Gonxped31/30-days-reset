@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.thirtydayreset.app.R
+import com.thirtydayreset.app.ui.Glyphs
 import com.thirtydayreset.core.designsystem.ResetTheme
 import com.thirtydayreset.core.designsystem.ThemeMode
 import kotlinx.coroutines.launch
@@ -163,9 +164,9 @@ private fun Header(
         )
         Row(horizontalArrangement = Arrangement.spacedBy(ResetTheme.spacing.xs)) {
             if (state.isDayOne) {
-                StatusChip(HomeIcons.Check, stringResource(R.string.hm01_chip_day_one))
+                StatusChip(Glyphs.Check, stringResource(R.string.hm01_chip_day_one))
             } else {
-                StatusChip(HomeIcons.Check, pluralStringResource(R.plurals.hm01_chip_kept, state.daysKept, state.daysKept))
+                StatusChip(Glyphs.Check, pluralStringResource(R.plurals.hm01_chip_kept, state.daysKept, state.daysKept))
                 if (state.phase == HomePhase.FINISHED) {
                     StatusChip(HomeIcons.Today, stringResource(R.string.hm01_chip_of_total, state.lengthDays))
                 }
@@ -215,7 +216,7 @@ private fun CheckInCard(
     if (state.checkedInToday) {
         PaperCard {
             IconTextRow(
-                icon = HomeIcons.Check,
+                icon = Glyphs.Check,
                 title =
                     stringResource(
                         if (state.isEvening) R.string.hm01_checked_in_evening else R.string.hm01_checked_in_day,
@@ -264,7 +265,7 @@ private fun StatusCard(
         is LockStatus.Locked ->
             PaperCard {
                 IconTextRow(
-                    icon = HomeIcons.Lock,
+                    icon = Glyphs.Lock,
                     title = pluralStringResource(R.plurals.hm01_status_locked, status.appCount, status.appCount),
                     body =
                         status.keyLocation?.let { stringResource(R.string.hm01_status_sticker_location, it) }
@@ -347,7 +348,7 @@ private fun LetterCard(
         onClick = onClick,
         modifier = if (description != null) Modifier.semantics(mergeDescendants = true) { contentDescription = description } else Modifier,
     ) {
-        IconTextRow(icon = HomeIcons.Mail, title = title, body = body)
+        IconTextRow(icon = Glyphs.Mail, title = title, body = body)
     }
 }
 

@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.thirtydayreset.app.R
 import com.thirtydayreset.app.ResetApp
+import com.thirtydayreset.app.ui.Glyphs
 import com.thirtydayreset.app.vmFactory
 import com.thirtydayreset.core.designsystem.ResetShape
 import com.thirtydayreset.core.designsystem.ResetTheme
@@ -181,7 +182,7 @@ internal fun QrScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                PairingIcons.Lock,
+                Glyphs.Lock,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(16.dp),

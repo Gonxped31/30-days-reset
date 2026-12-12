@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import com.thirtydayreset.app.R
+import com.thirtydayreset.app.ui.Glyphs
 import com.thirtydayreset.core.designsystem.ResetTheme
 
 /**
@@ -62,7 +63,7 @@ fun QrScanScreen(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
                     IconButton(onClick = { onEvent(BlockEvent.CloseScan) }, modifier = Modifier.heightIn(min = spacing.minTouchTarget)) {
-                        Icon(imageVector = BlockIcons.Close, contentDescription = stringResource(R.string.bl03_close))
+                        Icon(imageVector = Glyphs.Close, contentDescription = stringResource(R.string.bl03_close))
                     }
                     Text(
                         text = stringResource(R.string.bl03_title),

@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.thirtydayreset.app.R
 import com.thirtydayreset.app.ResetApp
+import com.thirtydayreset.app.ui.Glyphs
 import com.thirtydayreset.app.vmFactory
 import com.thirtydayreset.blocking.api.Requirement
 import com.thirtydayreset.core.designsystem.ResetShape
@@ -144,13 +145,13 @@ internal fun DisclosureScreen(
             verticalArrangement = Arrangement.spacedBy(ResetTheme.spacing.md),
         ) {
             DisclosureRow(
-                icon = PermissionsIcons.Check,
+                icon = Glyphs.Check,
                 tint = MaterialTheme.colorScheme.primary,
                 title = stringResource(R.string.perm01_row1_title),
                 body = stringResource(R.string.perm01_row1_body),
             )
             DisclosureRow(
-                icon = PermissionsIcons.Close,
+                icon = Glyphs.Close,
                 tint = MaterialTheme.colorScheme.error,
                 title = stringResource(R.string.perm01_row2_title),
                 body = stringResource(R.string.perm01_row2_body),

@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.thirtydayreset.app.R
+import com.thirtydayreset.app.ui.Glyphs
 import com.thirtydayreset.core.designsystem.Brand
 import com.thirtydayreset.core.designsystem.ResetTheme
 
@@ -81,7 +82,7 @@ internal fun SettingsTopBar(
         navigationIcon = {
             if (onBack != null) {
                 IconButton(onClick = onBack) {
-                    Icon(SettingsIcons.Back, contentDescription = stringResource(R.string.st_back))
+                    Icon(Glyphs.Back, contentDescription = stringResource(R.string.st_back))
                 }
             }
         },
@@ -183,6 +184,6 @@ internal fun StickerBadge(modifier: Modifier = Modifier) {
         modifier = modifier.size(72.dp).background(ResetTheme.colors.sticker, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(SettingsIcons.Lock, contentDescription = null, tint = Brand.Pine, modifier = Modifier.size(32.dp))
+        Icon(Glyphs.Lock, contentDescription = null, tint = Brand.Pine, modifier = Modifier.size(32.dp))
     }
 }

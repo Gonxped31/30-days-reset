@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.thirtydayreset.app.R
+import com.thirtydayreset.app.ui.Glyphs
 import com.thirtydayreset.core.designsystem.ResetTheme
 import com.thirtydayreset.core.designsystem.ThemeMode
 
@@ -41,7 +42,7 @@ private fun MainTab.icon() =
     when (this) {
         MainTab.TODAY -> HomeIcons.Today
         MainTab.FRIENDS -> HomeIcons.People
-        MainTab.LETTERS -> HomeIcons.Mail
+        MainTab.LETTERS -> Glyphs.Mail
         MainTab.SETTINGS -> HomeIcons.Settings
     }
 

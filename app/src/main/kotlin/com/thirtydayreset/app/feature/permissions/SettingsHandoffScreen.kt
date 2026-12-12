@@ -41,6 +41,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.thirtydayreset.app.R
 import com.thirtydayreset.app.ResetApp
+import com.thirtydayreset.app.ui.Glyphs
 import com.thirtydayreset.app.vmFactory
 import com.thirtydayreset.blocking.api.Requirement
 import com.thirtydayreset.core.designsystem.ResetShape
@@ -208,7 +209,7 @@ private fun EnabledContent(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    PermissionsIcons.Check,
+                    Glyphs.Check,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onTertiaryContainer,
                     modifier = Modifier.size(56.dp),

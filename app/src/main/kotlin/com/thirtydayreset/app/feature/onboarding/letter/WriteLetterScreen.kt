@@ -35,9 +35,9 @@ import androidx.compose.ui.unit.dp
 import com.thirtydayreset.app.R
 import com.thirtydayreset.app.feature.onboarding.ui.DayNightPreviews
 import com.thirtydayreset.app.feature.onboarding.ui.OnboardingFrame
-import com.thirtydayreset.app.feature.onboarding.ui.OnboardingIcons
 import com.thirtydayreset.app.feature.onboarding.ui.PrimaryAction
 import com.thirtydayreset.app.feature.onboarding.ui.ScreenTitle
+import com.thirtydayreset.app.ui.Glyphs
 import com.thirtydayreset.core.designsystem.ResetShape
 import com.thirtydayreset.core.designsystem.ResetTheme
 import java.time.LocalDate
@@ -97,7 +97,7 @@ internal fun WriteLetterScreen(
                     label = { Text(label, style = MaterialTheme.typography.labelMedium) },
                     leadingIcon =
                         if (used) {
-                            { Icon(OnboardingIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                            { Icon(Glyphs.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
                         } else {
                             null
                         },
@@ -109,7 +109,7 @@ internal fun WriteLetterScreen(
         Spacer(Modifier.height(spacing.sm))
         Row(verticalAlignment = Alignment.Top) {
             Icon(
-                OnboardingIcons.Lock,
+                Glyphs.Lock,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(16.dp),

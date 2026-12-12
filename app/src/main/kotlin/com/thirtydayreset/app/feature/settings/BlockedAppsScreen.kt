@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thirtydayreset.app.R
+import com.thirtydayreset.app.ui.Glyphs
 import com.thirtydayreset.core.designsystem.ResetTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -85,7 +86,7 @@ internal fun BlockedAppsScreen(
                 contentPadding = PaddingValues(horizontal = ResetTheme.spacing.screenMargin),
                 verticalArrangement = Arrangement.spacedBy(ResetTheme.spacing.xxs),
             ) {
-                item { InfoBanner(stringResource(R.string.st03_banner), SettingsIcons.Lock) }
+                item { InfoBanner(stringResource(R.string.st03_banner), Glyphs.Lock) }
                 if (state.loading) {
                     item {
                         Box(Modifier.fillMaxWidth().padding(ResetTheme.spacing.xl), contentAlignment = Alignment.Center) {
