@@ -89,11 +89,12 @@ class AppGraph(
     private fun bootCount(): Int = Settings.Global.getInt(appContext.contentResolver, Settings.Global.BOOT_COUNT, 0)
 
     val blockScreenLauncher =
-        BlockScreenLauncher { blockedPackage ->
+        BlockScreenLauncher { blockedPackage, relocked ->
             appContext.startActivity(
                 Intent(appContext, BlockActivity::class.java)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                    .putExtra(BlockActivity.EXTRA_BLOCKED_PACKAGE, blockedPackage),
+                    .putExtra(BlockActivity.EXTRA_BLOCKED_PACKAGE, blockedPackage)
+                    .putExtra(BlockActivity.EXTRA_RELOCKED, relocked),
             )
         }
 }

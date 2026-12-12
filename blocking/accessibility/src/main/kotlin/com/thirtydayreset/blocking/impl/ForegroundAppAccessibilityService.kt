@@ -41,7 +41,7 @@ class ForegroundAppAccessibilityService : AccessibilityService() {
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val foreground = event.packageName?.toString() ?: return
         val decision = tracker?.onForeground(foreground, host.blockConfig.value, System.currentTimeMillis()) ?: return
-        if (decision is BlockDecision.Block) host.blockScreenLauncher.show(decision.packageName)
+        if (decision is BlockDecision.Block) host.blockScreenLauncher.show(decision.packageName, relocked = false)
     }
 
     private fun scheduleRelock() {
@@ -53,7 +53,7 @@ class ForegroundAppAccessibilityService : AccessibilityService() {
 
     private fun onRelockDue() {
         val decision = tracker?.onRelockDue(host.blockConfig.value, System.currentTimeMillis())
-        if (decision is BlockDecision.Block) host.blockScreenLauncher.show(decision.packageName)
+        if (decision is BlockDecision.Block) host.blockScreenLauncher.show(decision.packageName, relocked = true)
     }
 
     override fun onInterrupt() = Unit
