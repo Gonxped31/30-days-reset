@@ -11,6 +11,8 @@ import com.thirtydayreset.app.navigation.OnboardingFlow
 import com.thirtydayreset.app.navigation.ResetNavHost
 import com.thirtydayreset.app.navigation.Routes
 import com.thirtydayreset.core.designsystem.ResetTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -22,7 +24,10 @@ class MainActivity : ComponentActivity() {
             ResetTheme(themeMode) {
                 // A plan exists from the moment the letter is sealed; before that, onboarding starts over.
                 val start by produceState<String?>(null) {
-                    value = if (graph.data.reset.getPlan() != null) Routes.HOME else OnboardingFlow.start
+                    value =
+                        withContext(Dispatchers.IO) {
+                            if (graph.data.reset.getPlan() != null) Routes.HOME else OnboardingFlow.start
+                        }
                 }
                 start?.let { ResetNavHost(startDestination = it) }
             }
