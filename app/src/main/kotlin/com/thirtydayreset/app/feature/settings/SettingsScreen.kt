@@ -26,6 +26,7 @@ internal class SettingsActions(
     val onBlockedApps: () -> Unit,
     val onSticker: () -> Unit,
     val onReminders: () -> Unit,
+    val onAppearance: () -> Unit,
     val onEndReset: () -> Unit,
     val onPrivacy: () -> Unit,
     val onAccount: () -> Unit,
@@ -103,9 +104,13 @@ internal fun SettingsScreen(
             )
         }
 
-        // TODO(M2): Theme picker (ST-10). Inert until the appearance setting exists.
         SectionHeader(stringResource(R.string.st01_section_appearance))
-        SettingsRow(stringResource(R.string.st01_theme_title), stringResource(R.string.st01_theme_value))
+        SettingsRow(
+            title = stringResource(R.string.st01_theme_title),
+            supporting = stringResource(state.themeMode.nameRes()),
+            onClick = actions.onAppearance,
+            trailing = { Chevron() },
+        )
 
         // TODO(M2): Plan (ST-06). Inert until billing lands.
         SectionHeader(stringResource(R.string.st01_section_subscription))
@@ -169,7 +174,7 @@ private fun remindersText(
         stringResource(R.string.st01_reminders_off)
     }
 
-private val PreviewActions = SettingsActions({}, {}, {}, {}, {}, {}, {}, {})
+private val PreviewActions = SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {})
 
 @PreviewLightDark
 @Composable

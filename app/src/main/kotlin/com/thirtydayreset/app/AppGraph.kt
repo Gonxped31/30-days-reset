@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
 import android.provider.Settings
+import com.thirtydayreset.app.appearance.SharedPrefsThemeSettings
+import com.thirtydayreset.app.appearance.ThemeSettings
 import com.thirtydayreset.app.feature.block.BlockActivity
 import com.thirtydayreset.app.reminders.ReminderSettings
 import com.thirtydayreset.app.reminders.SharedPrefsReminderSettings
@@ -81,6 +83,8 @@ class AppGraph(
     }
 
     val reminderSettings: ReminderSettings = SharedPrefsReminderSettings(appContext)
+
+    val themeSettings: ThemeSettings = SharedPrefsThemeSettings(appContext)
 
     private fun bootCount(): Int = Settings.Global.getInt(appContext.contentResolver, Settings.Global.BOOT_COUNT, 0)
 

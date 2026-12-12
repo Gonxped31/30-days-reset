@@ -31,5 +31,6 @@ object Routes {
     const val SETTINGS_ACCOUNT = "settings/account" // ST-07
     const val SETTINGS_DELETE = "settings/delete" // ST-08
     const val SETTINGS_PRIVACY = "settings/privacy" // ST-09
+    const val SETTINGS_APPEARANCE = "settings/appearance" // ST-10
     const val SETTINGS_END_RESET = "settings/end-reset" // ST-11
 }

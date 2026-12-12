@@ -2,12 +2,14 @@ package com.thirtydayreset.app.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.thirtydayreset.app.appearance.ThemeSettings
 import com.thirtydayreset.app.reminders.ReminderSettings
 import com.thirtydayreset.core.data.BlockedAppRepository
 import com.thirtydayreset.core.data.KeyRepository
 import com.thirtydayreset.core.data.ResetRepository
 import com.thirtydayreset.core.data.ResetStatus
 import com.thirtydayreset.core.data.UnlockWindow
+import com.thirtydayreset.core.designsystem.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -38,6 +40,7 @@ internal data class SettingsUiState(
     /** Hidden once the reset has ended or completed. */
     val showEndReset: Boolean = true,
     val accessibilityOn: Boolean = true,
+    val themeMode: ThemeMode = ThemeMode.System,
     val versionName: String = "",
 )
 
@@ -46,6 +49,7 @@ internal class SettingsViewModel(
     blockedApps: BlockedAppRepository,
     keys: KeyRepository,
     reminders: ReminderSettings,
+    theme: ThemeSettings,
     clock: SettingsClock,
     ticker: Flow<Unit>,
     private val versionName: String,
@@ -57,7 +61,7 @@ internal class SettingsViewModel(
     private val endWait: Flow<WaitRemaining?> =
         combine(reset.observeEndRequest(), ticker) { request, _ -> request?.remaining(clock) }
 
-    val state: StateFlow<SettingsUiState> =
+    private val summary: Flow<SettingsUiState> =
         combine(
             reset.observePlan(),
             blockedApps.observePackages().map { it.size },
@@ -75,7 +79,10 @@ internal class SettingsViewModel(
                 showEndReset = plan?.status != ResetStatus.ENDED && plan?.status != ResetStatus.COMPLETED,
                 versionName = versionName,
             )
-        }.combine(accessibilityOn) { base, on -> base.copy(accessibilityOn = on) }
+        }
+
+    val state: StateFlow<SettingsUiState> =
+        combine(summary, accessibilityOn, theme.mode) { base, on, mode -> base.copy(accessibilityOn = on, themeMode = mode) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState(versionName = versionName))
 
     /** Call when the screen resumes: the person may have changed the permission in system settings. */
