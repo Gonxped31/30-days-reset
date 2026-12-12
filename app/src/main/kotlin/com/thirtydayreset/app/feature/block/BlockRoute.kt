@@ -154,7 +154,7 @@ private fun rememberAppIcon(blockedPackage: String?): State<ImageBitmap?> {
                 null
             } else {
                 withContext(Dispatchers.Default) {
-                    runCatching { packageManager.getApplicationIcon(blockedPackage).toBitmap().asImageBitmap() }.getOrNull()
+                    runCatching { packageManager.getApplicationIcon(blockedPackage).toBitmap(ICON_PX, ICON_PX).asImageBitmap() }.getOrNull()
                 }
             }
     }
@@ -196,3 +196,6 @@ private tailrec fun Context.findActivity(): android.app.Activity? =
     }
 
 private const val NFC_RETRY_PAUSE_MS = 750L
+
+/** Big enough for the icon on the block screen at any density; larger adaptive icons are scaled down. */
+private const val ICON_PX = 256

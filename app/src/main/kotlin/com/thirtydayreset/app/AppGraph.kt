@@ -25,6 +25,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -45,9 +48,14 @@ class AppGraph(
     /** Resolves to whichever engine module Gradle bundled (-Preset.blocking=...). */
     val blockingEngine: BlockingEngine = BlockingEngineFactory.create(appContext)
 
-    /** Derived from the database. Inactive until the first emission, so nothing is blocked by mistake. */
+    /**
+     * Derived from the database. Inactive until the first emission, so nothing is blocked by mistake.
+     * The flow is built inside [flow], so opening the database (Keystore, native library) happens
+     * off the main thread instead of in Application.onCreate.
+     */
     val blockConfig: StateFlow<BlockConfig> =
-        blockConfigFlow(data.reset, data.blockedApps, data.unlocks)
+        flow { emitAll(blockConfigFlow(data.reset, data.blockedApps, data.unlocks)) }
+            .flowOn(Dispatchers.IO)
             .stateIn(appScope, SharingStarted.Eagerly, BlockConfig.Inactive)
 
     /**
