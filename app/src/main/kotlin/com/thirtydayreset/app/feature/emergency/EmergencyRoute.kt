@@ -11,10 +11,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.thirtydayreset.app.R
 import com.thirtydayreset.app.ResetApp
+import com.thirtydayreset.app.vmFactory
 import com.thirtydayreset.core.data.ResetData
 import java.time.Clock
 
@@ -69,16 +68,14 @@ fun EmergencyRoute(
 private fun emergencyViewModelFactory(
     data: ResetData,
     contentResolver: android.content.ContentResolver,
-) = viewModelFactory {
-    initializer {
-        EmergencyViewModel(
-            unlocks = data.unlocks,
-            reset = data.reset,
-            keys = data.keys,
-            checkIns = data.checkIns,
-            clock = Clock.systemDefaultZone(),
-            elapsed = ElapsedRealtimeSource.System,
-            bootCount = BootCountSource.system(contentResolver),
-        )
-    }
+) = vmFactory {
+    EmergencyViewModel(
+        unlocks = data.unlocks,
+        reset = data.reset,
+        keys = data.keys,
+        checkIns = data.checkIns,
+        clock = Clock.systemDefaultZone(),
+        elapsed = ElapsedRealtimeSource.System,
+        bootCount = BootCountSource.system(contentResolver),
+    )
 }

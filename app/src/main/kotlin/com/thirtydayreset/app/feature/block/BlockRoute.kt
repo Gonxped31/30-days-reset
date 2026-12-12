@@ -28,11 +28,10 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.thirtydayreset.app.feature.emergency.BootCountSource
 import com.thirtydayreset.app.feature.emergency.ElapsedRealtimeSource
 import com.thirtydayreset.app.feature.emergency.EmergencyRoute
+import com.thirtydayreset.app.vmFactory
 import com.thirtydayreset.core.data.KeyKind
 import com.thirtydayreset.core.data.ResetData
 import com.thirtydayreset.unlock.NfcTagKeySource
@@ -163,21 +162,19 @@ private fun rememberAppIcon(blockedPackage: String?): State<ImageBitmap?> {
 internal fun blockViewModelFactory(
     data: ResetData,
     contentResolver: ContentResolver,
-) = viewModelFactory {
-    initializer {
-        BlockViewModel(
-            reset = data.reset,
-            keys = data.keys,
-            letters = data.letters,
-            checkIns = data.checkIns,
-            blockedApps = data.blockedApps,
-            unlocks = data.unlocks,
-            clock = Clock.systemDefaultZone(),
-            elapsed = ElapsedRealtimeSource.System,
-            bootCount = BootCountSource.system(contentResolver),
-            openTracker = RepeatedOpenTracker.Shared,
-        )
-    }
+) = vmFactory {
+    BlockViewModel(
+        reset = data.reset,
+        keys = data.keys,
+        letters = data.letters,
+        checkIns = data.checkIns,
+        blockedApps = data.blockedApps,
+        unlocks = data.unlocks,
+        clock = Clock.systemDefaultZone(),
+        elapsed = ElapsedRealtimeSource.System,
+        bootCount = BootCountSource.system(contentResolver),
+        openTracker = RepeatedOpenTracker.Shared,
+    )
 }
 
 private fun Context.openNfcSettings() {

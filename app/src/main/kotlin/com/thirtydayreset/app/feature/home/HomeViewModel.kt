@@ -3,9 +3,8 @@ package com.thirtydayreset.app.feature.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.thirtydayreset.app.ResetApp
+import com.thirtydayreset.app.vmFactory
 import com.thirtydayreset.core.data.BlockedApp
 import com.thirtydayreset.core.data.BlockedAppRepository
 import com.thirtydayreset.core.data.CheckInMood
@@ -342,21 +341,19 @@ class HomeViewModel(
         private const val EVENING_HOUR = 18
 
         fun factory(app: ResetApp): ViewModelProvider.Factory =
-            viewModelFactory {
-                initializer {
-                    val graph = app.graph
-                    HomeViewModel(
-                        reset = graph.data.reset,
-                        checkIns = graph.data.checkIns,
-                        letters = graph.data.letters,
-                        keys = graph.data.keys,
-                        blockedApps = graph.data.blockedApps,
-                        unlocks = graph.data.unlocks,
-                        blocking = graph.blockingEngine.asStatus(),
-                        device = AndroidDeviceClock(app),
-                        clock = DeviceZoneClock(),
-                    )
-                }
+            vmFactory {
+                val graph = app.graph
+                HomeViewModel(
+                    reset = graph.data.reset,
+                    checkIns = graph.data.checkIns,
+                    letters = graph.data.letters,
+                    keys = graph.data.keys,
+                    blockedApps = graph.data.blockedApps,
+                    unlocks = graph.data.unlocks,
+                    blocking = graph.blockingEngine.asStatus(),
+                    device = AndroidDeviceClock(app),
+                    clock = DeviceZoneClock(),
+                )
             }
     }
 }

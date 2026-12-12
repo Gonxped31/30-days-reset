@@ -29,10 +29,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.thirtydayreset.app.R
 import com.thirtydayreset.app.ResetApp
+import com.thirtydayreset.app.vmFactory
 import com.thirtydayreset.blocking.api.Requirement
 import com.thirtydayreset.core.designsystem.ResetShape
 import com.thirtydayreset.core.designsystem.ResetTheme
@@ -70,11 +69,9 @@ internal fun DisclosureRoute(
     val viewModel: DisclosureViewModel =
         viewModel(
             factory =
-                viewModelFactory {
-                    initializer {
-                        val engine = app.graph.blockingEngine
-                        DisclosureViewModel { engine.isMet(Requirement.ACCESSIBILITY_SERVICE) }
-                    }
+                vmFactory {
+                    val engine = app.graph.blockingEngine
+                    DisclosureViewModel { engine.isMet(Requirement.ACCESSIBILITY_SERVICE) }
                 },
         )
     val state by viewModel.state.collectAsState()

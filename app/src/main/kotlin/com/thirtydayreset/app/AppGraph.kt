@@ -33,7 +33,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Manual dependency graph (ADR-0011). One instance, owned by ResetApp. ViewModels get their
- * dependencies from here through viewModelFactory { initializer { ... } }. Tests build fakes
+ * dependencies from here through vmFactory { ... }. Tests build fakes
  * directly instead of going through this class.
  */
 class AppGraph(

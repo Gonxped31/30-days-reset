@@ -3,13 +3,12 @@ package com.thirtydayreset.app.feature.letters
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.thirtydayreset.app.ResetApp
 import com.thirtydayreset.app.feature.home.BlockingStatus
 import com.thirtydayreset.app.feature.home.DeviceZoneClock
 import com.thirtydayreset.app.feature.home.asStatus
 import com.thirtydayreset.app.feature.home.minuteTicks
+import com.thirtydayreset.app.vmFactory
 import com.thirtydayreset.core.data.Letter
 import com.thirtydayreset.core.data.LetterKind
 import com.thirtydayreset.core.data.LetterRepository
@@ -130,16 +129,14 @@ class LettersViewModel(
                 .take(PREVIEW_MAX_CHARS)
 
         fun factory(app: ResetApp): ViewModelProvider.Factory =
-            viewModelFactory {
-                initializer {
-                    val graph = app.graph
-                    LettersViewModel(
-                        reset = graph.data.reset,
-                        letters = graph.data.letters,
-                        blocking = graph.blockingEngine.asStatus(),
-                        clock = DeviceZoneClock(),
-                    )
-                }
+            vmFactory {
+                val graph = app.graph
+                LettersViewModel(
+                    reset = graph.data.reset,
+                    letters = graph.data.letters,
+                    blocking = graph.blockingEngine.asStatus(),
+                    clock = DeviceZoneClock(),
+                )
             }
     }
 }

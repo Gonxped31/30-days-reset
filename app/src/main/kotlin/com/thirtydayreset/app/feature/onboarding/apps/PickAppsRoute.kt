@@ -6,9 +6,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.thirtydayreset.app.ResetApp
+import com.thirtydayreset.app.vmFactory
 
 /** ON-03 wired to its ViewModel. */
 @Composable
@@ -21,9 +20,7 @@ internal fun PickAppsRoute(
     val viewModel: PickAppsViewModel =
         viewModel(
             factory =
-                viewModelFactory {
-                    initializer { PickAppsViewModel(PackageManagerAppSource(app), app.graph.data.blockedApps) }
-                },
+                vmFactory { PickAppsViewModel(PackageManagerAppSource(app), app.graph.data.blockedApps) },
         )
     val state by viewModel.state.collectAsStateWithLifecycle()
     PickAppsScreen(

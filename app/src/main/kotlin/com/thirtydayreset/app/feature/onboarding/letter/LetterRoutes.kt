@@ -7,11 +7,10 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavBackStackEntry
 import com.thirtydayreset.app.R
 import com.thirtydayreset.app.ResetApp
+import com.thirtydayreset.app.vmFactory
 import java.time.Clock
 import java.time.ZoneId
 import java.time.format.TextStyle
@@ -29,22 +28,20 @@ internal fun rememberLetterFlow(
     viewModel(
         viewModelStoreOwner = letterEntry,
         factory =
-            viewModelFactory {
-                initializer {
-                    LetterFlowViewModel(
-                        savedState = createSavedStateHandle(),
-                        reset = app.graph.data.reset,
-                        letters = app.graph.data.letters,
-                        clock = Clock.systemUTC(),
-                        zone = { ZoneId.systemDefault() },
-                        greeting = { date ->
-                            app.getString(
-                                R.string.on07_placeholder,
-                                date.month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault()),
-                            )
-                        },
-                    )
-                }
+            vmFactory {
+                LetterFlowViewModel(
+                    savedState = createSavedStateHandle(),
+                    reset = app.graph.data.reset,
+                    letters = app.graph.data.letters,
+                    clock = Clock.systemUTC(),
+                    zone = { ZoneId.systemDefault() },
+                    greeting = { date ->
+                        app.getString(
+                            R.string.on07_placeholder,
+                            date.month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault()),
+                        )
+                    },
+                )
             },
     )
 
