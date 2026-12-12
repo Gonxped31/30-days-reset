@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.thirtydayreset.app.R
+import com.thirtydayreset.app.ui.Glyphs
 import com.thirtydayreset.core.data.CheckInMood
 import com.thirtydayreset.core.data.DayState
 import com.thirtydayreset.core.designsystem.ResetShape
@@ -110,7 +111,7 @@ internal fun CheckInSheetContent(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        MoodOption(CheckInMood.KEPT, R.string.hm02_option_kept, HomeIcons.Check, sheet.mood, onEvent)
+        MoodOption(CheckInMood.KEPT, R.string.hm02_option_kept, Glyphs.Check, sheet.mood, onEvent)
         MoodOption(CheckInMood.MOSTLY, R.string.hm02_option_mostly, HomeIcons.HalfCircle, sheet.mood, onEvent)
         MoodOption(CheckInMood.MISSED, R.string.hm02_option_missed, HomeIcons.Moon, sheet.mood, onEvent)
         OutlinedTextField(
@@ -192,7 +193,7 @@ private fun ConfirmationContent(
         when (confirmation.mood) {
             CheckInMood.KEPT ->
                 Triple(
-                    HomeIcons.Check,
+                    Glyphs.Check,
                     stringResource(R.string.hm02_done_kept_title, confirmation.dayNumber),
                     stringResource(R.string.hm02_done_kept_body, confirmation.daysKept),
                 )
@@ -289,7 +290,7 @@ internal fun DayDetailSheetContent(
         } else {
             val statusIcon =
                 when (sheet.state) {
-                    DayState.KEPT -> HomeIcons.Check
+                    DayState.KEPT -> Glyphs.Check
                     DayState.MISSED -> HomeIcons.Moon
                     else -> HomeIcons.Today
                 }
@@ -354,7 +355,7 @@ private fun DaySwatch(state: DayState) {
         }
     Box(modifier = Modifier.size(56.dp).then(look), contentAlignment = Alignment.Center) {
         when (state) {
-            DayState.KEPT -> Icon(HomeIcons.Check, contentDescription = null, tint = colors.onDayKept, modifier = Modifier.size(28.dp))
+            DayState.KEPT -> Icon(Glyphs.Check, contentDescription = null, tint = colors.onDayKept, modifier = Modifier.size(28.dp))
             DayState.MISSED ->
                 Icon(
                     HomeIcons.Moon,

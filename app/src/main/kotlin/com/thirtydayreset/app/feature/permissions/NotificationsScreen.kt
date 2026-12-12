@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import com.thirtydayreset.app.R
+import com.thirtydayreset.app.ui.Glyphs
 import com.thirtydayreset.core.designsystem.ResetTheme
 
 /**
@@ -72,7 +73,7 @@ internal fun NotificationsScreen(
     ) {
         IconTile(Modifier.padding(top = ResetTheme.spacing.xl)) {
             Icon(
-                PermissionsIcons.Notifications,
+                Glyphs.Notifications,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
             )

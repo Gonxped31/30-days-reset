@@ -33,6 +33,7 @@ import com.thirtydayreset.app.feature.onboarding.ui.OnboardingFrame
 import com.thirtydayreset.app.feature.onboarding.ui.OnboardingIcons
 import com.thirtydayreset.app.feature.onboarding.ui.PrimaryAction
 import com.thirtydayreset.app.feature.onboarding.ui.ScreenTitle
+import com.thirtydayreset.app.ui.Glyphs
 import com.thirtydayreset.core.designsystem.ResetTheme
 
 /** ON-02. A real sequence, so the three mechanics are numbered. */
@@ -58,7 +59,7 @@ internal fun HowItWorksScreen(
             Column(Modifier.padding(horizontal = spacing.md, vertical = spacing.xxs)) {
                 MechanicRow(1, OnboardingIcons.Apps, R.string.on02_item1_lead, R.string.on02_item1_rest)
                 MechanicRow(2, OnboardingIcons.Sticker, R.string.on02_item2_lead, R.string.on02_item2_rest, stickerTint = true)
-                MechanicRow(3, OnboardingIcons.Mail, R.string.on02_item3_lead, R.string.on02_item3_rest)
+                MechanicRow(3, Glyphs.Mail, R.string.on02_item3_lead, R.string.on02_item3_rest)
             }
         }
         Spacer(Modifier.height(spacing.md))
