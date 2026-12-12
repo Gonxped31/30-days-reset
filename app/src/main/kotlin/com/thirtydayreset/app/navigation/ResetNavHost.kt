@@ -1,5 +1,7 @@
 package com.thirtydayreset.app.navigation
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
@@ -21,7 +23,16 @@ fun ResetNavHost(
     modifier: Modifier = Modifier,
 ) {
     val navController = rememberNavController()
-    NavHost(navController = navController, startDestination = startDestination, modifier = modifier) {
+    // Going back is instant: no fade, and no shrinking screen during the predictive back gesture.
+    NavHost(
+        navController = navController,
+        startDestination = startDestination,
+        modifier = modifier,
+        popEnterTransition = { EnterTransition.None },
+        popExitTransition = { ExitTransition.None },
+        predictivePopEnterTransition = { EnterTransition.None },
+        predictivePopExitTransition = { ExitTransition.None },
+    ) {
         onboardingGraph(navController)
         pairingGraph(navController)
         permissionsGraph(navController)
