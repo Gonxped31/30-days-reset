@@ -37,6 +37,23 @@ class CheckInReminderWorker(
     }
 }
 
+/** One minute before an unlock window ends, says when the apps lock again. */
+class RelockHeadsUpWorker(
+    context: Context,
+    params: WorkerParameters,
+) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        val until =
+            applicationContext.appData.unlocks
+                .observeUnlockedUntil()
+                .first()
+        if (until != null && UnlockTimerLogic.shouldPostHeadsUp(until, System.currentTimeMillis())) {
+            Notifications.postRelockHeadsUp(applicationContext, until)
+        }
+        return Result.success()
+    }
+}
+
 /** Tells the person the 24-hour emergency wait is over, or checks again later. */
 class EmergencyReadyWorker(
     context: Context,

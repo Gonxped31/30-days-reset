@@ -5,6 +5,12 @@
     <string name="channel_emergency_name">Emergency unlock</string>
     <string name="notif_check_in_title">How did today go?</string>
     <string name="notif_check_in_text">One tap to check in.</string>
+    <string name="channel_unlocked_name">Unlocked</string>
+    <string name="channel_relock_name">Apps lock again soon</string>
+    <string name="notif_unlocked_title">Unlocked until %1$s</string>
+    <string name="notif_unlocked_lock_now">Lock now</string>
+    <string name="notif_relock_title">One minute left</string>
+    <string name="notif_relock_text">Your apps lock at %1$s.</string>
     <string name="notif_emergency_title">Your emergency unlock is ready</string>
     <string name="notif_emergency_text">Open the app to unlock once for %1$d minutes.</string>
 </resources>

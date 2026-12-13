@@ -14,6 +14,7 @@ object TimerScheduler {
     private const val UNIQUE_CHECK_IN = "check_in_reminder"
     private const val UNIQUE_EMERGENCY = "emergency_ready"
     private const val UNIQUE_END_RESET = "end_reset"
+    private const val UNIQUE_RELOCK = "relock_heads_up"
     internal const val KEY_TIME = "reminder_time"
 
     /** Replaces any scheduled reminder. The worker reschedules itself for the next day. */
@@ -59,6 +60,24 @@ object TimerScheduler {
     ) {
         val request = OneTimeWorkRequestBuilder<EndResetWorker>().setInitialDelay(delayMs.coerceAtLeast(0), TimeUnit.MILLISECONDS).build()
         WorkManager.getInstance(context).enqueueUniqueWork(UNIQUE_END_RESET, ExistingWorkPolicy.REPLACE, request)
+    }
+
+    /** Replaces any booked heads-up: only the latest unlock window matters. */
+    fun scheduleRelockHeadsUp(
+        context: Context,
+        delayMs: Long,
+    ) {
+        val request =
+            OneTimeWorkRequestBuilder<RelockHeadsUpWorker>()
+                .setInitialDelay(
+                    delayMs.coerceAtLeast(0),
+                    TimeUnit.MILLISECONDS,
+                ).build()
+        WorkManager.getInstance(context).enqueueUniqueWork(UNIQUE_RELOCK, ExistingWorkPolicy.REPLACE, request)
+    }
+
+    fun cancelRelockHeadsUp(context: Context) {
+        WorkManager.getInstance(context).cancelUniqueWork(UNIQUE_RELOCK)
     }
 
     fun cancelEndResetCheck(context: Context) {

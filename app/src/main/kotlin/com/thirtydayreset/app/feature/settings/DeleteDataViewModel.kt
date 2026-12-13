@@ -3,6 +3,7 @@ package com.thirtydayreset.app.feature.settings
 import android.content.Context
 import android.content.Intent
 import android.os.Process
+import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.WorkManager
@@ -39,6 +40,7 @@ internal class AndroidLocalWipe(
             .cancelAllWork()
             .result
             .get()
+        NotificationManagerCompat.from(context).cancelAll() // the ongoing unlock notification included
         context.applicationContext.deleteSharedPreferences(SharedPrefsReminderSettings.FILE)
         LocalDataWiper.wipeAll(context)
     }
