@@ -5,6 +5,9 @@ import com.thirtydayreset.core.data.EmergencyRequest
 import com.thirtydayreset.core.data.EndRequest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class TimerLogicTest {
     private val hour = 3_600_000L
@@ -19,6 +22,33 @@ class TimerLogicTest {
         waitedMs: Long,
         request: EmergencyRequest? = emergency(),
     ) = TimerLogic.emergency(request, nowMs = 1_000 + waitedMs, nowElapsedMs = 500 + waitedMs, bootCount = 3)
+
+    @Test
+    fun `heads-up is booked one minute before the end`() {
+        assertEquals(240_000L, UnlockTimerLogic.headsUpDelayMs(untilMs = 300_000, nowMs = 0))
+    }
+
+    @Test
+    fun `heads-up with under a minute left goes out at once`() {
+        assertEquals(0L, UnlockTimerLogic.headsUpDelayMs(untilMs = 50_000, nowMs = 0))
+    }
+
+    @Test
+    fun `no heads-up when almost over, already over or never unlocked`() {
+        assertNull(UnlockTimerLogic.headsUpDelayMs(untilMs = 10_000, nowMs = 0))
+        assertNull(UnlockTimerLogic.headsUpDelayMs(untilMs = 1_000, nowMs = 5_000))
+        assertNull(UnlockTimerLogic.headsUpDelayMs(untilMs = null, nowMs = 0))
+    }
+
+    @Test
+    fun `a heads-up worker posts only near the end of the open window`() {
+        assertTrue(UnlockTimerLogic.shouldPostHeadsUp(untilMs = 60_000, nowMs = 0))
+        assertTrue(UnlockTimerLogic.shouldPostHeadsUp(untilMs = 30_000, nowMs = 0))
+        assertFalse(UnlockTimerLogic.shouldPostHeadsUp(untilMs = 10_000, nowMs = 0)) // too late to help
+        assertFalse(UnlockTimerLogic.shouldPostHeadsUp(untilMs = 300_000, nowMs = 0)) // a longer window replaced it
+        assertFalse(UnlockTimerLogic.shouldPostHeadsUp(untilMs = 0, nowMs = 0)) // "Lock now" ended it
+        assertFalse(UnlockTimerLogic.shouldPostHeadsUp(untilMs = null, nowMs = 0))
+    }
 
     @Test
     fun `no request means nothing to do`() {

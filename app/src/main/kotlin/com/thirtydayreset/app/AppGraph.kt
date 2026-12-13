@@ -7,11 +7,13 @@ import android.provider.Settings
 import com.thirtydayreset.app.appearance.SharedPrefsThemeSettings
 import com.thirtydayreset.app.appearance.ThemeSettings
 import com.thirtydayreset.app.feature.block.BlockActivity
+import com.thirtydayreset.app.reminders.Notifications
 import com.thirtydayreset.app.reminders.ReminderSettings
 import com.thirtydayreset.app.reminders.SharedPrefsReminderSettings
 import com.thirtydayreset.app.reminders.TimerAction
 import com.thirtydayreset.app.reminders.TimerLogic
 import com.thirtydayreset.app.reminders.TimerScheduler
+import com.thirtydayreset.app.reminders.UnlockTimerLogic
 import com.thirtydayreset.blocking.api.BlockConfig
 import com.thirtydayreset.blocking.api.BlockScreenLauncher
 import com.thirtydayreset.blocking.api.BlockingEngine
@@ -76,6 +78,28 @@ class AppGraph(
                 when (val action = TimerLogic.emergency(request, System.currentTimeMillis(), SystemClock.elapsedRealtime(), bootCount())) {
                     is TimerAction.RunAgainIn -> TimerScheduler.scheduleEmergencyCheck(appContext, action.delayMs)
                     else -> TimerScheduler.cancelEmergencyCheck(appContext)
+                }
+            }
+        }
+        appScope.launch {
+            // While an unlock window is open: the ongoing "Unlocked until" notification and the heads-up
+            // one minute before it ends. A closed window ("Lock now" or the end) clears both.
+            data.unlocks.observeUnlockedUntil().distinctUntilChanged().collect { until ->
+                val now = System.currentTimeMillis()
+                if (until != null && UnlockTimerLogic.isOpen(until, now)) {
+                    Notifications.postUnlocked(appContext, until, now)
+                    val delay = UnlockTimerLogic.headsUpDelayMs(until, now)
+                    if (delay !=
+                        null
+                    ) {
+                        TimerScheduler.scheduleRelockHeadsUp(appContext, delay)
+                    } else {
+                        TimerScheduler.cancelRelockHeadsUp(appContext)
+                    }
+                } else {
+                    Notifications.cancelUnlocked(appContext)
+                    Notifications.cancelRelockHeadsUp(appContext)
+                    TimerScheduler.cancelRelockHeadsUp(appContext)
                 }
             }
         }

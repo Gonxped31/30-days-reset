@@ -45,6 +45,11 @@
             </intent-filter>
         </activity>
 
+        <!-- "Lock now" on the ongoing unlock notification. -->
+        <receiver
+            android:name=".reminders.LockNowReceiver"
+            android:exported="false" />
+
         <!-- Block screen: shown over a blocked app; hosts the NFC/QR unlock. -->
         <activity
             android:name=".feature.block.BlockActivity"
