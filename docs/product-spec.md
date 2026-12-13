@@ -95,10 +95,11 @@
 | Q5 | Price | Yearly $29.99 USD with the 7-day trial; monthly $7.99 USD with no trial; no lifetime at launch. USD prices with Play's automatic conversion, reviewed per country before launch. |
 | Q14 | Letter backup | Yes, as an optional passphrase-encrypted file the user keeps (see Later). Not in the launch build. |
 | Q15 | Icon and color | Icon direction (paper calendar + sticker) approved. Dynamic color stays off. |
+| Q8 | applicationId | `com.thirtydayreset.app` (2026-12-13). Permanent once published (ADR-0015). It does not have to match the store name, so Q11 can still change the app name freely. |
+| D10 | Unlock notifications | (2026-12-13) While unlocked: an ongoing "Unlocked until {time}" notification with a live countdown and a "Lock now" action. One minute before the window ends: "One minute left" / "Your apps lock at {time}." (an unlock covers every blocked app, so it names none). |
 | Q13 | Ending early | After "End my reset", the sealed letter still opens on its original day-30 date. It was written to the person on day 30, and it gives a reason to come back. |
 
 ## Still open
 | # | Question | Notes |
 |---|---|---|
-| Q8 | Package name / applicationId (permanent once published) | Placeholder `com.thirtydayreset.app`. Decide with the app name, before the first Play upload. |
 | Q11 | App and store name | Working candidate "Thirty Evenings" (subtitle "Stop Doomscrolling"), pending a Play Store search and trademark check. "30-Day Reset" is used until then. |

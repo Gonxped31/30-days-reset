@@ -13,7 +13,7 @@ Versions in `gradle/libs.versions.toml` came from release notes on 2026-12-06 an
 - run `./gradlew spotlessApply` once and commit, so the first CI run's format check passes (the imported design theme files weren't ktlint-formatted).
 
 ## 3. Package name
-Decide the permanent `applicationId` (placeholder `com.thirtydayreset.app`). If it changes, update `app/build.gradle.kts`, `.github/workflows/release.yml` and `promote.yml` (`PACKAGE_NAME`), `assetlinks.json`, the Hosting pages and `config/google-services.ci.json`.
+The permanent `applicationId` is `com.thirtydayreset.app` (decided 2026-12-13, ADR-0015). If it ever has to change before the first Play upload, update `app/build.gradle.kts`, `.github/workflows/release.yml` and `promote.yml` (`PACKAGE_NAME`), `assetlinks.json`, the Hosting pages and `config/google-services.ci.json`.
 
 ## 4. Firebase project
 1. Create the project (Spark plan). No Google Analytics.
