@@ -88,7 +88,8 @@ fun UnlockSuccessScreen(
                         modifier = Modifier.semantics { heading() },
                     )
                     Text(
-                        text = stringResource(R.string.bl02_body, locksAt),
+                        // "9:58 p.m." already ends in a period, and the sentence adds its own.
+                        text = stringResource(R.string.bl02_body, locksAt.removeSuffix(".")),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,

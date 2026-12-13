@@ -48,12 +48,14 @@ internal fun SettingsScaffold(
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState? = null,
+    bottomBar: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
         topBar = { SettingsTopBar(title, onBack) },
+        bottomBar = bottomBar,
         snackbarHost = { snackbarHostState?.let { SnackbarHost(it) } },
     ) { inner ->
         Box(modifier = Modifier.fillMaxSize().padding(inner), contentAlignment = Alignment.TopCenter) {
