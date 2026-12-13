@@ -551,8 +551,8 @@ Screen "Privacy, in plain words" with four cards (phone, server, never collected
 | Channel | When | Title | Text | Action |
 |---|---|---|---|---|
 | Check-in reminder | Daily at chosen time, if not checked in | "How did today go?" | "One tap to check in." | "Check in" (opens HM-02) |
-| Unlocked (ongoing) | While unlocked | "Unlocked until {time}" | "{m} minutes left." | "Lock now" |
-| Relock heads-up | 1 min before relock | "One minute left" | "{app} locks at {time}." | none |
+| Unlocked (ongoing) | While unlocked | "Unlocked until {time}" | Live countdown beside the title (no static text, so it never goes stale) | "Lock now" |
+| Relock heads-up | 1 min before relock | "One minute left" | "Your apps lock at {time}." (one unlock covers every blocked app) | none |
 | Missed day (morning after, max once) | 09:00, only if the user enabled reminders | "A new day" | "Yesterday got away from you. Nothing resets. Today is day {n}." | opens Home |
 | Encouragement | When the app syncs and finds a new kind word (not instant) | "{name} sent you a kind word" | "“{message}”" | opens Friends |
 | Friend joined | When someone joins | "{name} joined {group}" | "You're {n} now." | opens Friends |
