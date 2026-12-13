@@ -11,6 +11,7 @@ import androidx.navigation.compose.composable
 import com.thirtydayreset.app.AppGraph
 import com.thirtydayreset.app.BuildConfig
 import com.thirtydayreset.app.ResetApp
+import com.thirtydayreset.app.feature.home.navigateToTab
 import com.thirtydayreset.app.navigation.Routes
 import com.thirtydayreset.app.reminders.FakeReminderSettings
 import com.thirtydayreset.app.reminders.ReminderSettings
@@ -73,6 +74,7 @@ fun NavGraphBuilder.settingsGraph(
                 ),
             endCancelled = cancelled,
             onEndCancelledShown = { entry.savedStateHandle[RESULT_END_CANCELLED] = false },
+            onOpenTab = navController::navigateToTab,
         )
     }
 

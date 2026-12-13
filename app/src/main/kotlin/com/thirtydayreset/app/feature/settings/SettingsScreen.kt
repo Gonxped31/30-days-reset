@@ -17,6 +17,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thirtydayreset.app.R
+import com.thirtydayreset.app.feature.home.MainTab
+import com.thirtydayreset.app.feature.home.MainTabBar
 import com.thirtydayreset.core.designsystem.ResetTheme
 import java.time.LocalTime
 
@@ -39,6 +41,7 @@ internal fun SettingsRoute(
     actions: SettingsActions,
     endCancelled: Boolean,
     onEndCancelledShown: () -> Unit,
+    onOpenTab: (MainTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -51,7 +54,7 @@ internal fun SettingsRoute(
             snackbar.showSnackbar(cancelledText)
         }
     }
-    SettingsScreen(state, actions, snackbar, modifier)
+    SettingsScreen(state, actions, snackbar, modifier, onOpenTab)
 }
 
 @Composable
@@ -60,6 +63,7 @@ internal fun SettingsScreen(
     actions: SettingsActions,
     snackbarHostState: SnackbarHostState?,
     modifier: Modifier = Modifier,
+    onOpenTab: ((MainTab) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     SettingsScaffold(
@@ -67,6 +71,7 @@ internal fun SettingsScreen(
         onBack = null,
         modifier = modifier,
         snackbarHostState = snackbarHostState,
+        bottomBar = { onOpenTab?.let { MainTabBar(selected = MainTab.SETTINGS, onSelect = it) } },
     ) {
         SectionHeader(stringResource(R.string.st01_section_reset))
         SettingsRow(
