@@ -24,6 +24,7 @@ object Routes {
     const val HOME = "home" // HM-01 (+ HM-02, HM-03 sheets)
     const val LETTERS = "letters" // LT-01
     const val SETTINGS = "settings" // ST-01
+
     const val SETTINGS_UNLOCK_DURATION = "settings/unlock-duration" // ST-02
     const val SETTINGS_BLOCKED_APPS = "settings/blocked-apps" // ST-03
     const val SETTINGS_STICKER = "settings/sticker" // ST-04
@@ -33,4 +34,16 @@ object Routes {
     const val SETTINGS_PRIVACY = "settings/privacy" // ST-09
     const val SETTINGS_APPEARANCE = "settings/appearance" // ST-10
     const val SETTINGS_END_RESET = "settings/end-reset" // ST-11
+
+    // Friends: the tab (FR-01, FR-06) and the screens it opens.
+    const val FRIENDS = "friends"
+    const val FRIENDS_CREATE = "friends/create" // FR-02
+    const val ARG_GROUP_ID = "groupId"
+    const val FRIENDS_INVITE = "friends/invite/{$ARG_GROUP_ID}" // FR-03
+    const val ARG_CODE = "code"
+    const val FRIENDS_JOIN = "friends/join?$ARG_CODE={$ARG_CODE}" // FR-04, FR-05
+
+    fun friendsInvite(groupId: String) = "friends/invite/$groupId"
+
+    fun friendsJoin(code: String? = null) = if (code == null) "friends/join" else "friends/join?$ARG_CODE=$code"
 }

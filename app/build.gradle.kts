@@ -81,12 +81,16 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             buildConfigField("Boolean", "USE_FIREBASE_EMULATOR", "$useFirebaseEmulator")
+            buildConfigField("Boolean", "FRIENDS_ENABLED", "true")
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             buildConfigField("Boolean", "USE_FIREBASE_EMULATOR", "false")
+            // The Friends tab stays hidden in release builds until FirestoreGroupRepository replaces the
+            // in-memory stand-in (AppGraph.groups). Flip this to "true" in the PR that wires Firestore.
+            buildConfigField("Boolean", "FRIENDS_ENABLED", "false")
             signingConfigs.findByName("upload")?.let { signingConfig = it }
         }
     }

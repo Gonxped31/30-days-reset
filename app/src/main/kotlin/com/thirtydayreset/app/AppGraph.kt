@@ -7,6 +7,9 @@ import android.provider.Settings
 import com.thirtydayreset.app.appearance.SharedPrefsThemeSettings
 import com.thirtydayreset.app.appearance.ThemeSettings
 import com.thirtydayreset.app.feature.block.BlockActivity
+import com.thirtydayreset.app.feature.friends.LocalMyStatusSource
+import com.thirtydayreset.app.feature.friends.MyStatusSource
+import com.thirtydayreset.app.feature.home.DeviceZoneClock
 import com.thirtydayreset.app.reminders.Notifications
 import com.thirtydayreset.app.reminders.ReminderSettings
 import com.thirtydayreset.app.reminders.SharedPrefsReminderSettings
@@ -20,6 +23,8 @@ import com.thirtydayreset.blocking.api.BlockingEngine
 import com.thirtydayreset.blocking.impl.BlockingEngineFactory
 import com.thirtydayreset.core.data.ResetData
 import com.thirtydayreset.core.data.ResetStatus
+import com.thirtydayreset.core.remote.GroupRepository
+import com.thirtydayreset.core.remote.InMemoryGroupRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -113,6 +118,15 @@ class AppGraph(
             }
         }
     }
+
+    /**
+     * Groups. TODO(M2): this is the in-memory stand-in until FirestoreGroupRepository exists and the
+     * Firebase project is set up, so groups only live while the app runs.
+     */
+    val groups: GroupRepository = InMemoryGroupRepository()
+
+    /** What a group may see of this person. The only bridge from `:core:data` to `:core:remote`. */
+    val myStatus: MyStatusSource = LocalMyStatusSource(data.reset, data.checkIns, DeviceZoneClock())
 
     val reminderSettings: ReminderSettings = SharedPrefsReminderSettings(appContext)
 

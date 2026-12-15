@@ -42,15 +42,14 @@ fun NavGraphBuilder.homeGraph(navController: NavController) {
     }
 }
 
-/** Switches between the main tabs. Friends has no destination yet. */
+/** Switches between the main tabs. */
 fun NavController.navigateToTab(tab: MainTab) {
     val route =
         when (tab) {
             MainTab.TODAY -> Routes.HOME
             MainTab.LETTERS -> Routes.LETTERS
             MainTab.SETTINGS -> Routes.SETTINGS
-            // TODO(M2): Friends tab (FR-01..FR-09) is a later milestone.
-            MainTab.FRIENDS -> return
+            MainTab.FRIENDS -> Routes.FRIENDS
         }
     navigate(route) {
         popUpTo(Routes.HOME) { saveState = true }

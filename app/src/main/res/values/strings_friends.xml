@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Copy from docs/design/screens.md section 7: Friends (FR-01..FR-09). Keys are prefixed with the screen ID. -->
+    <string name="fr_privacy_rule">Friends see your day and days kept. Never your letter or apps.</string>
+    <string name="fr_back">Back</string>
+    <string name="fr_close">Close</string>
+
+    <!-- FR-01 -->
+    <string name="fr01_title">Friends</string>
+    <string name="fr01_heading">Better with a friend</string>
+    <string name="fr01_body">Invite up to 4 people. You\'ll each see each other\'s day and days kept, never letters or apps.</string>
+    <string name="fr01_start">Start a group</string>
+    <string name="fr01_join">Join with a code</string>
+    <string name="fr01_illustration_tb">Two paper calendars side by side</string>
+
+    <!-- FR-02 -->
+    <string name="fr02_title">Start a group</string>
+    <string name="fr02_heading">Name your group</string>
+    <string name="fr02_body">Friends see this name when they join.</string>
+    <string name="fr02_group_label">Group name</string>
+    <string name="fr02_group_hint">The Night Owls</string>
+    <string name="fr02_name_label">Your name in this group</string>
+    <string name="fr02_name_hint">First name or nickname</string>
+    <string name="fr02_create">Create group</string>
+    <string name="fr02_creating">Creating…</string>
+    <string name="fr02_offline">You\'re offline. Connect to create a group.</string>
+    <string name="fr02_error">Couldn\'t create the group. Try again in a moment.</string>
+    <string name="fr02_counter">%1$d / %2$d</string>
+
+    <!-- FR-03 -->
+    <string name="fr03_title">Invite your people</string>
+    <plurals name="fr03_body">
+        <item quantity="one">Send the link, or read out the code. Up to %2$d person can join %1$s.</item>
+        <item quantity="other">Send the link, or read out the code. Up to %2$d people can join %1$s.</item>
+    </plurals>
+    <string name="fr03_code_label">Invite code</string>
+    <string name="fr03_expires">Expires %1$s</string>
+    <string name="fr03_copy">Copy code</string>
+    <string name="fr03_share_small">Share link</string>
+    <string name="fr03_new_code">Get a new code</string>
+    <string name="fr03_copied">Invite code copied</string>
+    <string name="fr03_new_ready">New code ready. The old one no longer works.</string>
+    <string name="fr03_share_primary">Share invite link</string>
+    <string name="fr03_share_text">I\'m doing a 30-day reset from doomscrolling. Join my group: %1$s (code %2$s)</string>
+    <string name="fr03_note_codes">Codes work for 7 days. Anyone in the group can get a new one; the old code then stops working.</string>
+    <string name="fr03_done">Done</string>
+    <string name="fr03_code_tb">Invite code %1$s</string>
+
+    <!-- FR-04 -->
+    <string name="fr04_title">Join a group</string>
+    <string name="fr04_heading">Enter your invite code</string>
+    <string name="fr04_body">Six characters, from the friend who invited you.</string>
+    <string name="fr04_helper">Letters and numbers. No 0, O, 1, I or L.</string>
+    <string name="fr04_box_tb">Character %1$d of %2$d</string>
+    <string name="fr04_join">Join</string>
+    <string name="fr04_checking">Checking…</string>
+    <string name="fr04_invalid">That code doesn\'t match a group. Check the letters and try again.</string>
+    <string name="fr04_expired">This code has expired. Ask for a new code.</string>
+    <string name="fr04_full">This group is full (5 people).</string>
+    <string name="fr04_too_many">You\'re in 3 groups already. Leave one to join another.</string>
+    <string name="fr04_already">You\'re already in this group.</string>
+    <string name="fr04_offline">You\'re offline. Connect to join a group.</string>
+    <string name="fr04_try_again">Try again</string>
+    <string name="fr04_back_to_friends">Back to Friends</string>
+
+    <!-- FR-05 -->
+    <string name="fr05_title">Join %1$s?</string>
+    <plurals name="fr05_people">
+        <item quantity="one">%1$d person, each on their own 30 days</item>
+        <item quantity="other">%1$d people, each on their own 30 days</item>
+    </plurals>
+    <string name="fr05_name_label">Your name in this group</string>
+    <string name="fr05_name_helper">First name or nickname. Only this group sees it.</string>
+    <string name="fr05_privacy">They\'ll see your day and days kept. Never your letter or apps. You\'ll see who\'s in the group after you join.</string>
+    <string name="fr05_join">Join group</string>
+    <string name="fr05_not_now">Not now</string>
+    <string name="fr05_error">Couldn\'t join the group. Try again in a moment.</string>
+
+    <!-- FR-06 -->
+    <string name="fr06_title">Friends</string>
+    <string name="fr06_menu">Group settings</string>
+    <string name="fr06_menu_rename">Rename group</string>
+    <string name="fr06_menu_leave">Leave this group</string>
+    <string name="fr06_switcher_tb">Your groups, %1$d of %2$d</string>
+    <string name="fr06_selected_tb">%1$s, selected</string>
+    <string name="fr06_group_line">%1$s. %2$d people, each on their own 30 days.</string>
+    <string name="fr06_group_line_full">%1$s. 5 people, the group is full.</string>
+    <string name="fr06_group_line_solo">%1$s. Just you so far.</string>
+    <string name="fr06_add_another">Start or join another group</string>
+    <string name="fr06_add_count">%1$d of 3</string>
+    <string name="fr06_invite_more">Invite more people</string>
+    <string name="fr06_waiting_title">Waiting for friends to join</string>
+    <string name="fr06_waiting_body">Share the code or link. It works for 7 days.</string>
+    <string name="fr06_day_kept">Day %1$d, %2$d days kept</string>
+    <string name="fr06_you">%1$s (you)</string>
+    <string name="fr06_badge_checked_in">Checked in</string>
+    <string name="fr06_badge_not_yet">Not yet</string>
+    <string name="fr06_badge_done">Day 30 done</string>
+    <string name="fr06_badge_paused">Paused</string>
+    <string name="fr06_missed">Missed yesterday. A kind word helps.</string>
+    <string name="fr06_send_encouragement">Send encouragement</string>
+    <string name="fr06_row_tb_missed">%1$s, day %2$d, %3$d days kept, missed yesterday. Double-tap to send encouragement.</string>
+    <string name="fr06_row_tb">%1$s, day %2$d, %3$d days kept, %4$s</string>
+    <string name="fr06_error">Couldn\'t load your group. Pull down to try again.</string>
+    <string name="fr06_rename_title">Rename group</string>
+    <string name="fr06_rename_save">Save</string>
+
+    <!-- FR-07 -->
+    <string name="fr07_title">Send %1$s a kind word</string>
+    <string name="fr07_preset_0">Thinking of you.</string>
+    <string name="fr07_preset_1">Tomorrow\'s a fresh page.</string>
+    <string name="fr07_preset_2">Proud of you for still being here.</string>
+    <string name="fr07_preset_3">Walk to that drawer. You\'ve got this.</string>
+    <string name="fr07_send">Send</string>
+    <string name="fr07_sent_today">Sent today</string>
+    <string name="fr07_sent">Sent to %1$s</string>
+    <string name="fr07_footnote">One kind word per friend per day.</string>
+    <string name="fr07_delivery">%1$s will see it next time they open the app.</string>
+    <string name="fr07_error">Couldn\'t send it. Try again in a moment.</string>
+
+    <!-- FR-08 -->
+    <string name="fr08_title">Leave %1$s?</string>
+    <string name="fr08_body">Your friends will no longer see your progress. You can rejoin with a new code.</string>
+    <string name="fr08_cancel">Cancel</string>
+    <string name="fr08_leave">Leave group</string>
+
+    <!-- FR-09 -->
+    <string name="fr09_title">Start or join another group</string>
+    <string name="fr09_body">You\'re in %1$d of 3 groups.</string>
+    <string name="fr09_start">Start a group</string>
+    <string name="fr09_start_body">Name it and invite up to 4 people.</string>
+    <string name="fr09_join">Join with a code</string>
+    <string name="fr09_join_body">Six characters from a friend.</string>
+    <string name="fr09_footnote">Each group sees only your day and days kept, under the name you choose for that group.</string>
+    <string name="fr09_cancel">Cancel</string>
+</resources>

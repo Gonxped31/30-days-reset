@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.thirtydayreset.app.ResetApp
+import com.thirtydayreset.app.feature.friends.friendsGraph
 import com.thirtydayreset.app.feature.home.homeGraph
 import com.thirtydayreset.app.feature.onboarding.onboardingGraph
 import com.thirtydayreset.app.feature.pairing.pairingGraph
@@ -37,6 +38,7 @@ fun ResetNavHost(
         pairingGraph(navController)
         permissionsGraph(navController)
         homeGraph(navController)
+        friendsGraph(navController)
         settingsGraph(navController) { context -> (context.applicationContext as ResetApp).graph.reminderSettings }
     }
 }
