@@ -18,6 +18,8 @@ object Notifications {
     const val CHANNEL_EMERGENCY = "emergency_ready"
     const val CHANNEL_UNLOCKED = "unlocked"
     const val CHANNEL_RELOCK = "relock_heads_up"
+    const val CHANNEL_KIND_WORDS = "kind_words"
+    private const val ID_KIND_WORD_BASE = 2000
     private const val ID_CHECK_IN = 1001
     private const val ID_EMERGENCY = 1002
     private const val ID_UNLOCKED = 1003
@@ -51,6 +53,13 @@ object Notifications {
                 CHANNEL_RELOCK,
                 context.getString(R.string.channel_relock_name),
                 NotificationManager.IMPORTANCE_HIGH,
+            ),
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_KIND_WORDS,
+                context.getString(R.string.channel_kind_words_name),
+                NotificationManager.IMPORTANCE_DEFAULT,
             ),
         )
     }
@@ -136,6 +145,30 @@ object Notifications {
         R.string.notif_emergency_title,
         context.getString(R.string.notif_emergency_text, durationMinutes),
     )
+
+    /** "{name} sent you a kind word" with the preset in quotes. [index] keeps several words from replacing each other. */
+    fun postKindWord(
+        context: Context,
+        index: Int,
+        fromName: String,
+        message: String,
+    ) {
+        val manager = NotificationManagerCompat.from(context)
+        if (!manager.areNotificationsEnabled()) return
+        val id = ID_KIND_WORD_BASE + index
+        val notification =
+            NotificationCompat
+                .Builder(context, CHANNEL_KIND_WORDS)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(context.getString(R.string.notif_kind_word_title, fromName))
+                .setContentText(context.getString(R.string.notif_kind_word_text, message))
+                .setContentIntent(openApp(context, id))
+                .setAutoCancel(true)
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                .build()
+        @Suppress("MissingPermission") // areNotificationsEnabled() above covers POST_NOTIFICATIONS.
+        manager.notify(id, notification)
+    }
 
     private fun post(
         context: Context,

@@ -20,11 +20,22 @@ import com.thirtydayreset.app.feature.settings.EXTRA_DATA_DELETED
 import com.thirtydayreset.app.navigation.OnboardingFlow
 import com.thirtydayreset.app.navigation.ResetNavHost
 import com.thirtydayreset.app.navigation.Routes
+import com.thirtydayreset.app.reminders.KindWordNotifier
 import com.thirtydayreset.core.designsystem.ResetTheme
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
+    override fun onStart() {
+        super.onStart()
+        // Kind words are delivered when the app opens, and by a background check every few hours.
+        if (BuildConfig.FRIENDS_ENABLED) {
+            val graph = (application as ResetApp).graph
+            graph.appScope.launch { runCatching { KindWordNotifier.checkAndNotify(applicationContext, graph) } }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge() // Edge-to-edge is mandatory when targeting API 36.
