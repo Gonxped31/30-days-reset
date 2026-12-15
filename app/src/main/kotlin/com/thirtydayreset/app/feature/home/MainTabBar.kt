@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.thirtydayreset.app.BuildConfig
 import com.thirtydayreset.app.R
 import com.thirtydayreset.app.ui.Glyphs
 import com.thirtydayreset.core.designsystem.ResetTheme
@@ -26,7 +27,7 @@ fun MainTabBar(
     modifier: Modifier = Modifier,
 ) {
     NavigationBar(modifier = modifier, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-        MainTab.entries.forEach { tab ->
+        MainTab.entries.filter { it != MainTab.FRIENDS || BuildConfig.FRIENDS_ENABLED }.forEach { tab ->
             NavigationBarItem(
                 selected = tab == selected,
                 onClick = { onSelect(tab) },
