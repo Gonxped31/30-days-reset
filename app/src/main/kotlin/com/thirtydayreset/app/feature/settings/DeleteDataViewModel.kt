@@ -25,6 +25,11 @@ internal fun interface LocalWipe {
     fun wipeAll()
 }
 
+/** Removes this person's group data and anonymous account from the server. Throws if it could not. */
+internal fun interface RemoteWipe {
+    suspend fun wipeAll()
+}
+
 /** Starts the app again from a clean process so no stale database holder survives. */
 internal fun interface AppRestart {
     fun restart()
@@ -65,8 +70,8 @@ internal class AndroidAppRestart(
 const val EXTRA_DATA_DELETED = "data_deleted"
 
 /**
- * ST-08, local part only. Deleting the server data and the account comes with the server milestone.
- * [Failed] is shown when the local wipe threw; the person can try again.
+ * ST-08. The server copy goes first: if that fails (offline), nothing is wiped, [Failed] is shown and
+ * the person can try again, so a deleted phone never leaves group data behind. Then the local wipe.
  */
 internal enum class DeletePhase { Confirm, Deleting, Failed }
 
@@ -79,6 +84,7 @@ internal class DeleteDataViewModel(
     private val wipe: LocalWipe,
     private val restart: AppRestart,
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val remote: RemoteWipe = RemoteWipe {},
 ) : ViewModel() {
     private val _state = MutableStateFlow(DeleteDataUiState())
     val state: StateFlow<DeleteDataUiState> = _state.asStateFlow()
@@ -91,6 +97,7 @@ internal class DeleteDataViewModel(
         _state.update { it.copy(phase = DeletePhase.Deleting) }
         viewModelScope.launch {
             try {
+                remote.wipeAll()
                 withContext(io) { wipe.wipeAll() }
             } catch (e: CancellationException) {
                 throw e

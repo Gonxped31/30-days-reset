@@ -23,6 +23,7 @@ import com.thirtydayreset.blocking.api.BlockingEngine
 import com.thirtydayreset.blocking.impl.BlockingEngineFactory
 import com.thirtydayreset.core.data.ResetData
 import com.thirtydayreset.core.data.ResetStatus
+import com.thirtydayreset.core.remote.FirestoreGroupRepository
 import com.thirtydayreset.core.remote.GroupRepository
 import com.thirtydayreset.core.remote.InMemoryGroupRepository
 import kotlinx.coroutines.CoroutineScope
@@ -120,10 +121,11 @@ class AppGraph(
     }
 
     /**
-     * Groups. TODO(M2): this is the in-memory stand-in until FirestoreGroupRepository exists and the
-     * Firebase project is set up, so groups only live while the app runs.
+     * Groups live on Firestore. Debug builds without the emulator use an in-memory stand-in instead,
+     * because the debug build ships a placeholder google-services.json (nothing to talk to).
      */
-    val groups: GroupRepository = InMemoryGroupRepository()
+    val groups: GroupRepository =
+        if (BuildConfig.DEBUG && !BuildConfig.USE_FIREBASE_EMULATOR) InMemoryGroupRepository() else FirestoreGroupRepository()
 
     /** What a group may see of this person. The only bridge from `:core:data` to `:core:remote`. */
     val myStatus: MyStatusSource = LocalMyStatusSource(data.reset, data.checkIns, DeviceZoneClock())

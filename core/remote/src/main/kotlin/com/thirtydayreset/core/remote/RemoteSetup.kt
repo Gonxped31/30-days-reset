@@ -25,11 +25,3 @@ object RemoteSetup {
         }
     }
 }
-
-// TODO(M2): FirestoreGroupRepository : GroupRepository. Map documents by hand (no toObject()
-//  reflection). Field names and batches must match firebase/firestore.rules exactly (docs/data-model.md):
-//  invites/{code}: groupId, groupName, memberCount, createdAt, expiresAt
-//  groups/{id}: name, inviteCode, createdAt, memberIds
-//  groups/{id}/members/{uid}: displayName, startDate, currentDay, daysKept, lastCheckIn, status
-//  groups/{id}/cheers/{YYYY-MM-DD}_{from}_{to}: from, to, presetId, sentAt
-//  users/{uid}: groupIds

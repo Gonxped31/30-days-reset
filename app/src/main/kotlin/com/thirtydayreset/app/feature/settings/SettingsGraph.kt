@@ -142,7 +142,11 @@ fun NavGraphBuilder.settingsGraph(
         val context = LocalContext.current.applicationContext
         val viewModel: DeleteDataViewModel =
             viewModel(
-                factory = vmFactory { DeleteDataViewModel(AndroidLocalWipe(context), AndroidAppRestart(context)) },
+                factory =
+                    vmFactory {
+                        val groups = (context as ResetApp).graph.groups
+                        DeleteDataViewModel(AndroidLocalWipe(context), AndroidAppRestart(context), remote = { groups.deleteEverything() })
+                    },
             )
         DeleteDataRoute(
             viewModel = viewModel,

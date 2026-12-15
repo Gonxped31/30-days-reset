@@ -57,4 +57,35 @@ class DeleteDataViewModelTest : MainDispatcherTest() {
             vm.onDelete()
             assertEquals(listOf("wipe", "wipe", "restart"), events)
         }
+
+    @Test
+    fun `the server copy goes first, then the phone, then the restart`() =
+        runTest {
+            val vm = DeleteDataViewModel({ events += "wipe" }, { events += "restart" }, UnconfinedTestDispatcher(), { events += "server" })
+            vm.onDelete()
+            assertEquals(listOf("server", "wipe", "restart"), events)
+        }
+
+    @Test
+    fun `when the server copy can not be deleted nothing on the phone is wiped`() =
+        runTest {
+            var offline = true
+            val vm =
+                DeleteDataViewModel(
+                    { events += "wipe" },
+                    { events += "restart" },
+                    UnconfinedTestDispatcher(),
+                    {
+                        events += "server"
+                        if (offline) error("offline")
+                    },
+                )
+            vm.onDelete()
+            assertEquals(DeletePhase.Failed, vm.state.value.phase)
+            assertEquals(listOf("server"), events)
+
+            offline = false
+            vm.onDelete()
+            assertEquals(listOf("server", "server", "wipe", "restart"), events)
+        }
 }
