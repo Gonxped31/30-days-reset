@@ -94,3 +94,14 @@ class EndResetWorker(
         return Result.success()
     }
 }
+
+/** Looks for kind words from friends and posts one notification for each. Skipped at night and for people without a group account. */
+class KindWordsWorker(
+    context: Context,
+    params: WorkerParameters,
+) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        KindWordNotifier.checkAndNotify(applicationContext, (applicationContext as ResetApp).graph)
+        return Result.success()
+    }
+}

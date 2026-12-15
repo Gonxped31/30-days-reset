@@ -7,6 +7,8 @@ import android.provider.Settings
 import com.thirtydayreset.app.appearance.SharedPrefsThemeSettings
 import com.thirtydayreset.app.appearance.ThemeSettings
 import com.thirtydayreset.app.feature.block.BlockActivity
+import com.thirtydayreset.app.feature.friends.GroupStatusSync
+import com.thirtydayreset.app.feature.friends.KindWordInbox
 import com.thirtydayreset.app.feature.friends.LocalMyStatusSource
 import com.thirtydayreset.app.feature.friends.MyStatusSource
 import com.thirtydayreset.app.feature.home.DeviceZoneClock
@@ -28,10 +30,12 @@ import com.thirtydayreset.core.remote.GroupRepository
 import com.thirtydayreset.core.remote.InMemoryGroupRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
@@ -71,6 +75,7 @@ class AppGraph(
      * the "emergency unlock is ready" notification and the final end of the reset. WorkManager keeps
      * them across reboots. A wait that is already over at startup is not announced again.
      */
+    @OptIn(FlowPreview::class)
     fun startTimers() {
         appScope.launch {
             combine(reminderSettings.time, reminderSettings.enabled, data.reset.observePlan()) { time, enabled, plan ->
@@ -109,6 +114,16 @@ class AppGraph(
                 }
             }
         }
+        if (BuildConfig.FRIENDS_ENABLED) {
+            TimerScheduler.scheduleKindWordsCheck(appContext)
+            // Whenever my progress changes (a check-in, a paused or ended reset), my groups see it.
+            appScope.launch {
+                combine(data.reset.observePlan(), data.checkIns.observeAll()) { plan, moods -> plan to moods }
+                    .distinctUntilChanged()
+                    .debounce(PUBLISH_DEBOUNCE_MS)
+                    .collect { runCatching { groupSync.publishAll() } }
+            }
+        }
         appScope.launch {
             data.reset.observeEndRequest().distinctUntilChanged().collect { request ->
                 when (val action = TimerLogic.endReset(request, System.currentTimeMillis(), SystemClock.elapsedRealtime(), bootCount())) {
@@ -130,6 +145,10 @@ class AppGraph(
     /** What a group may see of this person. The only bridge from `:core:data` to `:core:remote`. */
     val myStatus: MyStatusSource = LocalMyStatusSource(data.reset, data.checkIns, DeviceZoneClock())
 
+    val groupSync = GroupStatusSync(groups, myStatus)
+
+    val kindWords = KindWordInbox(groups)
+
     val reminderSettings: ReminderSettings = SharedPrefsReminderSettings(appContext)
 
     val themeSettings: ThemeSettings = SharedPrefsThemeSettings(appContext)
@@ -145,4 +164,8 @@ class AppGraph(
                     .putExtra(BlockActivity.EXTRA_RELOCKED, relocked),
             )
         }
+
+    private companion object {
+        const val PUBLISH_DEBOUNCE_MS = 2_000L
+    }
 }
