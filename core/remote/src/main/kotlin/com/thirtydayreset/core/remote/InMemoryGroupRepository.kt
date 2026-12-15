@@ -37,6 +37,8 @@ class InMemoryGroupRepository(
     private val groups = MutableStateFlow<Map<String, Stored>>(emptyMap())
     private val cheers = MutableStateFlow<List<StoredCheer>>(emptyList())
 
+    override fun isSignedIn(): Boolean = true
+
     override suspend fun ensureSignedIn(): String = myUid
 
     override fun observeMyGroups(): Flow<List<Group>> =
@@ -169,6 +171,17 @@ class InMemoryGroupRepository(
         val group = Group(id, name, uniqueCode(), listOf(ownerUid))
         put(Stored(group, mapOf(ownerUid to owner), newExpiry()))
         return group
+    }
+
+    /** For tests and previews: a kind word that [fromUid] sent to me, waiting to be received. */
+    fun seedCheerForMe(
+        groupId: String,
+        fromUid: String,
+        presetId: Int,
+    ) {
+        val at = now()
+        cheers.value +=
+            StoredCheer(groupId, at.atOffset(ZoneOffset.UTC).toLocalDate().toString(), Cheer(fromUid, presetId, at.toEpochMilli()), myUid)
     }
 
     /** For tests and previews: puts another person into a group, ignoring invite codes. */

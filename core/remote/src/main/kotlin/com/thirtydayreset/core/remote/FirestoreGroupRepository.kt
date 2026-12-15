@@ -36,6 +36,8 @@ class FirestoreGroupRepository(
     private val invites get() = firestore.collection("invites")
     private val users get() = firestore.collection("users")
 
+    override fun isSignedIn(): Boolean = auth.currentUser != null
+
     override suspend fun ensureSignedIn(): String = auth.currentUser?.uid ?: checkNotNull(auth.signInAnonymously().await().user).uid
 
     override fun observeMyGroups(): Flow<List<Group>> =

@@ -60,6 +60,9 @@ data class Cheer(
 )
 
 interface GroupRepository {
+    /** True once this phone has a group account. Background work checks this first so it never creates an account by itself. */
+    fun isSignedIn(): Boolean
+
     /** Silent anonymous sign-in; returns the uid. Idempotent. */
     suspend fun ensureSignedIn(): String
 
