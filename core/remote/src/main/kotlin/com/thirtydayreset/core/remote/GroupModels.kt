@@ -67,7 +67,7 @@ interface GroupRepository {
 
     fun observeMembers(groupId: String): Flow<List<GroupMember>>
 
-    /** Reads `invites/{code}` for the join preview. Null if missing or expired. */
+    /** Reads `invites/{code}` for the join preview. Null if missing. An expired invite is returned too: check [InvitePreview.expiresAtEpochMs] to tell "expired" from "no such code". */
     suspend fun lookupInvite(code: String): InvitePreview?
 
     /** Batch: group + invite + own member doc + users/{me}. Retries with a new code on collision. Returns the group id. */
