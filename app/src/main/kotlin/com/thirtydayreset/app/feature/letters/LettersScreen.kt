@@ -176,7 +176,7 @@ private fun SealedLetterCard(
 
 /** Coral envelope with a mustard seal. No letter text is drawn, not even blurred. */
 @Composable
-private fun SealedEnvelope(modifier: Modifier = Modifier) {
+internal fun SealedEnvelope(modifier: Modifier = Modifier) {
     val colors = ResetTheme.colors
     Box(modifier = modifier.size(width = 88.dp, height = 60.dp), contentAlignment = Alignment.TopCenter) {
         Box(Modifier.fillMaxSize().clip(ResetShape.Letter).background(colors.sticker))
@@ -222,7 +222,7 @@ private fun LineCard(
 
 /** First lines of the letter on cream paper. Rules are drawn per text line so they follow the font size. */
 @Composable
-private fun LetterPreviewCard(
+internal fun LetterPreviewCard(
     title: String,
     preview: String,
 ) {

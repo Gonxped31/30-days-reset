@@ -35,6 +35,10 @@ object Routes {
     const val SETTINGS_APPEARANCE = "settings/appearance" // ST-10
     const val SETTINGS_END_RESET = "settings/end-reset" // ST-11
 
+    // Day 30: arrival and letter (D30-01, D30-02), then the recap (D30-03).
+    const val DAY30 = "day30"
+    const val DAY30_RECAP = "day30/recap"
+
     // Friends: the tab (FR-01, FR-06) and the screens it opens.
     const val FRIENDS = "friends"
     const val FRIENDS_CREATE = "friends/create" // FR-02
