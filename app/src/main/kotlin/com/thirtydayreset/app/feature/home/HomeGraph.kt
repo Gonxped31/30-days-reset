@@ -26,6 +26,7 @@ fun NavGraphBuilder.homeGraph(navController: NavController) {
             onOpenTab = navController::navigateToTab,
             onTurnBlockingBackOn = { navController.navigate(Routes.PERM_DISCLOSURE) },
             onOpenLetter = { navController.navigateToTab(MainTab.LETTERS) },
+            onOpenDay30 = { navController.navigate(Routes.DAY30) },
             // EM-02 lives in BlockActivity's own host; the extra skips BL-01 and goes to the emergency flow.
             onOpenEmergencyWait = {
                 context.startActivity(
@@ -63,6 +64,7 @@ fun HomeRoute(
     onOpenTab: (MainTab) -> Unit,
     onTurnBlockingBackOn: () -> Unit,
     onOpenLetter: () -> Unit,
+    onOpenDay30: () -> Unit,
     onOpenEmergencyWait: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.factory(LocalContext.current.applicationContext as ResetApp)),
 ) {
@@ -77,7 +79,9 @@ fun HomeRoute(
             when (event) {
                 is HomeEvent.OpenTab -> onOpenTab(event.tab)
                 HomeEvent.TurnBlockingBackOn -> onTurnBlockingBackOn()
-                HomeEvent.OpenLetter -> onOpenLetter()
+                // Once the letter's date has come, its card opens the Day 30 flow; before that it opens the Letters tab.
+                HomeEvent.OpenLetter ->
+                    if ((state as? HomeUiState.Content)?.letter is LetterCardState.ReadAgain) onOpenDay30() else onOpenLetter()
                 HomeEvent.OpenEmergencyWait -> onOpenEmergencyWait()
                 else -> viewModel.onEvent(event)
             }

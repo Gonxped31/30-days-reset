@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Copy from docs/design/screens.md section 9: Day 30 (D30-01..D30-03). -->
+    <string name="d30_back">Back</string>
+
+    <!-- D30-01 -->
+    <string name="d30_01_label">Day 30</string>
+    <string name="d30_01_title">Your letter is here</string>
+    <string name="d30_01_line">Thirty days ago, you wrote to today.</string>
+    <string name="d30_01_open">Open your letter</string>
+    <string name="d30_01_later">Later</string>
+    <string name="d30_01_envelope_tb">A sealed envelope</string>
+
+    <!-- D30-02 -->
+    <string name="d30_02_written">Written %1$s. From you, 30 days ago.</string>
+    <string name="d30_02_after">You kept %1$d of %2$d days. Thirty days ago you wrote this. Today you get to answer it.</string>
+    <string name="d30_02_see_days">See your 30 days</string>
+
+    <!-- D30-03 -->
+    <string name="d30_03_title">Your recap</string>
+    <string name="d30_03_story">Story</string>
+    <string name="d30_03_square">Square</string>
+    <string name="d30_03_square_note">Square fits feeds and messages.</string>
+    <string name="d30_03_card_title">30-Day Reset</string>
+    <string name="d30_03_card_range">%1$s to %2$s</string>
+    <string name="d30_03_card_count">%1$d / %2$d</string>
+    <string name="d30_03_card_caption">days kept</string>
+    <string name="d30_03_card_tb">Recap card: %1$d of %2$d days kept, %3$s to %4$s</string>
+    <string name="d30_03_share">Share</string>
+    <string name="d30_03_save">Save image</string>
+    <string name="d30_03_saved">Saved to Photos</string>
+    <string name="d30_03_failed">Couldn\'t make the image. Try again.</string>
+    <string name="d30_03_footnote">Your letter is never on the card.</string>
+    <string name="d30_03_share_chooser">Share your recap</string>
+</resources>
