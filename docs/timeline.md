@@ -20,6 +20,7 @@ Today: 2026-12-10. Launch target: **2027-01-12**. The critical path is the close
 3. **Production access review takes longer than a week.** Mitigation: apply on day 15 exactly. Keep the build stable during review.
 4. **Holiday period** (Dec 24 – Jan 1) slows testers and reviews. Plan updates before Dec 23.
 5. **Version drift** (AGP 9.x / Kotlin / KSP). Mitigation: fix on first sync in M0, then freeze versions until launch except security fixes.
+6. **Sticker fulfilment (ADR-0016).** Launch is Canada only with a mailed sticker. Before Jan 12: supplier pilot, stock bought and TagInfo-checked, address form decided (product-spec Q18, Q19), Play availability set to Canada (owner).
 
 ## Closed test log
 | Date | Build (versionName/code) | Testers opted in | Notes |

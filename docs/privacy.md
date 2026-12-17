@@ -2,6 +2,8 @@
 
 **Principle:** the app works for someone who never wants anything to leave their phone. Friend groups are the only feature that uses a server, and they share only progress numbers and a nickname.
 
+**One stated exception (owner decision 2026-12-16, ADR-0016):** the NFC sticker ships with every trial, so a shipping address has to leave the device so we can mail it. It is used only to mail the sticker. Where it is stored, how long it is kept, and whether it is collected in the app or on an external web page are open (product-spec Q18, Q21). Until they are decided and the policy is updated, nothing here may collect an address.
+
 ## Data inventory
 | Data | Where | Leaves device? | Who can see it | Deleted by |
 |---|---|---|---|---|
@@ -17,6 +19,7 @@
 | Inviter's display name in a shared invite link | The link text only (not stored by us) | Only when a member shares a link | Whoever receives the link | n/a |
 | Encouragement: sender uid, recipient uid, preset number, date | Firestore cheer doc | Yes (if used) | The recipient | Recipient after reading / leaving |
 | List of the user's group ids (max 3) | Firestore users doc | Yes (if groups used) | Only the user | Delete my data |
+| Shipping address (name and postal address) for the sticker | Not decided: external web page or in-app (Q18); storage and retention not decided (Q21) | Yes, by design (the one exception) | Owner only (to be confirmed) | To be decided (Q21) |
 | Purchase state | Google Play (on-device query) | Handled by Google | — | Google Play |
 | App Check / Play Integrity tokens | Google | Device integrity signal, no user content | — | — |
 
@@ -44,7 +47,8 @@ Web fallback: `firebase/hosting/public/delete-account/` (email request, owner ha
 - **Encrypted in transit:** Yes (Firebase uses TLS).
 - **Deletion:** Users can request deletion. In-app + web page.
 - **Optional:** Yes. Groups are optional, so all collected data is optional.
+- **Shipping address (pending, ADR-0016):** Personal info → Name, Address. Purpose: App functionality (mailing the sticker). Optional/required and sharing with a carrier or fulfilment service: confirm when decided. If the address is collected inside the app it **must** be declared here; if collected on an external web page, the privacy policy still has to cover it and the Play listing must not imply nothing is collected. Wording for Quebec Law 25 and PIPEDA needs a lawyer check (Q21).
 - Data processed only on device (letters, app list, usage) is **not "collected"** under Play's definition, but describe it in the privacy policy.
 
 ## Privacy policy
-Draft at `firebase/hosting/public/privacy/index.html`, deployed with Firebase Hosting. Owner fills in entity, contact, effective date and audience before the first closed-test upload.
+Draft at `firebase/hosting/public/privacy/index.html`, deployed with Firebase Hosting. Owner fills in entity, contact, effective date and audience before the first closed-test upload. Before any address is collected it must also say what the address is for, who receives it, how long it is kept and how to ask for deletion (it currently says nothing about shipping).
