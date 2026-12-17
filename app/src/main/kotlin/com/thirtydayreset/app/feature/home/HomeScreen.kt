@@ -103,13 +103,29 @@ private fun HomeContent(
                 .padding(horizontal = spacing.screenMargin, vertical = spacing.md),
         verticalArrangement = Arrangement.spacedBy(spacing.md),
     ) {
-        if (state.blockingPaused) {
-            WarnBanner(
-                icon = HomeIcons.LockOpen,
-                text = stringResource(R.string.global_blocking_off),
-                actionLabel = stringResource(R.string.global_blocking_off_action),
-                onAction = { onEvent(HomeEvent.TurnBlockingBackOn) },
-            )
+        // One banner at a time. Priority: payment problem > blocking off > subscription ended.
+        when {
+            state.subscriptionBanner == SubscriptionBanner.PAYMENT_PROBLEM ->
+                WarnBanner(
+                    icon = HomeIcons.Hourglass,
+                    text = stringResource(R.string.pw03_payment_problem),
+                    actionLabel = stringResource(R.string.pw03_fix_payment),
+                    onAction = { onEvent(HomeEvent.FixPayment) },
+                )
+            state.blockingPaused ->
+                WarnBanner(
+                    icon = HomeIcons.LockOpen,
+                    text = stringResource(R.string.global_blocking_off),
+                    actionLabel = stringResource(R.string.global_blocking_off_action),
+                    onAction = { onEvent(HomeEvent.TurnBlockingBackOn) },
+                )
+            state.subscriptionBanner == SubscriptionBanner.ENDED ->
+                WarnBanner(
+                    icon = HomeIcons.LockOpen,
+                    text = stringResource(R.string.pw03_ended),
+                    actionLabel = stringResource(R.string.pw03_resubscribe),
+                    onAction = { onEvent(HomeEvent.Resubscribe) },
+                )
         }
 
         Header(state, locale)
@@ -397,6 +413,16 @@ private fun TodayEndWaitPreview() =
 @Preview(name = "Today, blocking paused, night", widthDp = 380, heightDp = 1200)
 @Composable
 private fun TodayBlockingPausedPreview() = ResetTheme(ThemeMode.Night) { HomeScreen(HomePreviewData.midReset(blockingPaused = true), {}) }
+
+@Preview(name = "Subscription ended", showBackground = true, widthDp = 360, heightDp = 780)
+@Composable
+private fun TodaySubscriptionEndedPreview() =
+    ResetTheme { HomeScreen(HomePreviewData.midReset().copy(subscriptionBanner = SubscriptionBanner.ENDED), {}) }
+
+@Preview(name = "Payment problem, night", showBackground = true, widthDp = 360, heightDp = 780)
+@Composable
+private fun TodayPaymentProblemPreview() =
+    ResetTheme(ThemeMode.Night) { HomeScreen(HomePreviewData.midReset().copy(subscriptionBanner = SubscriptionBanner.PAYMENT_PROBLEM), {}) }
 
 @Preview(name = "Today, after day 30, day", widthDp = 380, heightDp = 900)
 @Composable

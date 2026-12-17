@@ -1,5 +1,7 @@
 package com.thirtydayreset.app.feature.home
 
+import com.thirtydayreset.app.billing.Plan
+import com.thirtydayreset.app.billing.SubscriptionStatus
 import com.thirtydayreset.core.data.CheckInMood
 import com.thirtydayreset.core.data.CoolingOff
 import com.thirtydayreset.core.data.DayState
@@ -19,6 +21,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -85,7 +88,10 @@ class HomeViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun TestScope.viewModel(resetRepo: ResetRepository = reset): HomeViewModel {
+    private fun TestScope.viewModel(
+        resetRepo: ResetRepository = reset,
+        subscription: Flow<SubscriptionStatus> = flowOf(SubscriptionStatus.None),
+    ): HomeViewModel {
         val vm =
             HomeViewModel(
                 reset = resetRepo,
@@ -98,6 +104,7 @@ class HomeViewModelTest {
                 device = device,
                 clock = clock,
                 ticks = emptyFlow(),
+                subscription = subscription,
             )
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect { } }
         return vm
@@ -369,6 +376,25 @@ class HomeViewModelTest {
             blockingOn = true
             vm.onResume()
             assertFalse(vm.content().blockingPaused)
+        }
+
+    @Test
+    fun `the subscription banner follows the subscription state`() =
+        runTest {
+            startOn(start)
+            val expectations =
+                mapOf(
+                    SubscriptionStatus.None to null,
+                    SubscriptionStatus.Pending to null,
+                    SubscriptionStatus.Trial(Plan.YEARLY, noon.plusSeconds(60)) to null,
+                    SubscriptionStatus.Active(Plan.MONTHLY, noon.plusSeconds(60)) to null,
+                    SubscriptionStatus.Expired to SubscriptionBanner.ENDED,
+                    SubscriptionStatus.GracePeriod(Plan.YEARLY) to SubscriptionBanner.PAYMENT_PROBLEM,
+                    SubscriptionStatus.OnHold(Plan.YEARLY) to SubscriptionBanner.PAYMENT_PROBLEM,
+                )
+            for ((status, banner) in expectations) {
+                assertEquals(banner, viewModel(subscription = flowOf(status)).content().subscriptionBanner, status.toString())
+            }
         }
 
     @Test

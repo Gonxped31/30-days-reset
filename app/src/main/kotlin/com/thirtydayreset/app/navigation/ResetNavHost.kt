@@ -12,6 +12,7 @@ import com.thirtydayreset.app.feature.friends.friendsGraph
 import com.thirtydayreset.app.feature.home.homeGraph
 import com.thirtydayreset.app.feature.onboarding.onboardingGraph
 import com.thirtydayreset.app.feature.pairing.pairingGraph
+import com.thirtydayreset.app.feature.paywall.paywallGraph
 import com.thirtydayreset.app.feature.permissions.permissionsGraph
 import com.thirtydayreset.app.feature.settings.settingsGraph
 
@@ -38,6 +39,7 @@ fun ResetNavHost(
         onboardingGraph(navController)
         pairingGraph(navController)
         permissionsGraph(navController)
+        paywallGraph(navController)
         homeGraph(navController)
         friendsGraph(navController)
         day30Graph(navController)

@@ -32,8 +32,9 @@ class OnboardingFlowTest {
     }
 
     @Test
-    fun `onboarding ends at home`() {
-        assertEquals(Routes.HOME, OnboardingFlow.next(Routes.PERM_NOTIFICATIONS))
+    fun `the paywall follows the notification step and onboarding ends at home`() {
+        assertEquals(Routes.PAYWALL, OnboardingFlow.next(Routes.PERM_NOTIFICATIONS))
+        assertEquals(Routes.HOME, OnboardingFlow.next(Routes.PAYWALL))
     }
 
     @Test

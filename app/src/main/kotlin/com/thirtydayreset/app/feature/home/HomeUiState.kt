@@ -36,10 +36,21 @@ sealed interface HomeUiState {
          * and the day boundary, so [today] is yesterday on the phone's calendar). Null otherwise.
          */
         val dayChangesAtMs: Long? = null,
+        /** PW-03: the one subscription banner to show, if any. */
+        val subscriptionBanner: SubscriptionBanner? = null,
         val sheet: HomeSheet = HomeSheet.None,
     ) : HomeUiState {
         val isDayOne: Boolean get() = phase == HomePhase.ACTIVE && currentDay == 1 && daysKept == 0
     }
+}
+
+/** Which PW-03 banner Today shows. Both pause blocking in the product spec; a payment problem outranks the rest. */
+enum class SubscriptionBanner {
+    /** The subscription ended: "Resubscribe". */
+    ENDED,
+
+    /** Play's grace period or account hold: "Fix payment". */
+    PAYMENT_PROBLEM,
 }
 
 enum class HomePhase {
@@ -181,4 +192,10 @@ sealed interface HomeEvent {
     data object OpenEmergencyWait : HomeEvent
 
     data object OpenLetter : HomeEvent
+
+    /** PW-03 "Resubscribe": opens the paywall. Handled by the route. */
+    data object Resubscribe : HomeEvent
+
+    /** PW-03 "Fix payment": opens Google Play subscriptions. Handled by the route. */
+    data object FixPayment : HomeEvent
 }

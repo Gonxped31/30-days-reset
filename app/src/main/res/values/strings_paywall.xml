@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- PW-01 Paywall. Copy: docs/design/screens.md. Prices and the trial length are placeholders filled
+         from Google Play (and SubscriptionConfig); never write a price here. -->
+    <string name="pw01_close">Close</string>
+    <string name="pw01_restore">Restore purchase</string>
+    <plurals name="pw01_title_trial">
+        <item quantity="one">Try it free for %d day</item>
+        <item quantity="other">Try it free for %d days</item>
+    </plurals>
+    <string name="pw01_title_continue">Continue with 30-Day Reset</string>
+    <string name="pw01_body">Everything included: blocking, your sticker, friends and your day-30 letter.</string>
+    <string name="pw01_banner_offline">Can\'t reach Google Play right now. Check your connection and try again.</string>
+    <string name="pw01_banner_pending">Your payment is pending. We\'ll unlock everything as soon as Google Play confirms it.</string>
+
+    <string name="pw01_yearly">Yearly</string>
+    <string name="pw01_badge_best_value">Best value</string>
+    <plurals name="pw01_yearly_trial_sub">
+        <item quantity="one">%d day free, then once a year</item>
+        <item quantity="other">%d days free, then once a year</item>
+    </plurals>
+    <string name="pw01_yearly_paid_sub">Billed today, then once a year</string>
+    <string name="pw01_per_year">per year</string>
+    <string name="pw01_monthly">Monthly</string>
+    <string name="pw01_monthly_sub">Billed monthly. No free trial.</string>
+    <string name="pw01_per_month">per month</string>
+    <string name="pw01_price_unavailable">–</string>
+    <string name="pw01_price_loading">Loading price</string>
+
+    <string name="pw01_tb_yearly">Yearly, %1$s per year</string>
+    <plurals name="pw01_tb_yearly_trial">
+        <item quantity="one">Yearly, %1$s per year, %2$d day free</item>
+        <item quantity="other">Yearly, %1$s per year, %2$d days free</item>
+    </plurals>
+    <string name="pw01_tb_yearly_unavailable">Yearly, price unavailable</string>
+    <string name="pw01_tb_monthly">Monthly, %1$s per month</string>
+    <string name="pw01_tb_monthly_unavailable">Monthly, price unavailable</string>
+    <string name="pw01_tb_selected">selected</string>
+    <string name="pw01_tb_position">%1$d of %2$d</string>
+
+    <string name="pw01_tl_today">Today</string>
+    <string name="pw01_tl_today_body">Full access starts. No charge.</string>
+    <string name="pw01_tl_day">Day %d</string>
+    <string name="pw01_tl_reminder">We remind you the trial is ending.</string>
+    <string name="pw01_tl_charge">%1$s is charged. Renews every year until you cancel.</string>
+    <string name="pw01_tl_charge_unknown">Your yearly price is charged…</string>
+    <string name="pw01_tl_yearly_paid">%1$s per year, billed today. Renews every year until you cancel.</string>
+    <string name="pw01_tl_monthly">%1$s per month, billed today. Renews every month until you cancel.</string>
+
+    <string name="pw01_note">Your letters stay readable, even if you cancel.</string>
+    <string name="pw01_legal_cancel">Cancel anytime in Google Play: Profile &gt; Payments &amp; subscriptions &gt; Subscriptions.</string>
+    <string name="pw01_legal_trial">Cancel before the trial ends to avoid the charge.</string>
+    <string name="pw01_legal_keep_month">You keep access until the end of the paid month.</string>
+    <string name="pw01_legal_keep_period">You keep access until the end of the paid period.</string>
+    <string name="pw01_terms">Terms</string>
+    <string name="pw01_privacy">Privacy</string>
+
+    <plurals name="pw01_cta_trial">
+        <item quantity="one">Start %d-day free trial</item>
+        <item quantity="other">Start %d-day free trial</item>
+    </plurals>
+    <string name="pw01_cta_subscribe_year">Subscribe for %1$s/year</string>
+    <string name="pw01_cta_subscribe_month">Subscribe for %1$s/month</string>
+    <string name="pw01_cta_loading">Loading prices…</string>
+    <string name="pw01_cta_retry">Try again</string>
+    <string name="pw01_cta_back">Back to the app</string>
+
+    <!-- PW-03 Subscription ended (Home banners) -->
+    <string name="pw03_ended">Your subscription has ended. Blocking is paused. Your letters and calendar are still here.</string>
+    <string name="pw03_resubscribe">Resubscribe</string>
+    <string name="pw03_payment_problem">There\'s a problem with your payment. Update it in Google Play to keep blocking on.</string>
+    <string name="pw03_fix_payment">Fix payment</string>
+</resources>
