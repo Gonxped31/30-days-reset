@@ -6,6 +6,8 @@ import android.os.SystemClock
 import android.provider.Settings
 import com.thirtydayreset.app.appearance.SharedPrefsThemeSettings
 import com.thirtydayreset.app.appearance.ThemeSettings
+import com.thirtydayreset.app.billing.FakeSubscriptionRepository
+import com.thirtydayreset.app.billing.SubscriptionRepository
 import com.thirtydayreset.app.feature.block.BlockActivity
 import com.thirtydayreset.app.feature.friends.GroupStatusSync
 import com.thirtydayreset.app.feature.friends.KindWordInbox
@@ -148,6 +150,12 @@ class AppGraph(
     val groupSync = GroupStatusSync(groups, myStatus)
 
     val kindWords = KindWordInbox(groups)
+
+    /**
+     * Subscription state. A fake until Play Billing is connected (yearly with trial, monthly): it
+     * grants a purchase at once and forgets it on restart.
+     */
+    val subscriptions: SubscriptionRepository = FakeSubscriptionRepository()
 
     val reminderSettings: ReminderSettings = SharedPrefsReminderSettings(appContext)
 

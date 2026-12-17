@@ -20,6 +20,8 @@ object Routes {
     const val PERM_SETTINGS = "permissions/settings" // PERM-02
     const val PERM_NOTIFICATIONS = "permissions/notifications" // PERM-03
 
+    const val PAYWALL = "paywall" // PW-01, after PERM-03 in onboarding and from Home's banner
+
     // Home and everything reached from it.
     const val HOME = "home" // HM-01 (+ HM-02, HM-03 sheets)
     const val LETTERS = "letters" // LT-01

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.thirtydayreset.app.ResetApp
+import com.thirtydayreset.app.billing.SubscriptionStatus
 import com.thirtydayreset.app.vmFactory
 import com.thirtydayreset.core.data.BlockedApp
 import com.thirtydayreset.core.data.BlockedAppRepository
@@ -32,6 +33,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -58,6 +60,7 @@ class HomeViewModel(
     private val device: DeviceClock,
     private val clock: Clock,
     ticks: Flow<Unit> = minuteTicks(),
+    subscription: Flow<SubscriptionStatus> = flowOf(SubscriptionStatus.None),
 ) : ViewModel() {
     private val sheet = MutableStateFlow<HomeSheet>(HomeSheet.None)
     private val missedYesterdayDismissedFor = MutableStateFlow<LocalDate?>(null)
@@ -81,13 +84,20 @@ class HomeViewModel(
                 ->
                 CoreData(plan, done, endRequest, letter)
             },
-            combine(keys.observeKey(), blockedApps.observeApps(), unlocks.observeUnlockedUntil(), unlocks.observeEmergency()) {
+            combine(
+                keys.observeKey(),
+                blockedApps.observeApps(),
+                unlocks.observeUnlockedUntil(),
+                unlocks.observeEmergency(),
+                subscription,
+            ) {
                 key,
                 apps,
                 unlockedUntil,
                 emergency,
+                subscriptionStatus,
                 ->
-                DeviceData(key, apps, unlockedUntil, emergency)
+                DeviceData(key, apps, unlockedUntil, emergency, subscriptionStatus)
             },
             pulse,
             sheet,
@@ -120,7 +130,13 @@ class HomeViewModel(
             HomeEvent.CancelEnd -> viewModelScope.launch { reset.cancelEnd() }
             HomeEvent.Retry -> retries.update { it + 1 }
             // Navigation is handled by the route.
-            is HomeEvent.OpenTab, HomeEvent.TurnBlockingBackOn, HomeEvent.OpenEmergencyWait, HomeEvent.OpenLetter -> Unit
+            is HomeEvent.OpenTab,
+            HomeEvent.TurnBlockingBackOn,
+            HomeEvent.OpenEmergencyWait,
+            HomeEvent.OpenLetter,
+            HomeEvent.Resubscribe,
+            HomeEvent.FixPayment,
+            -> Unit
         }
     }
 
@@ -254,9 +270,18 @@ class HomeViewModel(
                     )
                 },
             dayChangesAtMs = dayChangesAtMs(now, zone, today).takeIf { phase == HomePhase.ACTIVE },
+            subscriptionBanner = subscriptionBanner(devices.subscription).takeIf { phase == HomePhase.ACTIVE },
             sheet = currentSheet,
         )
     }
+
+    private fun subscriptionBanner(status: SubscriptionStatus): SubscriptionBanner? =
+        when (status) {
+            SubscriptionStatus.Expired -> SubscriptionBanner.ENDED
+            is SubscriptionStatus.GracePeriod, is SubscriptionStatus.OnHold -> SubscriptionBanner.PAYMENT_PROBLEM
+            // Never subscribed or still pending: the paywall already said everything there is to say.
+            SubscriptionStatus.None, SubscriptionStatus.Pending, is SubscriptionStatus.Trial, is SubscriptionStatus.Active -> null
+        }
 
     /** The next day change, or null when [today] is already the phone's calendar date. */
     private fun dayChangesAtMs(
@@ -334,6 +359,7 @@ class HomeViewModel(
         val apps: List<BlockedApp>,
         val unlockedUntil: Long?,
         val emergency: EmergencyRequest?,
+        val subscription: SubscriptionStatus,
     )
 
     companion object {
@@ -353,6 +379,7 @@ class HomeViewModel(
                     blocking = graph.blockingEngine.asStatus(),
                     device = AndroidDeviceClock(app),
                     clock = DeviceZoneClock(),
+                    subscription = graph.subscriptions.status,
                 )
             }
     }

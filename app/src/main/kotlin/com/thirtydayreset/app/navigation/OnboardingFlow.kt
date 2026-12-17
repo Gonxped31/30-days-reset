@@ -2,8 +2,7 @@ package com.thirtydayreset.app.navigation
 
 /**
  * The order of the onboarding steps. Screens ask for the next route instead of hard-coding it, so
- * the order lives in one place. The paywall step arrives in a later milestone, between the
- * notification step and Home.
+ * the order lives in one place. The paywall sits between the notification step and Home.
  */
 object OnboardingFlow {
     private val steps =
@@ -17,6 +16,7 @@ object OnboardingFlow {
             Routes.ON_SEAL,
             Routes.PERM_DISCLOSURE,
             Routes.PERM_NOTIFICATIONS,
+            Routes.PAYWALL,
             Routes.HOME,
         )
 

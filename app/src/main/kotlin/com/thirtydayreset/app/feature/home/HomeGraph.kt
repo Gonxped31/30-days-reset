@@ -13,6 +13,8 @@ import androidx.navigation.compose.composable
 import com.thirtydayreset.app.ResetApp
 import com.thirtydayreset.app.feature.block.BlockActivity
 import com.thirtydayreset.app.feature.letters.LettersRoute
+import com.thirtydayreset.app.feature.settings.PLAY_SUBSCRIPTIONS_URL
+import com.thirtydayreset.app.feature.settings.openUrl
 import com.thirtydayreset.app.navigation.Routes
 
 /**
@@ -27,6 +29,8 @@ fun NavGraphBuilder.homeGraph(navController: NavController) {
             onTurnBlockingBackOn = { navController.navigate(Routes.PERM_DISCLOSURE) },
             onOpenLetter = { navController.navigateToTab(MainTab.LETTERS) },
             onOpenDay30 = { navController.navigate(Routes.DAY30) },
+            onResubscribe = { navController.navigate(Routes.PAYWALL) },
+            onFixPayment = { context.openUrl(PLAY_SUBSCRIPTIONS_URL) },
             // EM-02 lives in BlockActivity's own host; the extra skips BL-01 and goes to the emergency flow.
             onOpenEmergencyWait = {
                 context.startActivity(
@@ -65,6 +69,8 @@ fun HomeRoute(
     onTurnBlockingBackOn: () -> Unit,
     onOpenLetter: () -> Unit,
     onOpenDay30: () -> Unit,
+    onResubscribe: () -> Unit,
+    onFixPayment: () -> Unit,
     onOpenEmergencyWait: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.factory(LocalContext.current.applicationContext as ResetApp)),
 ) {
@@ -83,6 +89,8 @@ fun HomeRoute(
                 HomeEvent.OpenLetter ->
                     if ((state as? HomeUiState.Content)?.letter is LetterCardState.ReadAgain) onOpenDay30() else onOpenLetter()
                 HomeEvent.OpenEmergencyWait -> onOpenEmergencyWait()
+                HomeEvent.Resubscribe -> onResubscribe()
+                HomeEvent.FixPayment -> onFixPayment()
                 else -> viewModel.onEvent(event)
             }
         },
