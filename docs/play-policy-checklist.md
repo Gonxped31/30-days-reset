@@ -46,6 +46,7 @@ Draft disclosure (owner to approve):
 - [ ] Data safety form matches `docs/privacy.md` (owner).
 - [ ] **In-app account and data deletion** (Settings → Delete my data).
 - [ ] **Web deletion resource** `/delete-account` set in Play Console (owner).
+- [ ] **Shipping address (ADR-0016):** Data safety lists Name and Address (purpose: app functionality) if collected in the app; the privacy policy covers the address however it is collected; deletion covers the address. Retention wording lawyer-checked for Quebec Law 25 and PIPEDA (owner, product-spec Q21).
 
 ## 5. Subscriptions (paywall)
 - [ ] Price, currency and billing period shown from `ProductDetails` (localised, not hard-coded).
@@ -63,6 +64,7 @@ Draft disclosure (owner to approve):
 ## 7. Content and listing
 - [ ] No medical claims ("treats addiction"). Wellbeing framing only.
 - [ ] Content rating questionnaire, target audience (18+ proposed), ads declaration = no ads (owner).
+- [ ] **Countries:** production and closed-test availability restricted to Canada (owner, ADR-0016). Store listing and paywall mention the sticker mailing only as the owner decides.
 - [ ] Screenshots don't show real people's letters or names.
 
 ## 8. Testing requirement (personal developer accounts)
