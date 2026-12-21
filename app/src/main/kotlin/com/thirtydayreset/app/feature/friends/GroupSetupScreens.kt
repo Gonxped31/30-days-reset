@@ -201,7 +201,7 @@ private fun EnterCode(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     state.problem?.let { problem ->
-        Text(problemText(problem), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+        Text(problemText(problem, state.inviter), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
     }
     val problem = state.problem
     when (problem) {
@@ -225,17 +225,25 @@ private fun EnterCode(
 }
 
 @Composable
-private fun problemText(problem: JoinProblem): String =
-    stringResource(
-        when (problem) {
-            JoinProblem.INVALID -> R.string.fr04_invalid
-            JoinProblem.EXPIRED -> R.string.fr04_expired
-            JoinProblem.FULL -> R.string.fr04_full
-            JoinProblem.TOO_MANY_GROUPS -> R.string.fr04_too_many
-            JoinProblem.ALREADY_MEMBER -> R.string.fr04_already
-            JoinProblem.FAILED -> R.string.fr05_error
-        },
-    )
+private fun problemText(
+    problem: JoinProblem,
+    inviter: String?,
+): String =
+    if (problem == JoinProblem.EXPIRED && inviter != null) {
+        stringResource(R.string.fr04_expired_named, inviter)
+    } else {
+        stringResource(problemRes(problem))
+    }
+
+private fun problemRes(problem: JoinProblem): Int =
+    when (problem) {
+        JoinProblem.INVALID -> R.string.fr04_invalid
+        JoinProblem.EXPIRED -> R.string.fr04_expired
+        JoinProblem.FULL -> R.string.fr04_full
+        JoinProblem.TOO_MANY_GROUPS -> R.string.fr04_too_many
+        JoinProblem.ALREADY_MEMBER -> R.string.fr04_already
+        JoinProblem.FAILED -> R.string.fr05_error
+    }
 
 /** Six boxes drawn over one hidden text field, so pasting, backspace and the keyboard just work. */
 @Composable
@@ -289,6 +297,13 @@ private fun JoinPreview(
     onJoin: () -> Unit,
     onBackToFriends: () -> Unit,
 ) {
+    state.inviter?.let { name ->
+        Text(
+            stringResource(R.string.fr05_invited, name),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.tertiary,
+        )
+    }
     Text(
         stringResource(R.string.fr05_title, preview.groupName),
         style = MaterialTheme.typography.headlineSmall,
@@ -317,7 +332,9 @@ private fun JoinPreview(
         onDone = onJoin,
     )
     PrivacyRule(text = stringResource(R.string.fr05_privacy))
-    state.problem?.let { Text(problemText(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
+    state.problem?.let {
+        Text(problemText(it, state.inviter), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+    }
     Button(onClick = onJoin, enabled = state.canJoin, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
         Text(stringResource(R.string.fr05_join))
     }
@@ -345,5 +362,53 @@ private fun CodePreview() {
 private fun PreviewPreview() {
     ResetTheme(themeMode = ThemeMode.Day) {
         JoinScreen(JoinUiState(code = "K7M2QX", preview = InvitePreview("g", "Night Owls", 3, 0L), myName = "Sam"), {}, {}, {}, {}, {}, {})
+    }
+}
+
+@Preview(name = "FR-05 from link, day")
+@Composable
+private fun LinkPreviewDay() {
+    ResetTheme(themeMode = ThemeMode.Day) {
+        JoinScreen(
+            JoinUiState(code = "K7M2QX", preview = InvitePreview("g", "Night Owls", 3, 0L), inviter = "Ada"),
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+        )
+    }
+}
+
+@Preview(name = "FR-05 from link, night")
+@Composable
+private fun LinkPreviewNight() {
+    ResetTheme(themeMode = ThemeMode.Night) {
+        JoinScreen(
+            JoinUiState(code = "K7M2QX", preview = InvitePreview("g", "Night Owls", 3, 0L), inviter = "Ada"),
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+        )
+    }
+}
+
+@Preview(name = "FR-04 link expired, day")
+@Composable
+private fun LinkExpiredDay() {
+    ResetTheme(themeMode = ThemeMode.Day) {
+        JoinScreen(JoinUiState(code = "K7M2QX", problem = JoinProblem.EXPIRED, inviter = "Ada"), {}, {}, {}, {}, {}, {})
+    }
+}
+
+@Preview(name = "FR-04 link expired, night")
+@Composable
+private fun LinkExpiredNight() {
+    ResetTheme(themeMode = ThemeMode.Night) {
+        JoinScreen(JoinUiState(code = "K7M2QX", problem = JoinProblem.EXPIRED, inviter = "Ada"), {}, {}, {}, {}, {}, {})
     }
 }
