@@ -1,5 +1,7 @@
 package com.thirtydayreset.app.navigation
 
+import android.net.Uri
+
 /**
  * Every destination in MainActivity's NavHost. Each feature registers its own routes from its own
  * package (see [ResetNavHost]), so features don't edit each other's files. Screen IDs refer to
@@ -47,9 +49,18 @@ object Routes {
     const val ARG_GROUP_ID = "groupId"
     const val FRIENDS_INVITE = "friends/invite/{$ARG_GROUP_ID}" // FR-03
     const val ARG_CODE = "code"
-    const val FRIENDS_JOIN = "friends/join?$ARG_CODE={$ARG_CODE}" // FR-04, FR-05
+    const val ARG_INVITER = "from"
+    const val FRIENDS_JOIN = "friends/join?$ARG_CODE={$ARG_CODE}&$ARG_INVITER={$ARG_INVITER}" // FR-04, FR-05
 
     fun friendsInvite(groupId: String) = "friends/invite/$groupId"
 
-    fun friendsJoin(code: String? = null) = if (code == null) "friends/join" else "friends/join?$ARG_CODE=$code"
+    fun friendsJoin(
+        code: String? = null,
+        inviter: String? = null,
+    ): String =
+        when {
+            code == null -> "friends/join"
+            inviter == null -> "friends/join?$ARG_CODE=${Uri.encode(code)}"
+            else -> "friends/join?$ARG_CODE=${Uri.encode(code)}&$ARG_INVITER=${Uri.encode(inviter)}"
+        }
 }

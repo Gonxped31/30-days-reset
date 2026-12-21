@@ -72,6 +72,8 @@ data class JoinUiState(
     val preview: InvitePreview? = null,
     val myName: String = "",
     val joining: Boolean = false,
+    /** The inviter's name when the link carried one; codes carry none. */
+    val inviter: String? = null,
 ) {
     val canCheck: Boolean get() = code.length == InviteCode.LENGTH && !checking
     val canJoin: Boolean get() = preview != null && myName.isNotBlank() && !joining
@@ -82,9 +84,16 @@ class JoinViewModel(
     private val myStatus: MyStatusSource,
     private val clock: Clock,
     initialCode: String? = null,
+    inviter: String? = null,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(JoinUiState(code = initialCode?.let(InviteCode::normalize).orEmpty()))
+    private val _state =
+        MutableStateFlow(JoinUiState(code = initialCode?.let(InviteCode::normalize).orEmpty(), inviter = inviter))
     val state: StateFlow<JoinUiState> = _state.asStateFlow()
+
+    init {
+        // A code that arrives with the screen (an invite link) goes straight to the preview, FR-05.
+        if (_state.value.code.isNotEmpty()) check()
+    }
 
     fun onCode(text: String) {
         val cleaned = text.uppercase().filter { it.isLetterOrDigit() }.take(InviteCode.LENGTH)
@@ -166,10 +175,11 @@ class JoinViewModel(
         fun factory(
             app: ResetApp,
             initialCode: String?,
+            inviter: String? = null,
         ): ViewModelProvider.Factory =
             vmFactory {
                 val graph = app.graph
-                JoinViewModel(graph.groups, graph.myStatus, java.time.Clock.systemUTC(), initialCode)
+                JoinViewModel(graph.groups, graph.myStatus, java.time.Clock.systemUTC(), initialCode, inviter)
             }
     }
 }

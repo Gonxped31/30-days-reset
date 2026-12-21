@@ -127,11 +127,18 @@ fun NavGraphBuilder.friendsGraph(navController: NavController) {
                     nullable = true
                     defaultValue = null
                 },
+                navArgument(Routes.ARG_INVITER) {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
             ),
     ) { entry ->
         val context = LocalContext.current
         val code = entry.arguments?.getString(Routes.ARG_CODE)
-        val viewModel: JoinViewModel = viewModel(factory = JoinViewModel.factory(context.applicationContext as ResetApp, code))
+        val inviter = entry.arguments?.getString(Routes.ARG_INVITER)
+        val viewModel: JoinViewModel =
+            viewModel(factory = JoinViewModel.factory(context.applicationContext as ResetApp, code, inviter))
         val state by viewModel.state.collectAsStateWithLifecycle()
         val backToFriends = { navController.popBackStack(Routes.FRIENDS, inclusive = false) }
         JoinScreen(

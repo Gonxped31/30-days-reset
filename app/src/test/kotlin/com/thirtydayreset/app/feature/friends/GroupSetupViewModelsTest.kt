@@ -40,7 +40,10 @@ class GroupSetupViewModelsTest {
         Dispatchers.resetMain()
     }
 
-    private fun join(initial: String? = null) = JoinViewModel(groups, myStatus, clock, initial)
+    private fun join(
+        initial: String? = null,
+        inviter: String? = null,
+    ) = JoinViewModel(groups, myStatus, clock, initial, inviter)
 
     @Test
     fun `create needs both names, then makes the group and reports its id`() =
@@ -105,6 +108,33 @@ class GroupSetupViewModelsTest {
             assertEquals(1, preview.memberCount)
             assertNull(vm.state.value.problem)
         }
+
+    @Test
+    fun `a code from a link goes straight to the preview and keeps the inviter`() =
+        runTest {
+            val owner = groups.seedGroupOwnedBy("Night Owls", "ada", MemberStatus("Ada", "2027-01-02", 9, 8, null, MemberState.ACTIVE))
+            val vm = join(initial = owner.inviteCode, inviter = "Ada")
+            val state = vm.state.value
+            assertEquals("Night Owls", assertNotNull(state.preview).groupName)
+            assertEquals("Ada", state.inviter)
+            assertNull(state.problem)
+        }
+
+    @Test
+    fun `a link code that is unknown shows the problem on FR-04`() =
+        runTest {
+            val vm = join(initial = "K7M2QX", inviter = "Ada")
+            assertNull(vm.state.value.preview)
+            assertEquals(JoinProblem.INVALID, vm.state.value.problem)
+        }
+
+    @Test
+    fun `no initial code means nothing is checked`() {
+        val vm = join()
+        assertEquals("", vm.state.value.code)
+        assertFalse(vm.state.value.checking)
+        assertNull(vm.state.value.problem)
+    }
 
     @Test
     fun `an unknown code is invalid`() =
