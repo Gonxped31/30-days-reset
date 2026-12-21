@@ -35,7 +35,7 @@ work = "2.12.0"
 
 # --- Other ---
 sqlcipher = "4.21.0"
-firebaseBom = "35.2.0"
+firebaseBom = "35.3.0"
 playBilling = "9.1.0"
 codeScanner = "16.1.0"
 zxing = "3.5.3"
