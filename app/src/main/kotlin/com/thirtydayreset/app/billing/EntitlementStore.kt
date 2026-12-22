@@ -12,7 +12,7 @@ interface EntitlementStore {
 class SharedPrefsEntitlementStore(
     context: Context,
 ) : EntitlementStore {
-    private val prefs = context.applicationContext.getSharedPreferences("subscription", Context.MODE_PRIVATE)
+    private val prefs = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
     override var entitlement: Entitlement
         get() =
@@ -46,13 +46,16 @@ class SharedPrefsEntitlementStore(
 
     private fun longAt(key: String): Long? = if (prefs.contains(key)) prefs.getLong(key, 0) else null
 
-    private companion object {
-        const val STANDING = "standing"
-        const val PLAN = "plan"
-        const val PURCHASE_TIME = "purchase_time"
-        const val TRIAL_ENDS_AT = "trial_ends_at"
-        const val HAD_SUBSCRIPTION = "had_subscription"
-        const val LAUNCH_PLAN = "launch_plan"
-        const val LAUNCH_TRIAL = "launch_trial"
+    companion object {
+        /** Also removed by "Delete my data"; the next query to Play restores a running subscription. */
+        const val FILE = "subscription"
+
+        private const val STANDING = "standing"
+        private const val PLAN = "plan"
+        private const val PURCHASE_TIME = "purchase_time"
+        private const val TRIAL_ENDS_AT = "trial_ends_at"
+        private const val HAD_SUBSCRIPTION = "had_subscription"
+        private const val LAUNCH_PLAN = "launch_plan"
+        private const val LAUNCH_TRIAL = "launch_trial"
     }
 }

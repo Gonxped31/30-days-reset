@@ -21,6 +21,7 @@
 | List of the user's group ids (max 3) | Firestore users doc | Yes (if groups used) | Only the user | Delete my data |
 | Shipping address (name and postal address) for the sticker | Not decided: external web page or in-app (Q18); storage and retention not decided (Q21) | Yes, by design (the one exception) | Owner only (to be confirmed) | To be decided (Q21) |
 | Purchase state | Google Play (on-device query) | Handled by Google | — | Google Play |
+| Last known subscription state (state, plan, purchase time, trial end; no purchase token or order ID) | App preferences on the device | **Never** | — | Delete my data / uninstall |
 | App Check / Play Integrity tokens | Google | Device integrity signal, no user content | — | — |
 
 ## Rules for code (summarised in CONTRIBUTING.md)
