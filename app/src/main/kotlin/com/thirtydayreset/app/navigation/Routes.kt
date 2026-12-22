@@ -22,7 +22,7 @@ object Routes {
     const val PERM_SETTINGS = "permissions/settings" // PERM-02
     const val PERM_NOTIFICATIONS = "permissions/notifications" // PERM-03
 
-    const val PAYWALL = "paywall" // PW-01, after PERM-03 in onboarding and from Home's banner
+    const val PAYWALL = "paywall" // PW-01, after PERM-03 in onboarding, from Home's banner and from Settings
 
     // Home and everything reached from it.
     const val HOME = "home" // HM-01 (+ HM-02, HM-03 sheets)
@@ -33,6 +33,7 @@ object Routes {
     const val SETTINGS_BLOCKED_APPS = "settings/blocked-apps" // ST-03
     const val SETTINGS_STICKER = "settings/sticker" // ST-04
     const val SETTINGS_REMINDERS = "settings/reminders" // ST-05
+    const val SETTINGS_SUBSCRIPTION = "settings/subscription" // ST-06
     const val SETTINGS_ACCOUNT = "settings/account" // ST-07
     const val SETTINGS_DELETE = "settings/delete" // ST-08
     const val SETTINGS_PRIVACY = "settings/privacy" // ST-09

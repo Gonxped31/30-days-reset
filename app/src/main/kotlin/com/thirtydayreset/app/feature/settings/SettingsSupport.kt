@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.SystemClock
 import android.provider.Settings
 import android.text.format.DateFormat
+import com.thirtydayreset.app.billing.SubscriptionConfig
 import com.thirtydayreset.core.data.CoolingOff
 import com.thirtydayreset.core.data.EndRequest
 import kotlinx.coroutines.delay
@@ -111,3 +112,7 @@ internal fun Context.openUrl(url: String) {
 }
 
 internal const val PLAY_SUBSCRIPTIONS_URL = "https://play.google.com/store/account/subscriptions"
+
+/** Play's page for this app's subscription. */
+internal fun manageSubscriptionUrl(applicationId: String): String =
+    "$PLAY_SUBSCRIPTIONS_URL?sku=${SubscriptionConfig.PRODUCT_ID}&package=$applicationId"

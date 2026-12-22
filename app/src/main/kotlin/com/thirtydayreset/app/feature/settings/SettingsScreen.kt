@@ -20,6 +20,7 @@ import com.thirtydayreset.app.R
 import com.thirtydayreset.app.feature.home.MainTab
 import com.thirtydayreset.app.feature.home.MainTabBar
 import com.thirtydayreset.core.designsystem.ResetTheme
+import java.time.Instant
 import java.time.LocalTime
 
 /** Where each row leads. The graph fills these with navigation. */
@@ -33,6 +34,7 @@ internal class SettingsActions(
     val onPrivacy: () -> Unit,
     val onAccount: () -> Unit,
     val onTurnOnBlocking: () -> Unit,
+    val onPlan: (PlanDestination) -> Unit,
 )
 
 @Composable
@@ -117,9 +119,8 @@ internal fun SettingsScreen(
             trailing = { Chevron() },
         )
 
-        // TODO(M2): Plan (ST-06). Inert until billing lands.
         SectionHeader(stringResource(R.string.st01_section_subscription))
-        SettingsRow(stringResource(R.string.st01_plan_title), stringResource(R.string.st01_plan_value))
+        PlanRow(state.plan, actions.onPlan)
 
         SectionHeader(stringResource(R.string.st01_section_privacy))
         SettingsRow(
@@ -154,6 +155,25 @@ internal fun SettingsScreen(
     }
 }
 
+/** Null [plan] (Play Billing off) keeps the row plain and inert. */
+@Composable
+private fun PlanRow(
+    plan: PlanSummary?,
+    onPlan: (PlanDestination) -> Unit,
+) {
+    val title = stringResource(R.string.st01_plan_title)
+    if (plan == null) {
+        SettingsRow(title, stringResource(R.string.st01_plan_value))
+    } else {
+        SettingsRow(
+            title = title,
+            supporting = planTextString(plan.text),
+            onClick = { onPlan(plan.destination) },
+            trailing = { Chevron() },
+        )
+    }
+}
+
 @Composable
 private fun Chevron() {
     Icon(SettingsIcons.ChevronRight, contentDescription = null)
@@ -179,7 +199,7 @@ private fun remindersText(
         stringResource(R.string.st01_reminders_off)
     }
 
-private val PreviewActions = SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {})
+private val PreviewActions = SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {})
 
 @PreviewLightDark
 @Composable
@@ -212,6 +232,27 @@ private fun SettingsWaitingPreview() {
                     remindersEnabled = false,
                     endWait = WaitRemaining(23, 41),
                     accessibilityOn = false,
+                    versionName = "0.1.0",
+                ),
+                PreviewActions,
+                null,
+            )
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun SettingsPlanPreview() {
+    ResetTheme {
+        Surface {
+            SettingsScreen(
+                SettingsUiState(
+                    plan =
+                        PlanSummary(
+                            PlanText.TrialEnds(Instant.parse("2027-01-09T12:00:00Z")),
+                            PlanDestination.DETAILS,
+                        ),
                     versionName = "0.1.0",
                 ),
                 PreviewActions,

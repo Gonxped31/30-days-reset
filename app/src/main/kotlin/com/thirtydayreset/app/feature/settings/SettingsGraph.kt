@@ -26,7 +26,7 @@ private val placeholderReminders by lazy { FakeReminderSettings() }
 private fun Context.graph(): AppGraph = (applicationContext as ResetApp).graph
 
 /**
- * Settings: ST-01 to ST-05, ST-07 to ST-11. ST-06 (subscription) comes later.
+ * Settings: ST-01 to ST-11. ST-06 is reachable only with `PLAY_BILLING_ENABLED`.
  *
  * [reminderSettings] supplies the real reminder store. The default is an in-memory stand-in that
  * schedules nothing, so pass the real one from the app graph.
@@ -51,6 +51,7 @@ fun NavGraphBuilder.settingsGraph(
                             clock = AndroidSettingsClock(context),
                             ticker = periodicTicker(),
                             versionName = BuildConfig.VERSION_NAME,
+                            subscription = graph.subscriptions.takeIf { BuildConfig.PLAY_BILLING_ENABLED },
                             isBlockingPermissionOn = {
                                 graph.blockingEngine.requirements.all { graph.blockingEngine.isMet(it) }
                             },
@@ -71,6 +72,14 @@ fun NavGraphBuilder.settingsGraph(
                     onPrivacy = { navController.navigate(Routes.SETTINGS_PRIVACY) },
                     onAccount = { navController.navigate(Routes.SETTINGS_ACCOUNT) },
                     onTurnOnBlocking = { navController.navigate(Routes.PERM_DISCLOSURE) },
+                    onPlan = { destination ->
+                        navController.navigate(
+                            when (destination) {
+                                PlanDestination.PAYWALL -> Routes.PAYWALL
+                                PlanDestination.DETAILS -> Routes.SETTINGS_SUBSCRIPTION
+                            },
+                        )
+                    },
                 ),
             endCancelled = cancelled,
             onEndCancelledShown = { entry.savedStateHandle[RESULT_END_CANCELLED] = false },
@@ -151,6 +160,18 @@ fun NavGraphBuilder.settingsGraph(
         DeleteDataRoute(
             viewModel = viewModel,
             onManageSubscription = { context.openUrl(PLAY_SUBSCRIPTIONS_URL) },
+            onBack = { navController.popBackStack() },
+        )
+    }
+
+    composable(Routes.SETTINGS_SUBSCRIPTION) {
+        val context = LocalContext.current
+        val graph = context.graph()
+        val viewModel: SubscriptionViewModel =
+            viewModel(factory = vmFactory { SubscriptionViewModel(graph.subscriptions) })
+        SubscriptionRoute(
+            viewModel = viewModel,
+            onManage = { context.openUrl(manageSubscriptionUrl(BuildConfig.APPLICATION_ID)) },
             onBack = { navController.popBackStack() },
         )
     }
