@@ -5,6 +5,7 @@ import com.thirtydayreset.core.data.FakeResetRepository
 import com.thirtydayreset.core.data.LetterKind
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -46,6 +47,7 @@ class LettersViewModelTest {
     private val letters = FakeLetterRepository()
     private val clock = TestClock(Instant.parse("2027-01-10T12:00:00Z"))
     private var blockingOn = true
+    private val access = MutableStateFlow(true)
 
     @BeforeTest
     fun setUp() {
@@ -58,7 +60,7 @@ class LettersViewModelTest {
     }
 
     private fun TestScope.viewModel(): LettersViewModel {
-        val vm = LettersViewModel(reset, letters, { blockingOn }, clock, ticks = emptyFlow())
+        val vm = LettersViewModel(reset, letters, { blockingOn }, clock, ticks = emptyFlow(), access = access)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect { } }
         return vm
     }
@@ -66,6 +68,20 @@ class LettersViewModelTest {
     private fun LettersViewModel.content(): LettersUiState.Content = assertIs<LettersUiState.Content>(state.value)
 
     private suspend fun writeLetter() = letters.save(LetterKind.DAY1, body, opensOn, listOf("old line", "other"))
+
+    @Test
+    fun `the permission banner stays away in letters-only mode and the letter is unaffected`() =
+        runTest {
+            reset.startPlan(start, 15)
+            writeLetter()
+            blockingOn = false
+            val vm = viewModel()
+            assertTrue(vm.content().blockingPaused)
+            val letter = vm.content().letter
+            access.value = false
+            assertFalse(vm.content().blockingPaused)
+            assertEquals(letter, vm.content().letter)
+        }
 
     @Test
     fun `before the date the letter is sealed and the state holds no text`() =
