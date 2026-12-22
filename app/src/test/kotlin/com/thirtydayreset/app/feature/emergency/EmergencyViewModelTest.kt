@@ -10,6 +10,7 @@ import com.thirtydayreset.core.data.FakeResetRepository
 import com.thirtydayreset.core.data.FakeUnlockRepository
 import com.thirtydayreset.core.data.KeyKind
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -45,6 +46,8 @@ class EmergencyViewModelTest {
     private val unlocks = FakeUnlockRepository()
     private val effects = mutableListOf<EmergencyEffect>()
 
+    private val access = MutableStateFlow(true)
+
     private fun viewModel() =
         EmergencyViewModel(
             unlocks = unlocks,
@@ -54,6 +57,7 @@ class EmergencyViewModelTest {
             clock = clock,
             elapsed = ElapsedRealtimeSource { elapsed },
             bootCount = BootCountSource { boots },
+            access = access,
         )
 
     private suspend fun seed(unlockMinutes: Int = 15) {
@@ -276,5 +280,23 @@ class EmergencyViewModelTest {
             collecting(vm)
             vm.onEvent(EmergencyEvent.StartWait)
             assertNull(assertIs<EmergencyUiState.Waiting>(vm.state.value).location)
+        }
+
+    @Test
+    fun `without access a ready unlock opens no window and stays ready`() =
+        runTest {
+            seed()
+            val vm = viewModel()
+            collecting(vm)
+            vm.onEvent(EmergencyEvent.StartWait)
+            passTime(25 * hour)
+            access.value = false
+
+            vm.onEvent(EmergencyEvent.UnlockNow)
+
+            assertNull(unlocks.observeUnlockedUntil().first())
+            assertEquals(0, unlocks.observeUnlockCount().first())
+            assertNull(unlocks.observeEmergency().first()?.consumedAtMs)
+            assertEquals(listOf<EmergencyEffect>(EmergencyEffect.Dismissed), effects)
         }
 }

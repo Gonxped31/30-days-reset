@@ -17,6 +17,7 @@ import com.thirtydayreset.core.data.UnlockSource
 import com.thirtydayreset.core.data.UnlockWindow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -87,6 +88,8 @@ class EmergencyViewModel(
     private val clock: Clock,
     private val elapsed: ElapsedRealtimeSource,
     private val bootCount: BootCountSource,
+    /** False in letters-only mode: a ready request is kept, but no window opens. */
+    private val access: StateFlow<Boolean> = MutableStateFlow(true),
 ) : ViewModel() {
     private data class Inputs(
         val plan: ResetPlan?,
@@ -176,8 +179,9 @@ class EmergencyViewModel(
             val request = unlocks.observeEmergency().first()
             val now = clock.millis()
             val status = emergencyStatus(request, now, elapsed.elapsedRealtimeMs(), bootCount.bootCount())
-            if (status != EmergencyStatus.Ready) {
-                // Not ready (clock moved) or already used. Close; opening it again shows the truth.
+            if (status != EmergencyStatus.Ready || !access.value) {
+                // Not ready (clock moved), already used, or blocking is paused and there is nothing to
+                // unlock. Close; opening it again shows the truth.
                 effects.send(EmergencyEffect.Dismissed)
                 return@launch
             }

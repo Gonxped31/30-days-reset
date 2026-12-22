@@ -149,6 +149,8 @@ class BlockViewModel(
     private val bootCount: BootCountSource,
     private val openTracker: RepeatedOpenTracker,
     private val random: Random = Random.Default,
+    /** False in letters-only mode: no unlock window opens and the block screen closes. */
+    private val access: StateFlow<Boolean> = MutableStateFlow(true),
 ) : ViewModel() {
     private data class Stored(
         val plan: ResetPlan?,
@@ -182,6 +184,14 @@ class BlockViewModel(
     private val hostState = MutableStateFlow(BlockHost())
 
     val host: StateFlow<BlockHost> = hostState
+
+    /**
+     * True when the activity should close because blocking is paused. The emergency flow opened from
+     * Settings is not a block screen, so it stays.
+     */
+    val closeForPause: StateFlow<Boolean> =
+        combine(access, hostState) { hasAccess, host -> !hasAccess && !host.emergencyOnly }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     val state: StateFlow<BlockUiState> =
         combine(
@@ -262,6 +272,7 @@ class BlockViewModel(
             val now = clock.millis()
             val minutes = reset.getPlan()?.unlockMinutes ?: UnlockWindow.DEFAULT_MINUTES
             val endsAt = UnlockWindow.endsAtMs(now, minutes)
+            if (!access.value) return@launch // blocking is paused, there is nothing to unlock
             unlocks.startUnlock(now, endsAt, UnlockSource.KEY)
             showUnlocked(now, endsAt, UnlockSource.KEY)
         }

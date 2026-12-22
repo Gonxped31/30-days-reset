@@ -15,6 +15,7 @@ import com.thirtydayreset.app.R
 import com.thirtydayreset.app.ResetApp
 import com.thirtydayreset.app.vmFactory
 import com.thirtydayreset.core.data.ResetData
+import kotlinx.coroutines.flow.StateFlow
 import java.time.Clock
 
 /**
@@ -31,9 +32,10 @@ fun EmergencyRoute(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val data = (context.applicationContext as ResetApp).graph.data
+    val graph = (context.applicationContext as ResetApp).graph
+    val data = graph.data
     val viewModel: EmergencyViewModel =
-        viewModel(factory = remember(data) { emergencyViewModelFactory(data, context.contentResolver) })
+        viewModel(factory = remember(data) { emergencyViewModelFactory(data, context.contentResolver, graph.access) })
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     // After cancel or unlock the stored request changes before the screen closes. Stop drawing so
@@ -68,6 +70,7 @@ fun EmergencyRoute(
 private fun emergencyViewModelFactory(
     data: ResetData,
     contentResolver: android.content.ContentResolver,
+    access: StateFlow<Boolean>,
 ) = vmFactory {
     EmergencyViewModel(
         unlocks = data.unlocks,
@@ -77,5 +80,6 @@ private fun emergencyViewModelFactory(
         clock = Clock.systemDefaultZone(),
         elapsed = ElapsedRealtimeSource.System,
         bootCount = BootCountSource.system(contentResolver),
+        access = access,
     )
 }
