@@ -20,19 +20,24 @@ sealed interface SubscriptionStatus {
         val endsAt: Instant,
     ) : SubscriptionStatus
 
+    /**
+     * A paid (or trial) period the person has access to, including one that was cancelled and has not
+     * run out yet. [plan] is null when this device cannot know it, and [renewsAt] is null because the
+     * Play Billing client reports no expiry or renewal date.
+     */
     data class Active(
-        val plan: Plan,
-        val renewsAt: Instant,
+        val plan: Plan?,
+        val renewsAt: Instant?,
     ) : SubscriptionStatus
 
     /** Play's grace period: the payment failed, access continues while Play retries. */
     data class GracePeriod(
-        val plan: Plan,
+        val plan: Plan?,
     ) : SubscriptionStatus
 
     /** Play's account hold: the payment failed and access is paused. */
     data class OnHold(
-        val plan: Plan,
+        val plan: Plan?,
     ) : SubscriptionStatus
 
     /** The subscription ended or was cancelled and its paid time is over. */
@@ -92,11 +97,10 @@ enum class RestoreResult {
 }
 
 /**
- * Subscription state and purchase calls. There is no server (ADR-0008): a Play Billing implementation
+ * Subscription state and purchase calls. There is no server (ADR-0008): [PlaySubscriptionRepository]
  * answers from `queryProductDetailsAsync` and `queryPurchasesAsync` and keeps [status] current from
- * `PurchasesUpdatedListener`. It will need the current Activity for `launchBillingFlow`, which its own
- * constructor can receive; this interface stays free of Android types. [FakeSubscriptionRepository]
- * stands in until then.
+ * `PurchasesUpdatedListener`. This interface stays free of Android types.
+ * [FakeSubscriptionRepository] stands in while `BuildConfig.PLAY_BILLING_ENABLED` is off.
  */
 interface SubscriptionRepository {
     val status: StateFlow<SubscriptionStatus>

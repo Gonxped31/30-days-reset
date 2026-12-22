@@ -2,14 +2,22 @@ package com.thirtydayreset.app.billing
 
 /**
  * The subscription numbers that are still the owner's to settle, in one place. Copy never contains
- * them: screens read the trial length from the catalog and the price from Play. These values feed
- * [FakeSubscriptionRepository] only, and a Play Billing implementation replaces them with the
- * real offer.
+ * them: screens read the trial length from the catalog and the price from Play. The trial length and
+ * prices here feed [FakeSubscriptionRepository] only; [PlaySubscriptionRepository] reads the real offer.
  *
  * The current values are the ones in docs/product-spec.md (Payments). Change them here if the
  * decision changes.
  */
 object SubscriptionConfig {
+    /** The one subscription product in Play Console (ADR-0008). */
+    const val PRODUCT_ID = "reset_premium"
+
+    /** Base plan with the free-trial offer. */
+    const val YEARLY_BASE_PLAN_ID = "yearly"
+
+    /** Base plan without a trial. */
+    const val MONTHLY_BASE_PLAN_ID = "monthly"
+
     /** Free trial of the yearly plan, in days. */
     const val TRIAL_DAYS = 7
 
