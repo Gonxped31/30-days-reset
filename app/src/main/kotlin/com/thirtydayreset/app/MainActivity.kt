@@ -55,6 +55,16 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        (application as ResetApp).graph.onActivityResumed(this)
+    }
+
+    override fun onPause() {
+        (application as ResetApp).graph.onActivityPaused(this)
+        super.onPause()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge() // Edge-to-edge is mandatory when targeting API 36.

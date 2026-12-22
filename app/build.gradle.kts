@@ -63,6 +63,9 @@ android {
 
         buildConfigField("String", "BLOCKING_ENGINE", "\"$blockingEngine\"")
         buildConfigField("String", "INVITE_HOST", "\"$inviteHost\"")
+        // Off in every build type, so subscriptions stay on the in-memory fake. Flip to "true" once the
+        // owner has created the product in Play Console and a test purchase has been verified.
+        buildConfigField("Boolean", "PLAY_BILLING_ENABLED", "false")
         manifestPlaceholders["inviteHost"] = inviteHost
     }
 

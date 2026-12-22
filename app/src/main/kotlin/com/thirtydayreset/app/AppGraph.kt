@@ -1,12 +1,17 @@
 package com.thirtydayreset.app
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
 import android.provider.Settings
 import com.thirtydayreset.app.appearance.SharedPrefsThemeSettings
 import com.thirtydayreset.app.appearance.ThemeSettings
+import com.thirtydayreset.app.billing.CurrentActivity
 import com.thirtydayreset.app.billing.FakeSubscriptionRepository
+import com.thirtydayreset.app.billing.PlayBillingGateway
+import com.thirtydayreset.app.billing.PlaySubscriptionRepository
+import com.thirtydayreset.app.billing.SharedPrefsEntitlementStore
 import com.thirtydayreset.app.billing.SubscriptionRepository
 import com.thirtydayreset.app.feature.block.BlockActivity
 import com.thirtydayreset.app.feature.friends.GroupStatusSync
@@ -151,11 +156,36 @@ class AppGraph(
 
     val kindWords = KindWordInbox(groups)
 
+    private val currentActivity = CurrentActivity()
+
+    /** Null while the build flag is off. Asks Play what is owned as soon as it is built. */
+    private val playSubscriptions: PlaySubscriptionRepository? =
+        if (BuildConfig.PLAY_BILLING_ENABLED) {
+            PlaySubscriptionRepository(
+                gateway = PlayBillingGateway(appContext) { currentActivity.activity },
+                store = SharedPrefsEntitlementStore(appContext),
+                scope = appScope,
+            ).also { it.refreshPurchases() }
+        } else {
+            null
+        }
+
     /**
-     * Subscription state. A fake until Play Billing is connected (yearly with trial, monthly): it
-     * grants a purchase at once and forgets it on restart.
+     * Subscription state: Google Play when `PLAY_BILLING_ENABLED`, otherwise a fake that grants a
+     * purchase at once and forgets it on restart.
      */
-    val subscriptions: SubscriptionRepository = FakeSubscriptionRepository()
+    val subscriptions: SubscriptionRepository = playSubscriptions ?: FakeSubscriptionRepository()
+
+    /** The activity the purchase sheet opens over; a resume also re-reads what is owned. */
+    fun onActivityResumed(activity: Activity) {
+        currentActivity.resumed(activity)
+        playSubscriptions?.onResume()
+    }
+
+    fun onActivityPaused(activity: Activity) {
+        currentActivity.paused(activity)
+        playSubscriptions?.onPause()
+    }
 
     val reminderSettings: ReminderSettings = SharedPrefsReminderSettings(appContext)
 
