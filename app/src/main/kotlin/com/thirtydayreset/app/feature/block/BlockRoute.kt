@@ -38,6 +38,7 @@ import com.thirtydayreset.unlock.NfcTagKeySource
 import com.thirtydayreset.unlock.QrKeySource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import java.time.Clock
 
@@ -58,6 +59,9 @@ fun BlockRoute(
     val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     val host by viewModel.host.collectAsStateWithLifecycle()
+    // Access can end while this screen is up. Close rather than keep anyone in front of it.
+    val paused by viewModel.closeForPause.collectAsStateWithLifecycle()
+    LaunchedEffect(paused) { if (paused) onFinish() }
     val nfc = remember { NfcTagKeySource() }
     val qr = remember { QrKeySource() }
     val haptics = LocalHapticFeedback.current
@@ -67,7 +71,7 @@ fun BlockRoute(
     // Reader mode only works while this screen is in front. repeatOnLifecycle stops it on pause.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onNfcStateChanged(nfc.isAvailable(context)) }
     val locked = state as? BlockUiState.Locked
-    val listenForNfc = locked != null && locked.keyKind == KeyKind.NFC_TAG && locked.nfcOn && !host.emergencyOpen
+    val listenForNfc = locked != null && locked.keyKind == KeyKind.NFC_TAG && locked.nfcOn && !host.emergencyOpen && !paused
     LaunchedEffect(listenForNfc, activity) {
         if (!listenForNfc || activity == null) return@LaunchedEffect
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -116,7 +120,7 @@ fun BlockRoute(
     Box(modifier = modifier.fillMaxSize()) {
         // Opened from Settings: the emergency pages stand alone, with nothing of BL-01 behind them.
         val standalone = host.emergencyOpen && host.emergencyOnly
-        if (standalone) {
+        if (standalone || paused) {
             Blank()
         } else {
             when (val current = state) {
@@ -126,7 +130,7 @@ fun BlockRoute(
                 is BlockUiState.Unlocked -> UnlockSuccessScreen(current, onEvent)
             }
         }
-        if (host.emergencyOpen) {
+        if (host.emergencyOpen && !paused) {
             EmergencyRoute(
                 onDismiss = {
                     viewModel.onEmergencyClosed()
@@ -162,6 +166,7 @@ private fun rememberAppIcon(blockedPackage: String?): State<ImageBitmap?> {
 internal fun blockViewModelFactory(
     data: ResetData,
     contentResolver: ContentResolver,
+    access: StateFlow<Boolean>,
 ) = vmFactory {
     BlockViewModel(
         reset = data.reset,
@@ -174,6 +179,7 @@ internal fun blockViewModelFactory(
         elapsed = ElapsedRealtimeSource.System,
         bootCount = BootCountSource.system(contentResolver),
         openTracker = RepeatedOpenTracker.Shared,
+        access = access,
     )
 }
 

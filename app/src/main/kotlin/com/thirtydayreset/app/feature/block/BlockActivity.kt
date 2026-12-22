@@ -22,7 +22,8 @@ import com.thirtydayreset.core.designsystem.ResetTheme
  */
 class BlockActivity : ComponentActivity() {
     private val viewModel: BlockViewModel by viewModels {
-        blockViewModelFactory((application as ResetApp).graph.data, contentResolver)
+        val graph = (application as ResetApp).graph
+        blockViewModelFactory(graph.data, contentResolver, graph.access)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

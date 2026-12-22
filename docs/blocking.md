@@ -13,6 +13,13 @@ Blocking is the riskiest part of the app for Play review and for user trust. Bac
 
 `scripts/check-privacy.sh` enforces 1–2 and part of 4 in CI.
 
+## Letters-only mode
+Without a subscription that grants access, blocking and the sticker unlock pause (`docs/product-spec.md`, Payments). This applies only to builds with `PLAY_BILLING_ENABLED`; others always have access.
+- One value decides: `AppGraph.access`. `BlockConfig.resetActive` is false without it, so engines need nothing extra.
+- The database does not change. The reset stays active and its days keep counting, and blocking resumes by itself when access returns.
+- No sticker, QR or emergency unlock opens a window meanwhile. A block screen that is already up closes.
+- A failed or offline Play query keeps the last known state, so it never pauses blocking by itself.
+
 ## Making a change
 - Logic (unlock windows, relock, emergency timing, day boundaries) goes in `:blocking:api` or `:core:data` with unit tests using an injected clock. Cover window boundaries (exactly at expiry), clock and time-zone changes, reboot (state restored from the DB), reset not active.
 - Keep services thin. No business logic in the service classes.

@@ -67,13 +67,40 @@ class AppGraph(
     /** Resolves to whichever engine module Gradle bundled (-Preset.blocking=...). */
     val blockingEngine: BlockingEngine = BlockingEngineFactory.create(appContext)
 
+    private val currentActivity = CurrentActivity()
+
+    /** Null while the build flag is off. Asks Play what is owned as soon as it is built. */
+    private val playSubscriptions: PlaySubscriptionRepository? =
+        if (BuildConfig.PLAY_BILLING_ENABLED) {
+            PlaySubscriptionRepository(
+                gateway = PlayBillingGateway(appContext) { currentActivity.activity },
+                store = SharedPrefsEntitlementStore(appContext),
+                scope = appScope,
+            ).also { it.refreshPurchases() }
+        } else {
+            null
+        }
+
+    /**
+     * Subscription state: Google Play when `PLAY_BILLING_ENABLED`, otherwise a fake that grants a
+     * purchase at once and forgets it on restart.
+     */
+    val subscriptions: SubscriptionRepository = playSubscriptions ?: FakeSubscriptionRepository()
+
+    /**
+     * False in letters-only mode. Everything that pauses without a subscription reads this, never the
+     * status or the build flag. Declared, like the billing objects above, before [blockConfig], which
+     * is collected on another thread while this class is still being built.
+     */
+    val access: StateFlow<Boolean> = accessState(BuildConfig.PLAY_BILLING_ENABLED, subscriptions.status, appScope)
+
     /**
      * Derived from the database. Inactive until the first emission, so nothing is blocked by mistake.
      * The flow is built inside [flow], so opening the database (Keystore, native library) happens
      * off the main thread instead of in Application.onCreate.
      */
     val blockConfig: StateFlow<BlockConfig> =
-        flow { emitAll(blockConfigFlow(data.reset, data.blockedApps, data.unlocks)) }
+        flow { emitAll(blockConfigFlow(data.reset, data.blockedApps, data.unlocks, access)) }
             .flowOn(Dispatchers.IO)
             .stateIn(appScope, SharingStarted.Eagerly, BlockConfig.Inactive)
 
@@ -101,31 +128,35 @@ class AppGraph(
         }
         appScope.launch {
             // While an unlock window is open: the ongoing "Unlocked until" notification and the heads-up
-            // one minute before it ends. A closed window ("Lock now" or the end) clears both.
-            data.unlocks.observeUnlockedUntil().distinctUntilChanged().collect { until ->
-                val now = System.currentTimeMillis()
-                if (until != null && UnlockTimerLogic.isOpen(until, now)) {
-                    Notifications.postUnlocked(appContext, until, now)
-                    val delay = UnlockTimerLogic.headsUpDelayMs(until, now)
-                    if (delay !=
-                        null
-                    ) {
-                        TimerScheduler.scheduleRelockHeadsUp(appContext, delay)
+            // one minute before it ends. A closed window ("Lock now" or the end) clears both, and so does
+            // letters-only mode, where nothing is going to lock.
+            combine(data.unlocks.observeUnlockedUntil(), access) { until, hasAccess -> until.takeIf { hasAccess } }
+                .distinctUntilChanged()
+                .collect { until ->
+                    val now = System.currentTimeMillis()
+                    if (until != null && UnlockTimerLogic.isOpen(until, now)) {
+                        Notifications.postUnlocked(appContext, until, now)
+                        val delay = UnlockTimerLogic.headsUpDelayMs(until, now)
+                        if (delay !=
+                            null
+                        ) {
+                            TimerScheduler.scheduleRelockHeadsUp(appContext, delay)
+                        } else {
+                            TimerScheduler.cancelRelockHeadsUp(appContext)
+                        }
                     } else {
+                        Notifications.cancelUnlocked(appContext)
+                        Notifications.cancelRelockHeadsUp(appContext)
                         TimerScheduler.cancelRelockHeadsUp(appContext)
                     }
-                } else {
-                    Notifications.cancelUnlocked(appContext)
-                    Notifications.cancelRelockHeadsUp(appContext)
-                    TimerScheduler.cancelRelockHeadsUp(appContext)
                 }
-            }
         }
         if (BuildConfig.FRIENDS_ENABLED) {
             TimerScheduler.scheduleKindWordsCheck(appContext)
-            // Whenever my progress changes (a check-in, a paused or ended reset), my groups see it.
+            // Whenever my progress changes (a check-in, a paused or ended reset, access ending or
+            // returning), my groups see it.
             appScope.launch {
-                combine(data.reset.observePlan(), data.checkIns.observeAll()) { plan, moods -> plan to moods }
+                combine(data.reset.observePlan(), data.checkIns.observeAll(), access, ::Triple)
                     .distinctUntilChanged()
                     .debounce(PUBLISH_DEBOUNCE_MS)
                     .collect { runCatching { groupSync.publishAll() } }
@@ -150,31 +181,11 @@ class AppGraph(
         if (BuildConfig.DEBUG && !BuildConfig.USE_FIREBASE_EMULATOR) InMemoryGroupRepository() else FirestoreGroupRepository()
 
     /** What a group may see of this person. The only bridge from `:core:data` to `:core:remote`. */
-    val myStatus: MyStatusSource = LocalMyStatusSource(data.reset, data.checkIns, DeviceZoneClock())
+    val myStatus: MyStatusSource = LocalMyStatusSource(data.reset, data.checkIns, DeviceZoneClock(), access)
 
     val groupSync = GroupStatusSync(groups, myStatus)
 
     val kindWords = KindWordInbox(groups)
-
-    private val currentActivity = CurrentActivity()
-
-    /** Null while the build flag is off. Asks Play what is owned as soon as it is built. */
-    private val playSubscriptions: PlaySubscriptionRepository? =
-        if (BuildConfig.PLAY_BILLING_ENABLED) {
-            PlaySubscriptionRepository(
-                gateway = PlayBillingGateway(appContext) { currentActivity.activity },
-                store = SharedPrefsEntitlementStore(appContext),
-                scope = appScope,
-            ).also { it.refreshPurchases() }
-        } else {
-            null
-        }
-
-    /**
-     * Subscription state: Google Play when `PLAY_BILLING_ENABLED`, otherwise a fake that grants a
-     * purchase at once and forgets it on restart.
-     */
-    val subscriptions: SubscriptionRepository = playSubscriptions ?: FakeSubscriptionRepository()
 
     /** The activity the purchase sheet opens over; a resume also re-reads what is owned. */
     fun onActivityResumed(activity: Activity) {

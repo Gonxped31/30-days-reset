@@ -5,7 +5,9 @@ import com.thirtydayreset.blocking.api.BlockConfig
 import com.thirtydayreset.core.data.FakeBlockedAppRepository
 import com.thirtydayreset.core.data.FakeResetRepository
 import com.thirtydayreset.core.data.FakeUnlockRepository
+import com.thirtydayreset.core.data.ResetStatus
 import com.thirtydayreset.core.data.UnlockSource
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import java.time.LocalDate
 import kotlin.test.Test
@@ -52,5 +54,32 @@ class BlockConfigSourceTest {
                 assertEquals(901_000L, awaitItem().unlockedUntilEpochMs)
                 cancelAndIgnoreRemainingEvents()
             }
+        }
+
+    @Test
+    fun `without access an active reset blocks nothing and access returning resumes it`() =
+        runTest {
+            val reset = FakeResetRepository().also { it.startPlan(start, unlockMinutes = 15) }
+            val apps = FakeBlockedAppRepository().also { it.add("a.b", "A") }
+            val access = MutableStateFlow(true)
+            blockConfigFlow(reset, apps, FakeUnlockRepository(), access).test {
+                assertTrue(awaitItem().resetActive)
+                access.value = false
+                val paused = awaitItem()
+                assertFalse(paused.resetActive)
+                assertEquals(setOf("a.b"), paused.blockedPackages)
+                assertEquals(ResetStatus.ACTIVE, reset.getPlan()?.status)
+                access.value = true
+                assertTrue(awaitItem().resetActive)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `access alone never blocks a reset that is not running`() =
+        runTest {
+            val reset = FakeResetRepository().also { it.startPlan(start, unlockMinutes = 15) }
+            reset.markEnded(atMs = 5)
+            assertFalse(toBlockConfig(reset.getPlan(), setOf("a.b"), null, hasAccess = true).resetActive)
         }
 }

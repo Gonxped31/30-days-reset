@@ -7,6 +7,8 @@ import com.thirtydayreset.core.data.ResetRepository
 import com.thirtydayreset.core.data.ResetStatus
 import com.thirtydayreset.core.remote.MemberState
 import com.thirtydayreset.core.remote.MemberStatus
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import java.time.Clock
 
@@ -24,6 +26,8 @@ class LocalMyStatusSource(
     private val reset: ResetRepository,
     private val checkIns: CheckInRepository,
     private val clock: Clock,
+    /** False in letters-only mode: a running reset then reads as paused. */
+    private val access: StateFlow<Boolean> = MutableStateFlow(true),
 ) : MyStatusSource {
     override suspend fun statusFor(displayName: String): MemberStatus? {
         val plan = reset.getPlan() ?: return null
@@ -37,7 +41,12 @@ class LocalMyStatusSource(
                 ?.let { checkIns.get(it)?.checkedInAt }
         val state =
             when (plan.status) {
-                ResetStatus.ACTIVE -> if (progress.finished) MemberState.DONE else MemberState.ACTIVE
+                ResetStatus.ACTIVE ->
+                    when {
+                        progress.finished -> MemberState.DONE
+                        access.value -> MemberState.ACTIVE
+                        else -> MemberState.PAUSED
+                    }
                 ResetStatus.COMPLETED -> MemberState.DONE
                 // The wire format has no "ended" value yet, so a reset the person ended reads as paused.
                 ResetStatus.PAUSED, ResetStatus.ENDED -> MemberState.PAUSED

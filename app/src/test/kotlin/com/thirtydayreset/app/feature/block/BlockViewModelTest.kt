@@ -14,6 +14,7 @@ import com.thirtydayreset.core.data.KeyKind
 import com.thirtydayreset.core.data.LetterKind
 import com.thirtydayreset.core.data.UnlockSource
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -52,6 +53,8 @@ class BlockViewModelTest {
     private val unlocks = FakeUnlockRepository()
     private val tracker = RepeatedOpenTracker()
 
+    private val access = MutableStateFlow(true)
+
     private fun viewModel() =
         BlockViewModel(
             reset = reset,
@@ -65,6 +68,7 @@ class BlockViewModelTest {
             bootCount = BootCountSource { boots },
             openTracker = tracker,
             random = Random(1),
+            access = access,
         )
 
     private suspend fun seed(
@@ -376,5 +380,45 @@ class BlockViewModelTest {
             assertFalse(vm.locked().nfcOn)
             vm.onNfcStateChanged(true)
             assertTrue(vm.locked().nfcOn)
+        }
+
+    @Test
+    fun `without access the right key opens no window`() =
+        runTest {
+            seed()
+            access.value = false
+            val vm = viewModel()
+            collecting(vm)
+            vm.onLaunched("com.example.scroll")
+
+            vm.onKeyRead("abc123") // a sticker tap
+            vm.onEvent(BlockEvent.ScanCode)
+            vm.onKeyRead("abc123") // a QR scan
+
+            assertNull(unlocks.observeUnlockedUntil().first())
+            assertEquals(0, unlocks.observeUnlockCount().first())
+        }
+
+    @Test
+    fun `the block screen closes when access ends while it is up`() =
+        runTest {
+            seed()
+            val vm = viewModel()
+            vm.onLaunched("com.example.scroll")
+            assertFalse(vm.closeForPause.value)
+
+            access.value = false
+            assertTrue(vm.closeForPause.value)
+            vm.onEvent(BlockEvent.OpenEmergency)
+            assertTrue(vm.closeForPause.value)
+        }
+
+    @Test
+    fun `the emergency flow from Settings is not closed for a pause`() =
+        runTest {
+            access.value = false
+            val vm = viewModel()
+            vm.onLaunched(blockedPackage = null, emergencyOnly = true)
+            assertFalse(vm.closeForPause.value)
         }
 }
