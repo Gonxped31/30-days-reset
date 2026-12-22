@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -39,6 +40,8 @@ class LettersViewModel(
     private val blocking: BlockingStatus,
     private val clock: Clock,
     ticks: Flow<Unit> = minuteTicks(),
+    /** False in letters-only mode: blocking is off for another reason than the permission. */
+    access: Flow<Boolean> = flowOf(true),
 ) : ViewModel() {
     private val sheet = MutableStateFlow<LettersSheet>(LettersSheet.None)
     private val resumes = MutableStateFlow(0)
@@ -47,7 +50,7 @@ class LettersViewModel(
     private val pulse: Flow<Unit> = combine(ticks.onStart { emit(Unit) }, resumes) { _, _ -> }
 
     val state: StateFlow<LettersUiState> =
-        combine(reset.observePlan(), letters.observe(LetterKind.DAY1), pulse, sheet) { plan, letter, _, currentSheet ->
+        combine(reset.observePlan(), letters.observe(LetterKind.DAY1), pulse, sheet, access) { plan, letter, _, currentSheet, hasAccess ->
             val now = clock.instant()
             val zone = clock.zone
             val line = letter?.blockScreenLines?.firstOrNull()
@@ -55,7 +58,7 @@ class LettersViewModel(
             LettersUiState.Content(
                 letter = letter?.let { section(it, now, zone) },
                 line = line,
-                blockingPaused = plan?.status == ResetStatus.ACTIVE && !blocking.isOn(),
+                blockingPaused = plan?.status == ResetStatus.ACTIVE && hasAccess && !blocking.isOn(),
                 sheet = currentSheet,
             ) as LettersUiState
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), LettersUiState.Loading)
@@ -136,6 +139,7 @@ class LettersViewModel(
                     letters = graph.data.letters,
                     blocking = graph.blockingEngine.asStatus(),
                     clock = DeviceZoneClock(),
+                    access = graph.access,
                 )
             }
     }

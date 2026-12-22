@@ -54,7 +54,10 @@ class RelockHeadsUpWorker(
     }
 }
 
-/** Tells the person the 24-hour emergency wait is over, or checks again later. */
+/**
+ * Tells the person the 24-hour emergency wait is over, or checks again later. Says nothing in
+ * letters-only mode, where there is nothing to unlock; the request itself is kept.
+ */
 class EmergencyReadyWorker(
     context: Context,
     params: WorkerParameters,
@@ -67,7 +70,9 @@ class EmergencyReadyWorker(
                 TimerLogic.emergency(request, System.currentTimeMillis(), SystemClock.elapsedRealtime(), applicationContext.bootCount())
         ) {
             TimerAction.NotifyEmergencyReady ->
-                Notifications.postEmergencyReady(applicationContext, data.reset.getPlan()?.unlockMinutes ?: 15)
+                if ((applicationContext as ResetApp).graph.access.value) {
+                    Notifications.postEmergencyReady(applicationContext, data.reset.getPlan()?.unlockMinutes ?: 15)
+                }
             is TimerAction.RunAgainIn -> TimerScheduler.scheduleEmergencyCheck(applicationContext, action.delayMs)
             else -> Unit
         }
