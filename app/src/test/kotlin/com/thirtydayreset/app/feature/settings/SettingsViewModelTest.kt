@@ -1,6 +1,10 @@
 package com.thirtydayreset.app.feature.settings
 
 import com.thirtydayreset.app.appearance.FakeThemeSettings
+import com.thirtydayreset.app.billing.FakeSubscriptionRepository
+import com.thirtydayreset.app.billing.Plan
+import com.thirtydayreset.app.billing.SubscriptionRepository
+import com.thirtydayreset.app.billing.SubscriptionStatus
 import com.thirtydayreset.app.reminders.FakeReminderSettings
 import com.thirtydayreset.core.data.FakeBlockedAppRepository
 import com.thirtydayreset.core.data.FakeKeyRepository
@@ -25,7 +29,28 @@ class SettingsViewModelTest : MainDispatcherTest() {
     private val clock = FakeSettingsClock()
     private var permissionOn = true
 
-    private fun viewModel() = SettingsViewModel(reset, apps, keys, reminders, theme, clock, OneTick, "1.2.3") { permissionOn }
+    private fun viewModel(subscription: SubscriptionRepository? = null) =
+        SettingsViewModel(reset, apps, keys, reminders, theme, clock, OneTick, "1.2.3", subscription) { permissionOn }
+
+    @Test
+    fun `without Play Billing the Plan row has nothing to say or open`() =
+        runTest {
+            val vm = viewModel()
+            keepActive(vm.state)
+            assertNull(vm.state.value.plan)
+        }
+
+    @Test
+    fun `the Plan row follows the subscription`() =
+        runTest {
+            val subscription = FakeSubscriptionRepository(initialStatus = SubscriptionStatus.Active(Plan.YEARLY, null))
+            val vm = viewModel(subscription)
+            keepActive(vm.state)
+            assertEquals(PlanSummary(PlanText.PlanName(Plan.YEARLY), PlanDestination.DETAILS), vm.state.value.plan)
+
+            subscription.setStatus(SubscriptionStatus.Expired)
+            assertEquals(PlanSummary(PlanText.NotSubscribed, PlanDestination.PAYWALL), vm.state.value.plan)
+        }
 
     @Test
     fun `the theme row follows the saved choice`() =

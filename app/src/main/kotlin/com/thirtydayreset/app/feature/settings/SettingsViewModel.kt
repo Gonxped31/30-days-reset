@@ -3,6 +3,7 @@ package com.thirtydayreset.app.feature.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.thirtydayreset.app.appearance.ThemeSettings
+import com.thirtydayreset.app.billing.SubscriptionRepository
 import com.thirtydayreset.app.reminders.ReminderSettings
 import com.thirtydayreset.core.data.BlockedAppRepository
 import com.thirtydayreset.core.data.KeyRepository
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.time.LocalTime
@@ -42,6 +44,8 @@ internal data class SettingsUiState(
     val accessibilityOn: Boolean = true,
     val themeMode: ThemeMode = ThemeMode.System,
     val versionName: String = "",
+    /** Null while Play Billing is off: the Plan row then says "Not subscribed" and leads nowhere. */
+    val plan: PlanSummary? = null,
 )
 
 internal class SettingsViewModel(
@@ -53,6 +57,8 @@ internal class SettingsViewModel(
     clock: SettingsClock,
     ticker: Flow<Unit>,
     private val versionName: String,
+    /** Null while Play Billing is off. */
+    subscription: SubscriptionRepository? = null,
     private val isBlockingPermissionOn: () -> Boolean,
 ) : ViewModel() {
     private val accessibilityOn = MutableStateFlow(isBlockingPermissionOn())
@@ -81,9 +87,16 @@ internal class SettingsViewModel(
             )
         }
 
+    private val plan: Flow<PlanSummary?> = subscription?.status?.map { it.planSummary() } ?: flowOf(null)
+
     val state: StateFlow<SettingsUiState> =
-        combine(summary, accessibilityOn, theme.mode) { base, on, mode -> base.copy(accessibilityOn = on, themeMode = mode) }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState(versionName = versionName))
+        combine(summary, accessibilityOn, theme.mode, plan) { base, on, mode, plan ->
+            base.copy(accessibilityOn = on, themeMode = mode, plan = plan)
+        }.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            SettingsUiState(versionName = versionName, plan = subscription?.status?.value?.planSummary()),
+        )
 
     /** Call when the screen resumes: the person may have changed the permission in system settings. */
     fun onResumed() {

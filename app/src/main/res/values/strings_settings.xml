@@ -101,6 +101,14 @@
     <string name="st05_off_body">Reminders can\'t reach you until you allow them.</string>
     <string name="st05_off_action">Open settings</string>
 
+    <!-- ST-06 Subscription; the first two are ST-01's Plan row -->
+    <string name="st06_trial_ends">Free trial, ends %1$s</string>
+    <string name="st06_renews">%1$s, renews %2$s</string>
+    <string name="st06_title">Subscription</string>
+    <string name="st06_manage">Manage in Google Play</string>
+    <string name="st06_restore">Restore purchase</string>
+    <string name="st06_body">Cancel anytime in Google Play: Profile &gt; Payments &amp; subscriptions &gt; Subscriptions. Your letters stay readable after you cancel.</string>
+
     <!-- ST-07 Account and data -->
     <string name="st07_title">Account and data</string>
     <string name="st07_phone_title">On this phone</string>
