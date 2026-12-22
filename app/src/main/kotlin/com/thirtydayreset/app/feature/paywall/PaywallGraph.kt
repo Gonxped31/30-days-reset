@@ -18,25 +18,46 @@ import com.thirtydayreset.app.navigation.OnboardingFlow
 import com.thirtydayreset.app.navigation.Routes
 
 /**
- * PW-01. Reached after PERM-03 in onboarding, and from Home's "Resubscribe" banner. Closing it
- * (X, Back, "Back to the app") or finishing a purchase leaves the same way: on to the next
- * onboarding step, or back to Home. A closed paywall changes nothing about the subscription,
+ * PW-01. Reached after PERM-03 in onboarding, from Home's "Resubscribe" banner and from the Plan
+ * row in Settings. Closing it (X, Back, "Back to the app") or finishing a purchase leaves the same
+ * way: back to Settings or Home, or on to the next onboarding step. A closed paywall changes nothing about the subscription,
  * which is what letters-only mode means.
  */
 fun NavGraphBuilder.paywallGraph(navController: NavController) {
     composable(Routes.PAYWALL) {
         PaywallRoute(
             onLeave = {
-                val fromHome = runCatching { navController.getBackStackEntry(Routes.HOME) }.isSuccess
-                if (fromHome) {
-                    navController.popBackStack(Routes.HOME, inclusive = false)
-                } else {
-                    navController.navigate(OnboardingFlow.next(Routes.PAYWALL)) { popUpTo(Routes.PAYWALL) { inclusive = true } }
+                // Two quick taps on close must not leave twice and pop the screen underneath.
+                if (navController.currentDestination?.route != Routes.PAYWALL) return@PaywallRoute
+                val exit =
+                    paywallExit(
+                        previousRoute = navController.previousBackStackEntry?.destination?.route,
+                        homeInBackStack = runCatching { navController.getBackStackEntry(Routes.HOME) }.isSuccess,
+                    )
+                when (exit) {
+                    PaywallExit.SETTINGS -> navController.popBackStack(Routes.SETTINGS, inclusive = false)
+                    PaywallExit.HOME -> navController.popBackStack(Routes.HOME, inclusive = false)
+                    PaywallExit.ONBOARDING ->
+                        navController.navigate(OnboardingFlow.next(Routes.PAYWALL)) { popUpTo(Routes.PAYWALL) { inclusive = true } }
                 }
             },
         )
     }
 }
+
+/** Where leaving the paywall goes. */
+internal enum class PaywallExit { SETTINGS, HOME, ONBOARDING }
+
+/** Settings sits on top of Home, so it is checked first: the person goes back to where they came from. */
+internal fun paywallExit(
+    previousRoute: String?,
+    homeInBackStack: Boolean,
+): PaywallExit =
+    when {
+        previousRoute == Routes.SETTINGS -> PaywallExit.SETTINGS
+        homeInBackStack -> PaywallExit.HOME
+        else -> PaywallExit.ONBOARDING
+    }
 
 @Composable
 fun PaywallRoute(
