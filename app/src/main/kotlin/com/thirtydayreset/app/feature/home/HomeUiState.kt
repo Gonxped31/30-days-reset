@@ -85,7 +85,12 @@ sealed interface LockStatus {
     data class EndWait(
         val hours: Int,
         val minutes: Int,
+        /** Letters-only mode: nothing is blocked during the wait. */
+        val blockingOff: Boolean = false,
     ) : LockStatus
+
+    /** Letters-only mode: nothing is locked. */
+    data object Paused : LockStatus
 }
 
 /** The letter card below the fold. Never carries the letter text. */

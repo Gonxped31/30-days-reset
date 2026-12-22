@@ -61,6 +61,7 @@ class HomeViewModel(
     private val clock: Clock,
     ticks: Flow<Unit> = minuteTicks(),
     subscription: Flow<SubscriptionStatus> = flowOf(SubscriptionStatus.None),
+    access: Flow<Boolean> = flowOf(true),
 ) : ViewModel() {
     private val sheet = MutableStateFlow<HomeSheet>(HomeSheet.None)
     private val missedYesterdayDismissedFor = MutableStateFlow<LocalDate?>(null)
@@ -89,15 +90,15 @@ class HomeViewModel(
                 blockedApps.observeApps(),
                 unlocks.observeUnlockedUntil(),
                 unlocks.observeEmergency(),
-                subscription,
+                combine(subscription, access, ::Paid),
             ) {
                 key,
                 apps,
                 unlockedUntil,
                 emergency,
-                subscriptionStatus,
+                paid,
                 ->
-                DeviceData(key, apps, unlockedUntil, emergency, subscriptionStatus)
+                DeviceData(key, apps, unlockedUntil, emergency, paid.status, paid.hasAccess)
             },
             pulse,
             sheet,
@@ -259,7 +260,9 @@ class HomeViewModel(
             checkedInToday = progress.checkedInToday,
             isEvening = now.atZone(zone).hour >= EVENING_HOUR,
             showMissedYesterday = phase == HomePhase.ACTIVE && progress.missedYesterday && dismissedFor != today,
-            blockingPaused = phase == HomePhase.ACTIVE && plan.status == ResetStatus.ACTIVE && !blocking.isOn(),
+            // Without access the permission is beside the point: turning it on would not bring blocking back.
+            blockingPaused =
+                phase == HomePhase.ACTIVE && plan.status == ResetStatus.ACTIVE && devices.hasAccess && !blocking.isOn(),
             lockStatus = lock,
             letter = core.letter?.let { letterCard(it, phase, today, zone) },
             endedOn =
@@ -305,8 +308,9 @@ class HomeViewModel(
     ): LockStatus {
         if (endState is CoolingOff.State.Waiting) {
             val (hours, minutes) = hoursAndMinutes(endState.remainingMs)
-            return LockStatus.EndWait(hours, minutes)
+            return LockStatus.EndWait(hours, minutes, blockingOff = !devices.hasAccess)
         }
+        if (!devices.hasAccess) return LockStatus.Paused
         if (UnlockWindow.isOpen(devices.unlockedUntil, nowMs)) {
             val until = checkNotNull(devices.unlockedUntil)
             return LockStatus.Unlocked(until, minutesCeil(UnlockWindow.remainingMs(until, nowMs)))
@@ -360,6 +364,13 @@ class HomeViewModel(
         val unlockedUntil: Long?,
         val emergency: EmergencyRequest?,
         val subscription: SubscriptionStatus,
+        val hasAccess: Boolean,
+    )
+
+    /** The subscription for the banner, and whether blocking runs. */
+    private class Paid(
+        val status: SubscriptionStatus,
+        val hasAccess: Boolean,
     )
 
     companion object {
@@ -380,6 +391,7 @@ class HomeViewModel(
                     device = AndroidDeviceClock(app),
                     clock = DeviceZoneClock(),
                     subscription = graph.subscriptions.status,
+                    access = graph.access,
                 )
             }
     }

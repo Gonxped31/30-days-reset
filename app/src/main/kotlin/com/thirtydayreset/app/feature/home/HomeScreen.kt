@@ -319,7 +319,10 @@ private fun StatusCard(
                 IconTextRow(
                     icon = HomeIcons.Hourglass,
                     title = stringResource(R.string.hm01_status_end_title, status.hours, status.minutes),
-                    body = stringResource(R.string.hm01_status_end_body),
+                    body =
+                        stringResource(
+                            if (status.blockingOff) R.string.hm01_status_paused_body else R.string.hm01_status_end_body,
+                        ),
                     trailing = {
                         TextButton(
                             onClick = { onEvent(HomeEvent.CancelEnd) },
@@ -328,6 +331,14 @@ private fun StatusCard(
                             Text(stringResource(R.string.hm01_status_end_cancel))
                         }
                     },
+                )
+            }
+        LockStatus.Paused ->
+            PaperCard {
+                IconTextRow(
+                    icon = HomeIcons.LockOpen,
+                    title = stringResource(R.string.hm01_status_paused_title),
+                    body = stringResource(R.string.hm01_status_paused_body),
                 )
             }
     }
@@ -423,6 +434,20 @@ private fun TodaySubscriptionEndedPreview() =
 @Composable
 private fun TodayPaymentProblemPreview() =
     ResetTheme(ThemeMode.Night) { HomeScreen(HomePreviewData.midReset().copy(subscriptionBanner = SubscriptionBanner.PAYMENT_PROBLEM), {}) }
+
+@Preview(name = "Today, letters-only, day", widthDp = 360, heightDp = 1100)
+@Composable
+private fun TodayPausedDayPreview() =
+    ResetTheme(ThemeMode.Day) {
+        HomeScreen(HomePreviewData.midReset(lock = LockStatus.Paused).copy(subscriptionBanner = SubscriptionBanner.ENDED), {})
+    }
+
+@Preview(name = "Today, letters-only, night", widthDp = 360, heightDp = 1100)
+@Composable
+private fun TodayPausedNightPreview() =
+    ResetTheme(ThemeMode.Night) {
+        HomeScreen(HomePreviewData.midReset(lock = LockStatus.Paused).copy(subscriptionBanner = SubscriptionBanner.ENDED), {})
+    }
 
 @Preview(name = "Today, after day 30, day", widthDp = 380, heightDp = 900)
 @Composable
