@@ -19,6 +19,7 @@ import com.thirtydayreset.core.data.UnlockSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -91,6 +92,7 @@ class HomeViewModelTest {
     private fun TestScope.viewModel(
         resetRepo: ResetRepository = reset,
         subscription: Flow<SubscriptionStatus> = flowOf(SubscriptionStatus.None),
+        access: Flow<Boolean> = flowOf(true),
     ): HomeViewModel {
         val vm =
             HomeViewModel(
@@ -105,6 +107,7 @@ class HomeViewModelTest {
                 clock = clock,
                 ticks = emptyFlow(),
                 subscription = subscription,
+                access = access,
             )
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect { } }
         return vm
@@ -457,5 +460,54 @@ class HomeViewModelTest {
                     override fun observePlan(): Flow<com.thirtydayreset.core.data.ResetPlan?> = flow { throw IOException("disk") }
                 }
             assertEquals(HomeUiState.Error, viewModel(failing).state.value)
+        }
+
+    @Test
+    fun `without access Today says blocking is paused and locks nothing`() =
+        runTest {
+            startOn(start)
+            apps.add("a.b", "A")
+            blockingOn = false
+            val access = MutableStateFlow(false)
+            val vm = viewModel(subscription = flowOf(SubscriptionStatus.Expired), access = access)
+
+            val state = vm.content()
+            assertEquals(LockStatus.Paused, state.lockStatus)
+            assertEquals(SubscriptionBanner.ENDED, state.subscriptionBanner)
+            // The permission banner would promise blocking that turning it on cannot bring back.
+            assertFalse(state.blockingPaused)
+
+            access.value = true
+            assertIs<LockStatus.Locked>(vm.content().lockStatus)
+            assertTrue(vm.content().blockingPaused)
+        }
+
+    @Test
+    fun `without access an open window and an emergency wait read as paused`() =
+        runTest {
+            startOn(start)
+            val now = noon.toEpochMilli()
+            unlocks.startUnlock(now - 60_000L, now + 60_000L, UnlockSource.KEY)
+            unlocks.requestEmergency(now, device.elapsed, device.boot, now + CoolingOff.WAIT_MS)
+            assertEquals(LockStatus.Paused, viewModel(access = flowOf(false)).content().lockStatus)
+        }
+
+    @Test
+    fun `without access the end wait can still be cancelled and check-ins still work`() =
+        runTest {
+            startOn(start)
+            val now = noon.toEpochMilli()
+            device.elapsed = 50_000_000L
+            reset.requestEnd(now - 60 * 60_000L, device.elapsed - 60 * 60_000L, device.boot)
+            val vm = viewModel(access = flowOf(false))
+            assertEquals(LockStatus.EndWait(hours = 23, minutes = 0, blockingOff = true), vm.content().lockStatus)
+
+            vm.onEvent(HomeEvent.CancelEnd)
+            assertEquals(LockStatus.Paused, vm.content().lockStatus)
+
+            vm.onEvent(HomeEvent.OpenCheckIn)
+            vm.onEvent(HomeEvent.SelectMood(CheckInMood.KEPT))
+            vm.onEvent(HomeEvent.SubmitCheckIn)
+            assertEquals(CheckInMood.KEPT, checkIns.get(start)?.mood)
         }
 }
