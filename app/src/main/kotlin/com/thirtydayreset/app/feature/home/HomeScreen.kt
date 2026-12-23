@@ -166,7 +166,9 @@ private fun HomeContent(
         }
         state.letter?.let { LetterCard(it, locale, onClick = { onEvent(HomeEvent.OpenLetter) }) }
         if (state.phase == HomePhase.FINISHED || state.phase == HomePhase.KEPT_BLOCKING) {
-            TonalAction(R.string.hm01_finished_action) { onEvent(HomeEvent.StartAnotherReset) }
+            TonalAction(R.string.hm01_finished_action) {
+                onEvent(if (state.phase == HomePhase.FINISHED) HomeEvent.StartAnotherReset else HomeEvent.StartNewReset)
+            }
         }
     }
 }
