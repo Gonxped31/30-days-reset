@@ -90,11 +90,13 @@ internal class LetterFlowViewModel(
     /** The pre-filled first line, for the month the letter opens in. */
     private val greeting: (LocalDate) -> String,
     /** Runs the letter and plan writes as one, so neither is saved without the other. */
-    private val transaction: suspend (suspend () -> Long) -> Long = { it() },
+    private val transaction: suspend (suspend () -> Pair<Long, LocalDate>) -> Pair<Long, LocalDate> = { it() },
 ) : ViewModel() {
     private val today = programDay()
     private val unlockOn = today.plusDays(LAST_DAY_OFFSET)
-    private val greetingLine = greeting(unlockOn)
+
+    /** Kept with the draft: a new month must not turn the old greeting into a line to pick. */
+    private val greetingLine: String = savedState[KEY_GREETING] ?: greeting(unlockOn).also { savedState[KEY_GREETING] = it }
 
     private val body = savedState.getStateFlow(KEY_BODY, "$greetingLine\n\n")
     private val selectedIndex = savedState.getStateFlow(KEY_SELECTED, 0)
@@ -155,8 +157,8 @@ internal class LetterFlowViewModel(
     }
 
     /**
-     * Saves the letter and, unless a reset is running, starts 30 days today. Safe to call again
-     * after a rotation: an unchanged letter is not saved twice.
+     * Saves the letter and, unless a reset is running, starts 30 days today. Safe to call again, also
+     * days later on a restored screen: a letter this flow already sealed keeps its date and its reset.
      */
     fun seal() {
         if (sealing) return
@@ -173,24 +175,34 @@ internal class LetterFlowViewModel(
         _sealState.value = SealUiState.Sealing
         viewModelScope.launch {
             try {
-                val start = programDay()
-                val unlockDate = start.plusDays(LAST_DAY_OFFSET)
-                savedState[KEY_LETTER_ID] =
+                val (id, opensOn) =
                     transaction {
+                        val today = programDay()
                         val plan = reset.getPlan()
-                        val running = plan?.isRunning(start) == true
-                        // A stored letter is this flow's own, left by an attempt that never finished: before the
+                        val running = plan?.takeIf { it.isRunning(today) }
+                        val unlockDate = (running?.startDate ?: today).plusDays(LAST_DAY_OFFSET)
+                        // The stored letter is this flow's own when its id was kept. When it was lost: before the
                         // first plan any letter is, and with a reset running only one with the same text.
-                        val own = letters.get(LetterKind.DAY1)?.takeIf { plan == null || (running && it.body == text) }
-                        val written = savedState.get<Long>(KEY_LETTER_ID) ?: own?.id
+                        val own =
+                            letters.get(LetterKind.DAY1)?.takeIf {
+                                plan == null || it.id == savedState.get<Long>(KEY_LETTER_ID) || (running != null && it.body == text)
+                            }
+                        if (own != null && plan != null) {
+                            // Saved together with its reset, so both stay. Only an edit is written.
+                            if (own.body != text || own.blockScreenLines != listOf(line)) {
+                                letters.rewrite(own.id, text, own.unlockOn, listOf(line))
+                            }
+                            return@transaction own.id to own.unlockOn
+                        }
                         val id =
-                            written?.also { letters.rewrite(it, text, unlockDate, listOf(line)) }
+                            own?.id?.also { letters.rewrite(it, text, unlockDate, listOf(line)) }
                                 ?: letters.save(LetterKind.DAY1, text, unlockDate, listOf(line))
-                        if (!running) reset.startPlan(start, plan?.unlockMinutes ?: UnlockWindow.DEFAULT_MINUTES)
-                        id
+                        if (running == null) reset.startPlan(today, plan?.unlockMinutes ?: UnlockWindow.DEFAULT_MINUTES)
+                        id to unlockDate
                     }
+                savedState[KEY_LETTER_ID] = id
                 sealedSnapshot = snapshot
-                _sealState.value = SealUiState.Sealed(unlockDate)
+                _sealState.value = SealUiState.Sealed(opensOn)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -207,6 +219,7 @@ internal class LetterFlowViewModel(
         /** Day 1 is the start date, so day 30 is 29 days later. */
         const val LAST_DAY_OFFSET = 29L
         const val KEY_BODY = "body"
+        const val KEY_GREETING = "greeting"
         const val KEY_LETTER_ID = "letterId"
         const val KEY_SELECTED = "selected"
         const val KEY_CUSTOM_OPEN = "customOpen"
