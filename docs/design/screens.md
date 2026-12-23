@@ -562,7 +562,7 @@ Screen "Privacy, in plain words" with four cards (phone, server, never collected
 - Tonal: "Cancel and keep going" (snackbar "Your reset continues.") · Text: "Keep waiting"
 - Letters-only mode: the waiting body is "Tomorrow at {time} your reset ends. Blocking is already off."
 - Blocking kept after day 30: label "Blocking ends in"; card body "That's fine. Cancel and keep blocking, as if nothing happened."; snackbar "Blocking stays on."
-- Both: label and snackbar stay as above, and the card body is "That's fine. Cancel, as if nothing happened."
+- Both at once: the label and snackbar are the normal "Your reset ends in" and "Your reset continues.", and the card body is "That's fine. Cancel, as if nothing happened."
 - Today status card meanwhile: hourglass "Your reset ends in {h} h {m} min" / "Blocking stays on until then" / Text "Cancel".
 
 **After the wait (HM-01 "reset ended")**
