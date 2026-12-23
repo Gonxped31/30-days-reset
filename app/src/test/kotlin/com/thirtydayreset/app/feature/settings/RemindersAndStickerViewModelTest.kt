@@ -41,6 +41,22 @@ class RemindersViewModelTest : MainDispatcherTest() {
         }
 
     @Test
+    fun `each notification switch changes only its own setting`() =
+        runTest {
+            val vm = RemindersViewModel(settings)
+            keepActive(vm.state)
+            vm.onHeadsUpChange(false)
+            assertFalse(vm.state.value.headsUp)
+            assertTrue(vm.state.value.encouragement)
+            vm.onEncouragementChange(false)
+            vm.onHeadsUpChange(true)
+            assertTrue(vm.state.value.headsUp)
+            assertFalse(vm.state.value.encouragement)
+            assertTrue(vm.state.value.enabled)
+            assertEquals(LocalTime.of(20, 0), vm.state.value.time)
+        }
+
+    @Test
     fun `reports when notifications are switched off in the system`() =
         runTest {
             val vm = RemindersViewModel(settings)

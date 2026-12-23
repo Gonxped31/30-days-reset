@@ -14,13 +14,15 @@ import java.time.LocalTime
 
 /**
  * ST-05. When [notificationsAllowed] is false the card explains it and the controls are disabled.
- * TODO(M2): the other switches in screens.md (heads-up, encouragement, someone joins) and quiet
- * hours need settings the app doesn't store yet.
+ * TODO(M2): "Someone joins your group" needs that notification to exist, and the quiet hours row
+ * needs a decision: the daily reminder and day 30 can fall inside them.
  */
 internal data class RemindersUiState(
     val enabled: Boolean = true,
     val time: LocalTime = ReminderSettings.DEFAULT_TIME,
     val notificationsAllowed: Boolean = true,
+    val headsUp: Boolean = true,
+    val encouragement: Boolean = true,
 )
 
 internal class RemindersViewModel(
@@ -29,9 +31,14 @@ internal class RemindersViewModel(
     private val notificationsAllowed = MutableStateFlow(true)
 
     val state: StateFlow<RemindersUiState> =
-        combine(reminders.enabled, reminders.time, notificationsAllowed) { enabled, time, allowed ->
-            RemindersUiState(enabled, time, allowed)
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RemindersUiState())
+        combine(
+            reminders.enabled,
+            reminders.time,
+            notificationsAllowed,
+            reminders.headsUp,
+            reminders.encouragement,
+            ::RemindersUiState,
+        ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RemindersUiState())
 
     fun onEnabledChange(enabled: Boolean) {
         viewModelScope.launch { reminders.set(currentTime(), enabled) }
@@ -39,6 +46,14 @@ internal class RemindersViewModel(
 
     fun onTimeChange(time: LocalTime) {
         viewModelScope.launch { reminders.set(time, currentEnabled()) }
+    }
+
+    fun onHeadsUpChange(enabled: Boolean) {
+        viewModelScope.launch { reminders.setHeadsUp(enabled) }
+    }
+
+    fun onEncouragementChange(enabled: Boolean) {
+        viewModelScope.launch { reminders.setEncouragement(enabled) }
     }
 
     /** Call when the screen resumes, after the person may have changed the system setting. */
