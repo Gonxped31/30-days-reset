@@ -1,18 +1,24 @@
 package com.thirtydayreset.app.feature.friends
 
+import com.thirtydayreset.core.remote.GroupRepository
 import com.thirtydayreset.core.remote.InMemoryGroupRepository
 import com.thirtydayreset.core.remote.InviteCode
 import com.thirtydayreset.core.remote.MemberState
 import com.thirtydayreset.core.remote.MemberStatus
+import com.thirtydayreset.core.remote.Synced
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import java.io.IOException
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
@@ -22,6 +28,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 internal class FixedClock(
@@ -57,13 +64,108 @@ class FriendsViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun TestScope.viewModel(): FriendsViewModel {
-        val vm = FriendsViewModel(groups, myStatus, clock, ticks = emptyFlow())
+    private fun TestScope.viewModel(repository: GroupRepository = groups): FriendsViewModel {
+        val vm = FriendsViewModel(repository, myStatus, clock, ticks = emptyFlow())
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect { } }
         return vm
     }
 
     private fun FriendsViewModel.groupsState() = assertIs<FriendsUiState.InGroups>(state.value)
+
+    /** The in-memory groups behind a network that can be cut, and a sign-in or listener that can fail. */
+    private inner class FlakyGroups : GroupRepository by groups {
+        val offline = MutableStateFlow(false)
+        var signInFails = false
+        var loadFails = false
+        var uncachedId: String? = null
+
+        override suspend fun ensureSignedIn(): String = if (signInFails) throw IOException() else groups.ensureSignedIn()
+
+        override fun observeMyGroupsSynced() =
+            combine(groups.observeMyGroups(), offline) { list, cached ->
+                if (loadFails) throw IOException()
+                Synced(list, cached)
+            }
+
+        override fun observeMembersSynced(groupId: String) =
+            combine(groups.observeMembers(groupId), offline) { list, cached ->
+                Synced(if (cached && groupId == uncachedId) emptyList() else list, cached)
+            }
+    }
+
+    @Test
+    fun `a failed load shows the error, and pulling down loads again`() =
+        runTest {
+            groups.createGroup("Night Owls", status("Sam"))
+            val flaky = FlakyGroups().apply { loadFails = true }
+            val vm = viewModel(flaky)
+            assertEquals(FriendsUiState.Error, vm.state.value)
+            flaky.loadFails = false
+            vm.onEvent(FriendsEvent.Retry)
+            assertEquals("Night Owls", vm.groupsState().selected.name)
+        }
+
+    @Test
+    fun `a failed sign-in shows the error, and coming back to the tab tries again`() =
+        runTest {
+            val flaky = FlakyGroups().apply { signInFails = true }
+            val vm = viewModel(flaky)
+            assertEquals(FriendsUiState.Error, vm.state.value)
+            flaky.signInFails = false
+            vm.onResume()
+            assertEquals(FriendsUiState.Empty, vm.state.value)
+        }
+
+    @Test
+    fun `offline keeps the cached group with the last server time, until back online`() =
+        runTest {
+            groups.createGroup("Night Owls", status("Sam"))
+            val flaky = FlakyGroups()
+            val vm = viewModel(flaky)
+            val lastUpdate = clock.now
+            clock.now = lastUpdate.plusSeconds(600)
+            flaky.offline.value = true
+            assertNull(vm.groupsState().offline) // cached data alone is normal for a moment
+            advanceUntilIdle()
+            assertEquals(OfflineNotice(lastUpdate), vm.groupsState().offline)
+            flaky.offline.value = false
+            assertNull(vm.groupsState().offline)
+        }
+
+    @Test
+    fun `after a fresh start offline there is no last update time`() =
+        runTest {
+            groups.createGroup("Night Owls", status("Sam"))
+            val vm = viewModel(FlakyGroups().apply { offline.value = true })
+            assertNull(vm.groupsState().offline)
+            advanceUntilIdle()
+            assertEquals(OfflineNotice(null), vm.groupsState().offline)
+        }
+
+    @Test
+    fun `an empty cache is loading then offline, never the empty tab`() =
+        runTest {
+            val vm = viewModel(FlakyGroups().apply { offline.value = true })
+            assertEquals(FriendsUiState.Loading, vm.state.value)
+            advanceUntilIdle()
+            assertEquals(FriendsUiState.Offline, vm.state.value)
+        }
+
+    @Test
+    fun `offline, a group with no cached members keeps the switcher`() =
+        runTest {
+            groups.createGroup("Night Owls", status("Sam"))
+            val other = groups.createGroup("Cousins", status("Sam"))
+            val flaky = FlakyGroups().apply { uncachedId = other }
+            val vm = viewModel(flaky)
+            flaky.offline.value = true
+            vm.onEvent(FriendsEvent.SelectGroup(other))
+            advanceUntilIdle()
+            val s = vm.groupsState()
+            assertEquals(2, s.groups.size)
+            assertEquals(emptyList(), s.selected.members)
+            assertEquals(OfflineNotice(null), s.offline)
+        }
 
     @Test
     fun `without a group the tab is empty`() =

@@ -1,5 +1,6 @@
 package com.thirtydayreset.app.feature.friends
 
+import java.time.Instant
 import java.time.LocalDate
 
 /** FR-01 and FR-06: the Friends tab. The group switcher and sheets live in the state. */
@@ -9,13 +10,26 @@ sealed interface FriendsUiState {
     /** FR-01. */
     data object Empty : FriendsUiState
 
+    /** Offline with no group data on the phone. */
+    data object Offline : FriendsUiState
+
+    /** Signing in or loading failed. */
+    data object Error : FriendsUiState
+
     data class InGroups(
         val groups: List<GroupChip>,
         val selected: GroupDetail,
         val canAddGroup: Boolean,
         val sheet: FriendsSheet = FriendsSheet.None,
+        /** Null while the data is current. */
+        val offline: OfflineNotice? = null,
     ) : FriendsUiState
 }
+
+/** [lastUpdate] is when the server last answered, or null if it has not since the app started. */
+data class OfflineNotice(
+    val lastUpdate: Instant?,
+)
 
 data class GroupChip(
     val id: String,
@@ -31,7 +45,7 @@ data class GroupDetail(
     val inviteExpiresOn: LocalDate?,
 ) {
     val isFull: Boolean get() = members.size >= MAX_MEMBERS
-    val isSolo: Boolean get() = members.size <= 1
+    val isSolo: Boolean get() = members.size == 1
 
     companion object {
         const val MAX_MEMBERS = 5
@@ -104,6 +118,9 @@ sealed interface FriendsEvent {
     data object ConfirmLeave : FriendsEvent
 
     data object CloseSheet : FriendsEvent
+
+    /** Pull to refresh. */
+    data object Retry : FriendsEvent
 }
 
 const val GROUP_NAME_MAX = 30

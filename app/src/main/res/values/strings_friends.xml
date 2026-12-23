@@ -80,6 +80,8 @@
 
     <!-- FR-06 -->
     <string name="fr06_title">Friends</string>
+    <string name="fr06_offline">You\'re offline. Showing the last update from %1$s.</string>
+    <string name="fr06_offline_no_time">You\'re offline. Friends will update when you\'re back.</string>
     <string name="fr06_menu">Group settings</string>
     <string name="fr06_menu_rename">Rename group</string>
     <string name="fr06_menu_leave">Leave this group</string>

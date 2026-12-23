@@ -1,5 +1,7 @@
 package com.thirtydayreset.app.feature.friends
 
+import android.content.res.Configuration
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -7,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -15,6 +18,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -36,6 +40,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,22 +51,30 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
 import com.thirtydayreset.app.R
 import com.thirtydayreset.app.feature.home.HomeIcons
 import com.thirtydayreset.app.feature.home.MainTab
 import com.thirtydayreset.app.feature.home.MainTabBar
 import com.thirtydayreset.app.feature.home.PaperCard
+import com.thirtydayreset.app.feature.home.rememberTimeText
+import com.thirtydayreset.app.feature.paywall.PaywallIcons
+import com.thirtydayreset.app.feature.settings.InfoBanner
 import com.thirtydayreset.app.ui.Glyphs
 import com.thirtydayreset.core.designsystem.ResetShape
 import com.thirtydayreset.core.designsystem.ResetTheme
 import com.thirtydayreset.core.designsystem.ThemeMode
+import java.time.Instant
 import java.time.LocalDate
 
 /** What the screen asks its host to do besides sending events to the view model. */
@@ -73,6 +86,7 @@ data class FriendsActions(
     val onShareInvite: (code: String, groupName: String) -> Unit,
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun FriendsScreen(
     state: FriendsUiState,
@@ -89,19 +103,34 @@ internal fun FriendsScreen(
         bottomBar = { MainTabBar(selected = MainTab.FRIENDS, onSelect = actions.onOpenTab) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { inner ->
-        Box(modifier = Modifier.fillMaxSize().padding(inner), contentAlignment = Alignment.TopCenter) {
+        PullToRefreshBox(
+            // The skeleton is the progress, so the indicator only follows the finger.
+            isRefreshing = false,
+            onRefresh = { onEvent(FriendsEvent.Retry) },
+            modifier = Modifier.fillMaxSize().padding(inner),
+            contentAlignment = Alignment.TopCenter,
+        ) {
             Column(
                 modifier =
                     Modifier
                         .widthIn(max = ResetTheme.spacing.contentMaxWidth)
-                        .fillMaxWidth()
+                        .fillMaxSize()
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = ResetTheme.spacing.screenMargin, vertical = ResetTheme.spacing.md),
                 verticalArrangement = Arrangement.spacedBy(ResetTheme.spacing.md),
             ) {
                 when (state) {
-                    FriendsUiState.Loading -> Unit
+                    FriendsUiState.Loading -> LoadingFriends()
                     FriendsUiState.Empty -> EmptyFriends(actions)
+                    FriendsUiState.Offline -> InfoBanner(stringResource(R.string.fr06_offline_no_time), PaywallIcons.CloudOff)
+                    FriendsUiState.Error ->
+                        Text(
+                            stringResource(R.string.fr06_error),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+                        )
                     is FriendsUiState.InGroups -> GroupContent(state, actions, onEvent)
                 }
             }
@@ -186,6 +215,31 @@ private fun EmptyFriends(actions: FriendsActions) {
     }
 }
 
+@Composable
+private fun OfflineBanner(notice: OfflineNotice) {
+    val text =
+        notice.lastUpdate?.let { stringResource(R.string.fr06_offline, rememberTimeText(it.toEpochMilli())) }
+            ?: stringResource(R.string.fr06_offline_no_time)
+    InfoBanner(text, PaywallIcons.CloudOff)
+}
+
+/** Skeleton rows, static so there is nothing to reduce for reduced motion. */
+@Composable
+private fun LoadingFriends() {
+    PaperCard {
+        repeat(3) {
+            Row(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(ResetTheme.spacing.md),
+            ) {
+                Box(Modifier.size(40.dp).background(ResetTheme.colors.skeleton, CircleShape))
+                Box(Modifier.weight(1f).height(16.dp).background(ResetTheme.colors.skeleton, MaterialTheme.shapes.small))
+            }
+        }
+    }
+}
+
 /** FR-06. */
 @Composable
 private fun GroupContent(
@@ -194,8 +248,12 @@ private fun GroupContent(
     onEvent: (FriendsEvent) -> Unit,
 ) {
     val group = state.selected
+    state.offline?.let { OfflineBanner(it) }
     if (state.groups.size > 1) GroupSwitcher(state, onEvent)
-    Text(groupLine(group), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    // Members not on this phone yet are on the way, unless offline.
+    val loaded = group.members.isNotEmpty()
+    if (!loaded && state.offline == null) LoadingFriends()
+    if (loaded) Text(groupLine(group), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
     if (group.isSolo) {
         InviteCodeCard(
@@ -210,15 +268,17 @@ private fun GroupContent(
         )
     }
 
-    PaperCard {
-        Column(modifier = Modifier.selectableGroup()) {
-            group.members.forEach { row ->
-                MemberRowItem(row = row, onSendEncouragement = { onEvent(FriendsEvent.OpenCheer(row.uid)) })
+    if (loaded) {
+        PaperCard {
+            Column(modifier = Modifier.selectableGroup()) {
+                group.members.forEach { row ->
+                    MemberRowItem(row = row, onSendEncouragement = { onEvent(FriendsEvent.OpenCheer(row.uid)) })
+                }
             }
         }
     }
 
-    if (!group.isSolo && !group.isFull) {
+    if (loaded && !group.isSolo && !group.isFull) {
         InviteCodeCard(
             code = group.inviteCode,
             expiresOn = group.inviteExpiresOn,
@@ -518,4 +578,23 @@ private fun GroupPreview() {
 @Composable
 private fun CheerPreview() {
     ResetTheme(themeMode = ThemeMode.Day) { CheerSheet(FriendsSheet.Cheer("b", "Jonas", selectedPreset = 1), {}) }
+}
+
+private class ConnectionStates : PreviewParameterProvider<FriendsUiState> {
+    override val values =
+        sequenceOf(
+            FriendsUiState.Loading,
+            sampleState().copy(offline = OfflineNotice(Instant.EPOCH)),
+            FriendsUiState.Offline,
+            FriendsUiState.Error,
+        )
+}
+
+@Preview(name = "Friends, states, day", heightDp = 1200)
+@Preview(name = "Friends, states, night", heightDp = 1200, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun StatesPreview(
+    @PreviewParameter(ConnectionStates::class) state: FriendsUiState,
+) {
+    ResetTheme { FriendsScreen(state, SnackbarHostState(), previewActions, {}) }
 }

@@ -9,21 +9,31 @@ import com.thirtydayreset.app.feature.home.minuteTicks
 import com.thirtydayreset.app.vmFactory
 import com.thirtydayreset.core.data.ProgramDay
 import com.thirtydayreset.core.remote.Group
+import com.thirtydayreset.core.remote.GroupMember
 import com.thirtydayreset.core.remote.GroupRepository
+import com.thirtydayreset.core.remote.Synced
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Clock
@@ -50,51 +60,114 @@ class FriendsViewModel(
     private val _effects = MutableSharedFlow<FriendsEffect>(extraBufferCapacity = 4, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     val effects: SharedFlow<FriendsEffect> = _effects
 
-    private val myGroups: Flow<List<Group>> =
-        groups
-            .observeMyGroups()
-            .onStart { myUid = groups.ensureSignedIn() }
+    private val retries = MutableStateFlow(0)
+    private var failed = false
+    private val cached = MutableStateFlow(false)
+    private var lastUpdate: Instant? = null
 
     private val pulse: Flow<Unit> = combine(ticks.onStart { emit(Unit) }, resumes) { _, _ -> }
 
-    private val detail: Flow<Pair<Group, List<MemberRow>>?> =
-        combine(myGroups, selectedId) { list, wanted -> list.firstOrNull { it.id == wanted } ?: list.firstOrNull() }
-            .flatMapLatest { group ->
-                if (group == null) {
-                    flowOf(null)
-                } else {
-                    combine(groups.observeMembers(group.id), pulse) { members, _ ->
-                        val today = ProgramDay.dateOf(clock.instant(), clock.zone)
-                        group to memberRows(members.map { it.uid to it.status }, myUid, today, clock.zone)
-                    }
+    /** Null while loading. */
+    private val loaded: Flow<Result<Loaded>?> =
+        retries.flatMapLatest {
+            load()
+                .map<Loaded, Result<Loaded>?> { Result.success(it) }
+                .onStart { if (failed) emit(null) }
+                .catch { emit(Result.failure(it)) }
+                .onEach {
+                    failed = it?.isFailure == true
+                    cached.value = it?.getOrNull()?.fromCache == true
                 }
-            }
+        }
+
+    // Listeners answer from the cache first even when online, so only a lasting cache answer means offline.
+    private val offline: Flow<Boolean> =
+        cached.transformLatest {
+            if (it) delay(OFFLINE_GRACE_MS)
+            emit(it)
+        }
 
     val state: StateFlow<FriendsUiState> =
-        combine(myGroups, detail, sheet, expiries) { list, selected, currentSheet, expiry ->
-            if (list.isEmpty() || selected == null) {
-                FriendsUiState.Empty
-            } else {
-                val (group, rows) = selected
-                FriendsUiState.InGroups(
-                    groups = list.map { GroupChip(it.id, it.name) },
-                    selected =
-                        GroupDetail(
-                            id = group.id,
-                            name = group.name,
-                            members = rows,
-                            inviteCode = group.inviteCode,
-                            inviteExpiresOn = expiry[group.inviteCode]?.let { dateOf(it) },
-                        ),
-                    canAddGroup = list.size < GroupDetail.MAX_GROUPS,
-                    sheet = currentSheet,
-                )
+        combine(loaded, offline, sheet, expiries) { result, isOffline, currentSheet, expiry ->
+            val data = result?.getOrNull()
+            val showOffline = isOffline && data?.fromCache == true
+            when {
+                result == null -> FriendsUiState.Loading
+                data == null -> FriendsUiState.Error
+                data.selected == null ->
+                    when {
+                        !data.fromCache -> FriendsUiState.Empty
+                        // An empty cache does not prove there is no group.
+                        showOffline -> FriendsUiState.Offline
+                        else -> FriendsUiState.Loading
+                    }
+                else -> {
+                    val group = data.selected
+                    FriendsUiState.InGroups(
+                        groups = data.groups.map { GroupChip(it.id, it.name) },
+                        selected =
+                            GroupDetail(
+                                id = group.id,
+                                name = group.name,
+                                members = data.rows,
+                                inviteCode = group.inviteCode,
+                                inviteExpiresOn = expiry[group.inviteCode]?.let { dateOf(it) },
+                            ),
+                        canAddGroup = data.groups.size < GroupDetail.MAX_GROUPS,
+                        sheet = currentSheet,
+                        // No time when nothing of this group is on screen.
+                        offline = if (showOffline) OfflineNotice(lastUpdate.takeIf { data.rows.isNotEmpty() }) else null,
+                    )
+                }
             }.also { current = it as? FriendsUiState.InGroups }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), FriendsUiState.Loading)
+
+    private class Loaded(
+        val groups: List<Group>,
+        val selected: Group?,
+        val rows: List<MemberRow>,
+        val fromCache: Boolean,
+    )
+
+    // Signs in once, before any listener starts.
+    private fun load(): Flow<Loaded> =
+        flow {
+            myUid = groups.ensureSignedIn()
+            emitAll(watch())
+        }
+
+    private fun watch(): Flow<Loaded> {
+        val mine = groups.observeMyGroupsSynced().onEach { noteUpdate(it) }
+        val selected =
+            combine(mine, selectedId) { list, wanted -> list.value.firstOrNull { it.id == wanted } ?: list.value.firstOrNull() }
+        val members =
+            selected
+                .map { it?.id }
+                .distinctUntilChanged()
+                .flatMapLatest { id ->
+                    if (id == null) {
+                        flowOf(id to Synced(emptyList<GroupMember>(), fromCache = false))
+                    } else {
+                        groups.observeMembersSynced(id).onEach { noteUpdate(it) }.map { id to it }
+                    }
+                }
+        return combine(mine, selected, members, pulse) { list, group, (id, synced), _ ->
+            // Right after a switch the members can still be the previous group's.
+            if (id != group?.id) return@combine null
+            val today = ProgramDay.dateOf(clock.instant(), clock.zone)
+            val rows = memberRows(synced.value.map { it.uid to it.status }, myUid, today, clock.zone)
+            Loaded(list.value, group, rows, list.fromCache || synced.fromCache)
+        }.filterNotNull()
+    }
+
+    private fun noteUpdate(synced: Synced<*>) {
+        if (!synced.fromCache) lastUpdate = clock.instant()
+    }
 
     /** Call from ON_RESUME: refreshes my row in every group and the invite expiry. */
     fun onResume() {
         resumes.update { it + 1 }
+        if (failed) retry()
         viewModelScope.launch { publishMyStatus() }
     }
 
@@ -133,8 +206,11 @@ class FriendsViewModel(
             FriendsEvent.AskLeave -> sheet.value = FriendsSheet.ConfirmLeave
             FriendsEvent.ConfirmLeave -> leave()
             FriendsEvent.CloseSheet -> sheet.value = FriendsSheet.None
+            FriendsEvent.Retry -> retry()
         }
     }
+
+    private fun retry() = retries.update { it + 1 }
 
     private fun openCheer(uid: String) {
         val row = current?.selected?.members?.firstOrNull { it.uid == uid && !it.isMe } ?: return
@@ -219,6 +295,7 @@ class FriendsViewModel(
 
     companion object {
         private const val STOP_TIMEOUT_MS = 5_000L
+        private const val OFFLINE_GRACE_MS = 3_000L
 
         fun factory(app: ResetApp): ViewModelProvider.Factory =
             vmFactory {
