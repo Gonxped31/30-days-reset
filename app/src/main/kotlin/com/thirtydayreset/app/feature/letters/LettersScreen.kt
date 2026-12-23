@@ -2,6 +2,7 @@ package com.thirtydayreset.app.feature.letters
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,12 +40,14 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.thirtydayreset.app.R
 import com.thirtydayreset.app.feature.home.HomeFormat
@@ -122,7 +125,15 @@ private fun LettersContent(
         }
         state.letter?.let { LetterSectionCard(it, onEvent) }
         state.line?.let { LineCard(it, onChange = { onEvent(LettersEvent.OpenChangeLine) }) }
-        state.earlier.forEach { LetterSectionCard(it, onEvent) }
+        if (state.earlier.isNotEmpty()) {
+            Text(
+                text = stringResource(R.string.lt01_earlier),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.semantics { heading() },
+            )
+        }
+        state.earlier.forEach { LetterSectionCard(it, onEvent, earlier = true) }
         // TODO(M2): "Your reply" row and "Write a new letter" action after day 30 (D30-02..D30-04).
     }
 }
@@ -131,13 +142,17 @@ private fun LettersContent(
 private fun LetterSectionCard(
     letter: LetterSection,
     onEvent: (LettersEvent) -> Unit,
+    earlier: Boolean = false,
 ) {
     when (letter) {
-        is LetterSection.Sealed -> SealedLetterCard(letter, onClick = { onEvent(LettersEvent.OpenSealedInfo) })
+        is LetterSection.Sealed ->
+            SealedLetterCard(letter, onClick = { onEvent(LettersEvent.OpenSealedInfo(letter.opensOn.takeIf { earlier })) })
         is LetterSection.Readable ->
             LetterPreviewCard(
                 title = stringResource(R.string.lt01_preview_title, HomeFormat.monthAndDay(letter.writtenOn, rememberLocale())),
                 preview = letter.preview,
+                modifier =
+                    Modifier.clip(ResetShape.Letter).clickable(role = Role.Button) { onEvent(LettersEvent.OpenLetter(letter.id)) },
             )
     }
 }
@@ -232,10 +247,11 @@ private fun LineCard(
 internal fun LetterPreviewCard(
     title: String,
     preview: String,
+    modifier: Modifier = Modifier,
 ) {
     val colors = ResetTheme.colors
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
-    Surface(shape = ResetShape.Letter, color = colors.letterPaper, shadowElevation = 1.dp, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = ResetShape.Letter, color = colors.letterPaper, shadowElevation = 1.dp, modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 22.dp, vertical = 20.dp)) {
             Text(text = title, style = MaterialTheme.typography.bodySmall, color = colors.onLetterPaper)
             Text(
@@ -277,7 +293,8 @@ private fun LettersSheetHost(
     ) {
         when (sheet) {
             LettersSheet.None -> Unit
-            LettersSheet.SealedInfo -> SealedInfoSheetContent(onClose = { onEvent(LettersEvent.DismissSheet) })
+            is LettersSheet.SealedInfo ->
+                SealedInfoSheetContent(onClose = { onEvent(LettersEvent.DismissSheet) }, earlierOpensOn = sheet.earlierOpensOn)
             is LettersSheet.ChangeLine -> ChangeLineSheetContent(sheet, onEvent)
         }
     }
@@ -287,6 +304,7 @@ private fun LettersSheetHost(
 internal fun SealedInfoSheetContent(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    earlierOpensOn: LocalDate? = null,
 ) {
     Column(
         modifier =
@@ -297,7 +315,10 @@ internal fun SealedInfoSheetContent(
         verticalArrangement = Arrangement.spacedBy(ResetTheme.spacing.md),
     ) {
         Text(
-            text = stringResource(R.string.lt01_sealed_sheet),
+            text =
+                earlierOpensOn?.let {
+                    stringResource(R.string.lt01_sealed_sheet_earlier, HomeFormat.monthAndDay(it, rememberLocale()))
+                } ?: stringResource(R.string.lt01_sealed_sheet),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.semantics { heading() },
@@ -414,6 +435,18 @@ private fun LettersReadableNightPreview() = ResetTheme(ThemeMode.Night) { Letter
 @Composable
 private fun LettersEarlierPreview() =
     ResetTheme(ThemeMode.Day) { LettersScreen(sealed().copy(earlier = listOfNotNull(readable().letter)), {}) }
+
+@PreviewLightDark
+@Composable
+private fun EarlierSealedSheetPreview() =
+    ResetTheme {
+        Surface(color = ResetTheme.colors.sheetContainer) { SealedInfoSheetContent(onClose = {}, earlierOpensOn = opens) }
+    }
+
+@Preview(name = "Letters, with an earlier letter, night", widthDp = 380, heightDp = 800)
+@Composable
+private fun LettersEarlierNightPreview() =
+    ResetTheme(ThemeMode.Night) { LettersScreen(sealed().copy(earlier = listOfNotNull(readable().letter)), {}) }
 
 @Preview(name = "Letters, loading, day", widthDp = 380, heightDp = 400)
 @Composable

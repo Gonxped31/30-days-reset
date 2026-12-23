@@ -153,6 +153,12 @@ internal interface LetterDao {
         kind: LetterKind,
         atMs: Long,
     )
+
+    @Query("UPDATE letter SET openedAt = :atMs WHERE id = :id AND openedAt IS NULL")
+    suspend fun markOpenedById(
+        id: Long,
+        atMs: Long,
+    )
 }
 
 @Dao

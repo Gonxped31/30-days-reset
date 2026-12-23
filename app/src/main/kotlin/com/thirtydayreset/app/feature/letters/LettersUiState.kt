@@ -31,14 +31,17 @@ sealed interface LetterSection {
     data class Readable(
         val writtenOn: LocalDate,
         val preview: String,
+        val id: Long = 0,
     ) : LetterSection
 }
 
 sealed interface LettersSheet {
     data object None : LettersSheet
 
-    /** "Sealed until day 30. It'll be worth the wait." */
-    data object SealedInfo : LettersSheet
+    /** The sealed sheet. [earlierOpensOn] is set for a letter from an earlier reset. */
+    data class SealedInfo(
+        val earlierOpensOn: LocalDate? = null,
+    ) : LettersSheet
 
     data class ChangeLine(
         val draft: String,
@@ -50,7 +53,9 @@ sealed interface LettersSheet {
 const val LINE_MAX_LENGTH = 120
 
 sealed interface LettersEvent {
-    data object OpenSealedInfo : LettersEvent
+    data class OpenSealedInfo(
+        val earlierOpensOn: LocalDate? = null,
+    ) : LettersEvent
 
     data object OpenChangeLine : LettersEvent
 
@@ -68,4 +73,8 @@ sealed interface LettersEvent {
     ) : LettersEvent
 
     data object TurnBlockingBackOn : LettersEvent
+
+    data class OpenLetter(
+        val id: Long,
+    ) : LettersEvent
 }

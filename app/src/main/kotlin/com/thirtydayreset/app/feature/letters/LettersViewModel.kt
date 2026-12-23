@@ -72,7 +72,7 @@ class LettersViewModel(
 
     fun onEvent(event: LettersEvent) {
         when (event) {
-            LettersEvent.OpenSealedInfo -> sheet.value = LettersSheet.SealedInfo
+            is LettersEvent.OpenSealedInfo -> sheet.value = LettersSheet.SealedInfo(event.earlierOpensOn)
             LettersEvent.OpenChangeLine -> {
                 val draft = lastLine.orEmpty()
                 sheet.value = LettersSheet.ChangeLine(draft = draft, canSave = false)
@@ -89,7 +89,7 @@ class LettersViewModel(
             }
             LettersEvent.SaveLine -> saveLine()
             LettersEvent.DismissSheet -> sheet.value = LettersSheet.None
-            is LettersEvent.OpenTab, LettersEvent.TurnBlockingBackOn -> Unit
+            is LettersEvent.OpenTab, is LettersEvent.OpenLetter, LettersEvent.TurnBlockingBackOn -> Unit
         }
     }
 
@@ -114,7 +114,11 @@ class LettersViewModel(
         return if (today.isBefore(letter.unlockOn)) {
             LetterSection.Sealed(letter.unlockOn, ChronoUnit.DAYS.between(today, letter.unlockOn).toInt())
         } else {
-            LetterSection.Readable(ProgramDay.dateOf(Instant.ofEpochMilli(letter.createdAt), zone), previewOf(letter.body))
+            LetterSection.Readable(
+                ProgramDay.dateOf(Instant.ofEpochMilli(letter.createdAt), zone),
+                previewOf(letter.body),
+                letter.id,
+            )
         }
     }
 

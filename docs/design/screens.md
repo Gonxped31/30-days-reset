@@ -440,6 +440,10 @@ The Today status card shows up to 3 friend avatars from **all** your groups: fri
 - After day 30: subtitle "Always readable, with or without a subscription."; letter preview card ("January 1, day-1 letter" + first lines on ruled paper); row "Your reply" / "Written January 30"; Tonal "Write a new letter".
 - Change line sheet: "Change the line you carry" / "Your letter stays sealed, so write the line fresh." Field "Your line" (Young Serif, counter "/ 120"), Primary "Save line".
 - Always available, including letters-only mode.
+- Letters from earlier resets sit under the heading "Earlier letters", shown only when there are any.
+- Tap a readable letter (current or earlier) → the whole letter, as on D30-02, headed "Written {date}.", with a back button. Read-only: no recap, "See your 30 days" or "You kept …" line. A sealed letter's text is never shown.
+- Tap a sealed earlier letter → sheet: "Sealed until {date}. It'll be worth the wait."
+- If someone starts a new 30 days before an earlier letter's date, that letter opens quietly in Letters on its date, with no notification.
 
 ---
 
@@ -563,7 +567,7 @@ Screen "Privacy, in plain words" with four cards (phone, server, never collected
 
 **After the wait (HM-01 "reset ended")**
 - Title "Reset ended", chip "{kept} days kept", neutral banner "You ended your reset on {date}. Blocking is off. Your letters and calendar are still here." Action "Start a new 30 days".
-- Letter card: "Your letter opens on {date}" / "It stays sealed until then". The day-30 notification still comes on that date.
+- Letter card: "Your letter opens on {date}" / "It stays sealed until then". The day-30 notification still comes on that date, unless a new 30 days has started by then: the letter then opens quietly in Letters.
 - Friends see the badge "Reset ended" (pause icon). Check-in card is hidden.
 
 ## 11. Notifications (channel → copy)

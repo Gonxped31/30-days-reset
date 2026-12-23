@@ -12,6 +12,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.thirtydayreset.app.ResetApp
 import com.thirtydayreset.app.feature.block.BlockActivity
+import com.thirtydayreset.app.feature.letters.LetterRoute
 import com.thirtydayreset.app.feature.letters.LettersRoute
 import com.thirtydayreset.app.feature.settings.PLAY_SUBSCRIPTIONS_URL
 import com.thirtydayreset.app.feature.settings.openUrl
@@ -45,7 +46,12 @@ fun NavGraphBuilder.homeGraph(navController: NavController) {
         LettersRoute(
             onOpenTab = navController::navigateToTab,
             onTurnBlockingBackOn = { navController.navigate(Routes.PERM_DISCLOSURE) },
+            onOpenLetter = { navController.navigate(Routes.letter(it)) },
         )
+    }
+    composable(Routes.LETTER) { entry ->
+        val id = entry.arguments?.getString(Routes.ARG_LETTER_ID)?.toLongOrNull() ?: 0L
+        LetterRoute(id, onBack = { navController.popBackStack(Routes.LETTER, inclusive = true) })
     }
 }
 

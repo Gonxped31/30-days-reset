@@ -136,6 +136,12 @@ interface LetterRepository {
         kind: LetterKind,
         atMs: Long,
     )
+
+    /** Same, for one letter by [id]: earlier letters are not the current one of their kind. */
+    suspend fun markOpened(
+        id: Long,
+        atMs: Long,
+    )
 }
 
 /** Daily check-ins, keyed by program day. */

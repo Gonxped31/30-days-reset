@@ -13,6 +13,7 @@ import com.thirtydayreset.app.feature.home.MainTab
 fun LettersRoute(
     onOpenTab: (MainTab) -> Unit,
     onTurnBlockingBackOn: () -> Unit,
+    onOpenLetter: (Long) -> Unit,
     viewModel: LettersViewModel = viewModel(factory = LettersViewModel.factory(LocalContext.current.applicationContext as ResetApp)),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -26,6 +27,7 @@ fun LettersRoute(
             when (event) {
                 is LettersEvent.OpenTab -> onOpenTab(event.tab)
                 LettersEvent.TurnBlockingBackOn -> onTurnBlockingBackOn()
+                is LettersEvent.OpenLetter -> onOpenLetter(event.id)
                 else -> viewModel.onEvent(event)
             }
         },
