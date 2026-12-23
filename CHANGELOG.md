@@ -9,6 +9,7 @@ The release workflow publishes the section matching the tag (`## [X.Y.Z]`) as th
 ### Added
 - Project skeleton: modules, Firestore rules with emulator tests, CI/CD workflows, design system theme, fonts and launcher icon.
 - A notification at 07:00 on day 30 says your letter is ready and opens it. Kind word notifications open Friends.
+- The Friends tab shows loading, offline and error states, and pulling down tries again.
 
 <!--
 Template for a release (move items out of Unreleased):
