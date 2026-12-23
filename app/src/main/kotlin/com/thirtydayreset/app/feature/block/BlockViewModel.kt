@@ -22,6 +22,7 @@ import com.thirtydayreset.core.data.ProgramDay
 import com.thirtydayreset.core.data.ProgressCalculator
 import com.thirtydayreset.core.data.ResetPlan
 import com.thirtydayreset.core.data.ResetRepository
+import com.thirtydayreset.core.data.ResetStatus
 import com.thirtydayreset.core.data.UnlockRepository
 import com.thirtydayreset.core.data.UnlockSource
 import com.thirtydayreset.core.data.UnlockWindow
@@ -63,6 +64,8 @@ sealed interface BlockUiState {
         val timesUp: Boolean,
         /** Set while an emergency wait is running. */
         val emergencyWait: HoursMinutes?,
+        /** Blocking is kept after day 30: there is no day to count. */
+        val keptBlocking: Boolean = false,
     ) : BlockUiState
 
     /** BL-03. [scanRequest] changes each time the scanner should open. */
@@ -349,6 +352,7 @@ class BlockViewModel(
             repeatedOpen = local.repeatedOpen,
             timesUp = local.timesUp,
             emergencyWait = wait,
+            keptBlocking = plan?.status == ResetStatus.KEPT_BLOCKING,
         )
     }
 

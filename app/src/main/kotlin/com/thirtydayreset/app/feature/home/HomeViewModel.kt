@@ -252,7 +252,16 @@ class HomeViewModel(
         // The lock and its warnings are shown.
         val guarding = phase == HomePhase.ACTIVE || phase == HomePhase.KEPT_BLOCKING
         val lock =
-            if (guarding) lockStatus(devices, endState, nowMs) else LockStatus.Locked(devices.apps.size, null)
+            if (guarding) {
+                lockStatus(
+                    devices,
+                    endState,
+                    nowMs,
+                    phase == HomePhase.KEPT_BLOCKING,
+                )
+            } else {
+                LockStatus.Locked(devices.apps.size, null)
+            }
 
         return HomeUiState.Content(
             phase = phase,
@@ -313,10 +322,11 @@ class HomeViewModel(
         devices: DeviceData,
         endState: CoolingOff.State?,
         nowMs: Long,
+        keptBlocking: Boolean,
     ): LockStatus {
         if (endState is CoolingOff.State.Waiting) {
             val (hours, minutes) = hoursAndMinutes(endState.remainingMs)
-            return LockStatus.EndWait(hours, minutes, blockingOff = !devices.hasAccess)
+            return LockStatus.EndWait(hours, minutes, blockingOff = !devices.hasAccess, keptBlocking = keptBlocking)
         }
         if (!devices.hasAccess) return LockStatus.Paused
         if (UnlockWindow.isOpen(devices.unlockedUntil, nowMs)) {

@@ -116,11 +116,13 @@ private fun BlockTop(
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.semantics { heading() },
                 )
-                Text(
-                    text = stringResource(R.string.bl01_day, state.day, state.lengthDays),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (!state.keptBlocking) {
+                    Text(
+                        text = stringResource(R.string.bl01_day, state.day, state.lengthDays),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
         Spacer(Modifier.height(spacing.xxl))
@@ -466,6 +468,10 @@ private fun BlockRepeatedAndTimesUpPreview() {
 private fun BlockNoLineNoLocationPreview() {
     ResetTheme { BlockScreen(previewState(line = null, location = null), appIcon = null, onEvent = {}) }
 }
+
+@BlockDayAndNight
+@Composable
+private fun BlockKeptBlockingPreview() = ResetTheme { BlockScreen(previewState().copy(keptBlocking = true), appIcon = null, onEvent = {}) }
 
 @BlockDayAndNight
 @Composable

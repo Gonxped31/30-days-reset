@@ -73,11 +73,11 @@ private fun ChoiceCard(
     selected: Boolean,
     onSelect: () -> Unit,
 ) {
-    val label =
+    val (label, body) =
         when (choice) {
-            NextChoice.NEW_RESET -> R.string.d30_04_new_reset
-            NextChoice.KEEP_BLOCKING -> R.string.d30_04_keep_blocking
-            NextChoice.BREAK -> R.string.d30_04_break
+            NextChoice.NEW_RESET -> R.string.d30_04_new_reset to R.string.d30_04_new_reset_body
+            NextChoice.KEEP_BLOCKING -> R.string.d30_04_keep_blocking to R.string.d30_04_keep_blocking_body
+            NextChoice.BREAK -> R.string.d30_04_break to R.string.d30_04_break_body
         }
     Surface(
         shape = ResetShape.Card,
@@ -96,11 +96,18 @@ private fun ChoiceCard(
             horizontalArrangement = Arrangement.spacedBy(ResetTheme.spacing.sm),
         ) {
             RadioButton(selected = selected, onClick = null)
-            Text(
-                text = stringResource(label),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
+            Column {
+                Text(
+                    text = stringResource(label),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = stringResource(body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

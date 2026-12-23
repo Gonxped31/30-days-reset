@@ -62,12 +62,14 @@
     <string name="hm01_status_emergency_title">Emergency unlock in %1$d h %2$d min</string>
     <string name="hm01_status_emergency_body">Apps stay locked until then</string>
     <string name="hm01_status_end_title">Your reset ends in %1$d h %2$d min</string>
+    <string name="hm01_status_end_title_kept">Blocking ends in %1$d h %2$d min</string>
     <string name="hm01_status_end_body">Blocking stays on until then</string>
     <string name="hm01_status_end_cancel">Cancel</string>
     <!-- Letters-only mode, in the words screens.md gives the Lock status widget when the subscription ended. -->
     <string name="hm01_status_paused_title">Paused</string>
     <string name="hm01_status_paused_body">Blocking is off</string>
     <string name="hm01_snackbar_reset_continues">Your reset continues.</string>
+    <string name="hm01_snackbar_blocking_stays">Blocking stays on.</string>
 
     <plurals name="hm01_letter_opens_in">
         <item quantity="one">Your letter opens in %d day</item>

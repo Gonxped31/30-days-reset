@@ -106,6 +106,10 @@ class BlockViewModelTest {
             assertEquals(KeyKind.NFC_TAG, locked.keyKind)
             assertTrue(locked.line in listOf("I want my evenings back.", "Read more, scroll less."))
             assertNull(locked.emergencyWait)
+            assertFalse(locked.keptBlocking)
+
+            reset.markKeptBlocking() // no day left to count
+            assertTrue(vm.locked().keptBlocking)
         }
 
     @Test

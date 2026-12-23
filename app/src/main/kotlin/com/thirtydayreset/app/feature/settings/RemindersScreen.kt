@@ -117,8 +117,7 @@ internal fun RemindersScreen(
         if (BuildConfig.FRIENDS_ENABLED) {
             SwitchRow(R.string.st05_encouragement_switch, state.encouragement, controlsEnabled, onEncouragementChange)
         }
-        // TODO(M2): "Someone joins your group" (off by default) once that notification exists, and the
-        // quiet hours row once the owner settles what it covers.
+        // TODO(M2): "Someone joins your group" (off by default) once that notification exists.
     }
     if (pickingTime) {
         TimeDialog(

@@ -37,7 +37,10 @@
     <string name="d30_04_title">What\'s next?</string>
     <string name="d30_04_body">You kept %1$d of %2$d days. Whatever you choose, it was worth it.</string>
     <string name="d30_04_new_reset">Start another 30 days</string>
+    <string name="d30_04_new_reset_body">New letter, same sticker and apps</string>
     <string name="d30_04_keep_blocking">Keep blocking, no counting</string>
+    <string name="d30_04_keep_blocking_body">Blocking stays on, calendar off</string>
     <string name="d30_04_break">Take a break</string>
+    <string name="d30_04_break_body">Blocking off, letters stay</string>
     <string name="d30_04_continue">Continue</string>
 </resources>

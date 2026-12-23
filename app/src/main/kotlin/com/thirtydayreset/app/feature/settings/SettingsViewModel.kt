@@ -2,6 +2,7 @@ package com.thirtydayreset.app.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.thirtydayreset.app.R
 import com.thirtydayreset.app.appearance.ThemeSettings
 import com.thirtydayreset.app.billing.SubscriptionRepository
 import com.thirtydayreset.app.reminders.ReminderSettings
@@ -46,7 +47,23 @@ internal data class SettingsUiState(
     val versionName: String = "",
     /** Null while Play Billing is off: the Plan row then says "Not subscribed" and leads nowhere. */
     val plan: PlanSummary? = null,
-)
+    /** Letters-only mode. */
+    val blockingOff: Boolean = false,
+    /** Blocking is kept after day 30. */
+    val keptBlocking: Boolean = false,
+) {
+    /** What the "End my reset" row says while no wait runs. */
+    val endValue: Int get() =
+        when {
+            blockingOff && keptBlocking -> R.string.st01_end_value_off_kept
+            blockingOff -> R.string.st01_end_value_off
+            else -> R.string.st01_end_value
+        }
+
+    /** What the snackbar says after the wait is cancelled. */
+    val endCancelledText: Int get() =
+        if (keptBlocking && !blockingOff) R.string.st11_cancelled_kept else R.string.st11_cancelled
+}
 
 internal class SettingsViewModel(
     reset: ResetRepository,
@@ -59,6 +76,7 @@ internal class SettingsViewModel(
     private val versionName: String,
     /** Null while Play Billing is off. */
     subscription: SubscriptionRepository? = null,
+    access: Flow<Boolean> = flowOf(true),
     private val isBlockingPermissionOn: () -> Boolean,
 ) : ViewModel() {
     private val accessibilityOn = MutableStateFlow(isBlockingPermissionOn())
@@ -84,14 +102,15 @@ internal class SettingsViewModel(
                 endWait = wait,
                 showEndReset = plan?.status != ResetStatus.ENDED && plan?.status != ResetStatus.COMPLETED,
                 versionName = versionName,
+                keptBlocking = plan?.status == ResetStatus.KEPT_BLOCKING,
             )
         }
 
     private val plan: Flow<PlanSummary?> = subscription?.status?.map { it.planSummary() } ?: flowOf(null)
 
     val state: StateFlow<SettingsUiState> =
-        combine(summary, accessibilityOn, theme.mode, plan) { base, on, mode, plan ->
-            base.copy(accessibilityOn = on, themeMode = mode, plan = plan)
+        combine(summary, accessibilityOn, theme.mode, plan, access) { base, on, mode, plan, hasAccess ->
+            base.copy(accessibilityOn = on, themeMode = mode, plan = plan, blockingOff = !hasAccess)
         }.stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5_000),

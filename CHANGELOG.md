@@ -13,9 +13,12 @@ The release workflow publishes the section matching the tag (`## [X.Y.Z]`) as th
 - An invite link or "I have an invite code" is now remembered through setup, then opens the join screen.
 - Settings > Reminders has switches for the heads-up before apps lock again and for friends' encouragement.
 - After day 30, choose what's next: another 30 days with a new letter, blocking without counting, or a break. A new 30 days can also follow an ended reset.
+- Each choice after day 30 says what it does.
 
 ### Fixed
 - The daily check-in reminder stops once the 30 days are over.
+- Texts match your situation when you keep blocking without counting, or when blocking is off: no day count, and no promise of blocking that isn't running.
+- Emergency unlock is no longer offered when there is nothing to unlock.
 
 <!--
 Template for a release (move items out of Unreleased):

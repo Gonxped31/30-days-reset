@@ -43,6 +43,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import com.thirtydayreset.app.R.string as S
 
 private class MutableClock(
     var now: Instant,
@@ -577,5 +578,25 @@ class HomeViewModelTest {
             vm.onEvent(HomeEvent.SelectMood(CheckInMood.KEPT))
             vm.onEvent(HomeEvent.SubmitCheckIn)
             assertEquals(CheckInMood.KEPT, checkIns.get(start)?.mood)
+        }
+
+    @Test
+    fun `only kept blocking with access changes what the end wait says`() =
+        runTest {
+            startOn(start)
+            reset.requestEnd(noon.toEpochMilli(), device.elapsed, device.boot)
+            val access = MutableStateFlow(true)
+            val vm = viewModel(access = access)
+
+            fun texts() = (vm.content().lockStatus as LockStatus.EndWait).let { listOf(it.title, it.cancelledText) }
+            val usual = listOf(S.hm01_status_end_title, S.hm01_snackbar_reset_continues)
+
+            assertEquals(usual, texts())
+            access.value = false
+            assertEquals(usual, texts())
+            reset.markKeptBlocking()
+            assertEquals(usual, texts())
+            access.value = true
+            assertEquals(listOf(S.hm01_status_end_title_kept, S.hm01_snackbar_blocking_stays), texts())
         }
 }

@@ -12,6 +12,7 @@ import com.thirtydayreset.core.data.ProgramDay
 import com.thirtydayreset.core.data.ProgressCalculator
 import com.thirtydayreset.core.data.ResetPlan
 import com.thirtydayreset.core.data.ResetRepository
+import com.thirtydayreset.core.data.ResetStatus
 import com.thirtydayreset.core.data.UnlockRepository
 import com.thirtydayreset.core.data.UnlockSource
 import com.thirtydayreset.core.data.UnlockWindow
@@ -45,6 +46,8 @@ sealed interface EmergencyUiState {
         val unlockMinutes: Int,
         val day: Int,
         val location: String?,
+        /** Blocking is kept after day 30: there is no day to mention. */
+        val keptBlocking: Boolean = false,
     ) : EmergencyUiState
 
     /** EM-03. */
@@ -135,6 +138,7 @@ class EmergencyViewModel(
                     unlockMinutes = minutes,
                     day = currentDay(context),
                     location = context.key?.locationLabel,
+                    keptBlocking = context.plan?.status == ResetStatus.KEPT_BLOCKING,
                 )
             }
         }

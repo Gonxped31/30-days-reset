@@ -11,6 +11,7 @@ import com.thirtydayreset.core.data.FakeKeyRepository
 import com.thirtydayreset.core.data.FakeResetRepository
 import com.thirtydayreset.core.data.KeyKind
 import com.thirtydayreset.core.designsystem.ThemeMode
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import java.time.LocalDate
 import java.time.LocalTime
@@ -19,6 +20,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import com.thirtydayreset.app.R.string as S
 
 class SettingsViewModelTest : MainDispatcherTest() {
     private val reset = FakeResetRepository()
@@ -126,5 +128,24 @@ class SettingsViewModelTest : MainDispatcherTest() {
             permissionOn = false
             vm.onResumed()
             assertFalse(vm.state.value.accessibilityOn)
+        }
+
+    @Test
+    fun `each state gets its own End my reset texts`() =
+        runTest {
+            reset.startPlan(LocalDate.of(2027, 1, 2), unlockMinutes = 15)
+            val access = MutableStateFlow(true)
+            val vm = SettingsViewModel(reset, apps, keys, reminders, theme, clock, OneTick, "1.2.3", access = access) { true }
+            keepActive(vm.state)
+
+            fun texts() = vm.state.value.let { listOf(it.endValue, it.endCancelledText) }
+
+            assertEquals(listOf(S.st01_end_value, S.st11_cancelled), texts())
+            access.value = false
+            assertEquals(listOf(S.st01_end_value_off, S.st11_cancelled), texts())
+            reset.markKeptBlocking()
+            assertEquals(listOf(S.st01_end_value_off_kept, S.st11_cancelled), texts())
+            access.value = true
+            assertEquals(listOf(S.st01_end_value, S.st11_cancelled_kept), texts())
         }
 }

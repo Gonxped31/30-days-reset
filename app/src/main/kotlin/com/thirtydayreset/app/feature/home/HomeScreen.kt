@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.thirtydayreset.app.R
 import com.thirtydayreset.app.billing.SubscriptionConfig
 import com.thirtydayreset.app.feature.permissions.DayNightPreviews
@@ -48,9 +49,10 @@ fun HomeScreen(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val resetContinues = stringResource(R.string.hm01_snackbar_reset_continues)
+    val endWait = (state as? HomeUiState.Content)?.lockStatus as? LockStatus.EndWait
+    val cancelledText = stringResource(endWait?.cancelledText ?: R.string.hm01_snackbar_reset_continues)
     val handle: (HomeEvent) -> Unit = { event ->
-        if (event == HomeEvent.CancelEnd) scope.launch { snackbarHostState.showSnackbar(resetContinues) }
+        if (event == HomeEvent.CancelEnd) scope.launch { snackbarHostState.showSnackbar(cancelledText) }
         onEvent(event)
     }
     Scaffold(
@@ -354,7 +356,7 @@ private fun StatusCard(
             PaperCard {
                 IconTextRow(
                     icon = HomeIcons.Hourglass,
-                    title = stringResource(R.string.hm01_status_end_title, status.hours, status.minutes),
+                    title = stringResource(status.title, status.hours, status.minutes),
                     body =
                         stringResource(
                             if (status.blockingOff) R.string.hm01_status_paused_body else R.string.hm01_status_end_body,
@@ -456,6 +458,11 @@ private fun TodayEmergencyPreview() =
 @Composable
 private fun TodayEndWaitPreview() =
     ResetTheme(ThemeMode.Day) { HomeScreen(HomePreviewData.midReset(lock = LockStatus.EndWait(23, 40)), {}) }
+
+@PreviewLightDark
+@Composable
+private fun TodayKeptEndWaitPreview() =
+    ResetTheme { HomeScreen(HomePreviewData.keptBlocking().copy(lockStatus = LockStatus.EndWait(23, 40, keptBlocking = true)), {}) }
 
 @Preview(name = "Today, blocking paused, night", widthDp = 380, heightDp = 1200)
 @Composable

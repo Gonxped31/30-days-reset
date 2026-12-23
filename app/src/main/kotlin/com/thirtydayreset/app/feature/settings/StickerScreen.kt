@@ -124,7 +124,7 @@ internal fun StickerScreen(
             body = null,
             wrong = gate.wrong,
             onCancel = onGateCancel,
-            onEmergency = onEmergency,
+            onEmergency = onEmergency.takeIf { state.showEmergency },
         )
     }
 }

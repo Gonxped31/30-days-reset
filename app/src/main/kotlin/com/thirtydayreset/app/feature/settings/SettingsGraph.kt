@@ -52,6 +52,7 @@ fun NavGraphBuilder.settingsGraph(
                             ticker = periodicTicker(),
                             versionName = BuildConfig.VERSION_NAME,
                             subscription = graph.subscriptions.takeIf { BuildConfig.PLAY_BILLING_ENABLED },
+                            access = graph.access,
                             isBlockingPermissionOn = {
                                 graph.blockingEngine.requirements.all { graph.blockingEngine.isMet(it) }
                             },
@@ -101,7 +102,12 @@ fun NavGraphBuilder.settingsGraph(
             viewModel(
                 factory =
                     vmFactory {
-                        BlockedAppsViewModel(graph.data.blockedApps, graph.data.keys, PackageManagerInstalledApps(context))
+                        BlockedAppsViewModel(
+                            graph.data.blockedApps,
+                            graph.data.keys,
+                            PackageManagerInstalledApps(context),
+                            graph.access,
+                        )
                     },
             )
         BlockedAppsRoute(
