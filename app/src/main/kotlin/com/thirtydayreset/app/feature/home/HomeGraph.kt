@@ -29,6 +29,8 @@ fun NavGraphBuilder.homeGraph(navController: NavController) {
             onTurnBlockingBackOn = { navController.navigate(Routes.PERM_DISCLOSURE) },
             onOpenLetter = { navController.navigateToTab(MainTab.LETTERS) },
             onOpenDay30 = { navController.navigate(Routes.DAY30) },
+            onStartAnotherReset = { navController.navigate(Routes.DAY30_NEXT) },
+            onStartNewReset = { navController.navigate(Routes.NEW_LETTER) },
             onResubscribe = { navController.navigate(Routes.PAYWALL) },
             onFixPayment = { context.openUrl(PLAY_SUBSCRIPTIONS_URL) },
             // EM-02 lives in BlockActivity's own host; the extra skips BL-01 and goes to the emergency flow.
@@ -69,6 +71,8 @@ fun HomeRoute(
     onTurnBlockingBackOn: () -> Unit,
     onOpenLetter: () -> Unit,
     onOpenDay30: () -> Unit,
+    onStartAnotherReset: () -> Unit,
+    onStartNewReset: () -> Unit,
     onResubscribe: () -> Unit,
     onFixPayment: () -> Unit,
     onOpenEmergencyWait: () -> Unit,
@@ -89,6 +93,8 @@ fun HomeRoute(
                 HomeEvent.OpenLetter ->
                     if ((state as? HomeUiState.Content)?.letter is LetterCardState.ReadAgain) onOpenDay30() else onOpenLetter()
                 HomeEvent.OpenEmergencyWait -> onOpenEmergencyWait()
+                HomeEvent.StartAnotherReset -> onStartAnotherReset()
+                HomeEvent.StartNewReset -> onStartNewReset()
                 HomeEvent.Resubscribe -> onResubscribe()
                 HomeEvent.FixPayment -> onFixPayment()
                 else -> viewModel.onEvent(event)

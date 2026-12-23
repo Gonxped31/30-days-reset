@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Copy from docs/design/screens.md section 9: Day 30 (D30-01..D30-03). -->
+    <!-- Copy from docs/design/screens.md section 9: Day 30 (D30-01..D30-04). -->
     <string name="d30_back">Back</string>
 
     <!-- D30-01 -->
@@ -32,4 +32,12 @@
     <string name="d30_03_failed">Couldn\'t make the image. Try again.</string>
     <string name="d30_03_footnote">Your letter is never on the card.</string>
     <string name="d30_03_share_chooser">Share your recap</string>
+
+    <!-- D30-04 -->
+    <string name="d30_04_title">What\'s next?</string>
+    <string name="d30_04_body">You kept %1$d of %2$d days. Whatever you choose, it was worth it.</string>
+    <string name="d30_04_new_reset">Start another 30 days</string>
+    <string name="d30_04_keep_blocking">Keep blocking, no counting</string>
+    <string name="d30_04_break">Take a break</string>
+    <string name="d30_04_continue">Continue</string>
 </resources>

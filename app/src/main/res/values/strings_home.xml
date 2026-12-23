@@ -81,6 +81,9 @@
 
     <string name="hm01_ended_banner">You ended your reset on %1$s. Blocking is off. Your letters and calendar are still here.</string>
 
+    <string name="hm01_finished_action">Start another 30 days</string>
+    <string name="hm01_ended_action">Start a new 30 days</string>
+
     <string name="hm01_error">Something went wrong loading your progress. Your data is safe.</string>
     <string name="hm01_error_retry">Try again</string>
 

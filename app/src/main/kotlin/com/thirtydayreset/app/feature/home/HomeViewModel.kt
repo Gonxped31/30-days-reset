@@ -136,6 +136,8 @@ class HomeViewModel(
             HomeEvent.TurnBlockingBackOn,
             HomeEvent.OpenEmergencyWait,
             HomeEvent.OpenLetter,
+            HomeEvent.StartAnotherReset,
+            HomeEvent.StartNewReset,
             HomeEvent.Resubscribe,
             HomeEvent.FixPayment,
             -> Unit

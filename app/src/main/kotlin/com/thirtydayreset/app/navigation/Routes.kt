@@ -44,6 +44,13 @@ object Routes {
     const val DAY30 = "day30"
     const val DAY30_RECAP = "day30/recap"
 
+    const val DAY30_NEXT = "day30/next" // D30-04
+
+    // A further reset's letter: ON-07 to ON-09 outside onboarding.
+    const val NEW_LETTER = "reset/letter"
+    const val NEW_LINE = "reset/line"
+    const val NEW_SEAL = "reset/seal"
+
     // Friends: the tab (FR-01, FR-06) and the screens it opens.
     const val FRIENDS = "friends"
     const val FRIENDS_CREATE = "friends/create" // FR-02
