@@ -91,12 +91,20 @@ private fun ConfirmContent(
         color = MaterialTheme.colorScheme.onSurface,
     )
     Text(
-        text = stringResource(if (state.blockingOff) R.string.st11_body_off else R.string.st11_body),
+        text = stringResource(state.body),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Point(stringResource(if (state.blockingOff) R.string.st11_point_cancel else R.string.st11_point_blocking))
-    state.letterDate?.let { Point(stringResource(R.string.st11_point_letter, formatDate(it))) }
+    state.letterDate?.let {
+        Point(
+            if (state.letterOpen) {
+                stringResource(R.string.st11_point_letter_open)
+            } else {
+                stringResource(R.string.st11_point_letter, formatDate(it))
+            },
+        )
+    }
     Point(stringResource(R.string.st11_point_calendar))
     Point(stringResource(R.string.st11_point_groups))
     Text(
@@ -120,7 +128,7 @@ private fun WaitingContent(
     val endsAt = Instant.ofEpochMilli(state.endsAtMs).atZone(ZoneId.systemDefault()).toLocalTime()
     PauseTile()
     Text(
-        text = stringResource(R.string.st11_waiting_label),
+        text = stringResource(state.label),
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -130,7 +138,7 @@ private fun WaitingContent(
         color = MaterialTheme.colorScheme.onSurface,
     )
     Text(
-        text = stringResource(R.string.st11_waiting_body, formatTimeOfDay(context, endsAt)),
+        text = stringResource(state.body, formatTimeOfDay(context, endsAt)),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurface,
     )
@@ -139,7 +147,7 @@ private fun WaitingContent(
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    InfoCard(stringResource(R.string.st11_changed_title), stringResource(R.string.st11_changed_body, state.day))
+    InfoCard(stringResource(R.string.st11_changed_title), stringResource(state.changedBody, state.day))
     FilledTonalButton(onClick = onCancel, modifier = Modifier.fillMaxWidth().heightIn(min = ResetTheme.spacing.buttonHeight)) {
         Text(stringResource(R.string.st11_cancel))
     }
@@ -206,3 +214,19 @@ private fun EndResetWaitingPreview() {
         }
     }
 }
+
+@Composable
+private fun Preview(state: EndResetUiState) = ResetTheme { Surface { EndResetScreen(state, {}, {}, {}) } }
+
+@PreviewLightDark
+@Composable
+private fun EndResetConfirmKeptPreview() =
+    Preview(EndResetUiState.Confirm(LocalDate.of(2027, 1, 8), keptBlocking = true, letterOpen = true))
+
+@PreviewLightDark
+@Composable
+private fun EndResetWaitingKeptPreview() = Preview(EndResetUiState.Waiting(WaitRemaining(18, 5), 0L, day = 30, keptBlocking = true))
+
+@PreviewLightDark
+@Composable
+private fun EndResetWaitingOffPreview() = Preview(EndResetUiState.Waiting(WaitRemaining(18, 5), 0L, day = 9, blockingOff = true))

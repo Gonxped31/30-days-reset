@@ -49,7 +49,7 @@ internal fun SettingsRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onResumed() }
     val snackbar = remember { SnackbarHostState() }
-    val cancelledText = stringResource(R.string.st11_cancelled)
+    val cancelledText = stringResource(state.endCancelledText)
     LaunchedEffect(endCancelled) {
         if (endCancelled) {
             onEndCancelledShown()
@@ -105,7 +105,7 @@ internal fun SettingsScreen(
                 title = stringResource(R.string.st01_end_title),
                 supporting =
                     state.endWait?.let { stringResource(R.string.st01_end_waiting, it.hours, it.minutes) }
-                        ?: stringResource(R.string.st01_end_value),
+                        ?: stringResource(state.endValue),
                 onClick = actions.onEndReset,
                 trailing = { Chevron() },
             )
@@ -240,6 +240,13 @@ private fun SettingsWaitingPreview() {
         }
     }
 }
+
+@PreviewLightDark
+@Composable
+private fun SettingsBlockingOffPreview() =
+    ResetTheme {
+        Surface { SettingsScreen(SettingsUiState(blockingOff = true), PreviewActions, null) }
+    }
 
 @PreviewLightDark
 @Composable

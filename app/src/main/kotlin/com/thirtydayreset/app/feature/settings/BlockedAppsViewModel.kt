@@ -51,12 +51,15 @@ internal data class BlockedAppsUiState(
     val notBlocked: List<InstalledApp> = emptyList(),
     val gate: GatePrompt? = null,
     val gateApp: String? = null,
+    /** False in letters-only mode: there is nothing to unlock. */
+    val showEmergency: Boolean = true,
 )
 
 internal class BlockedAppsViewModel(
     private val blockedApps: BlockedAppRepository,
     keys: KeyRepository,
     private val installed: InstalledApps,
+    access: StateFlow<Boolean> = MutableStateFlow(true),
 ) : ViewModel() {
     private val gate = KeyGate<InstalledApp>(keys)
     private val gateApp = MutableStateFlow<String?>(null)
@@ -67,7 +70,7 @@ internal class BlockedAppsViewModel(
     }
 
     val state: StateFlow<BlockedAppsUiState> =
-        combine(blockedApps.observeApps(), installedList, gate.prompt, gateApp) { blocked, list, prompt, gateLabel ->
+        combine(blockedApps.observeApps(), installedList, gate.prompt, gateApp, access) { blocked, list, prompt, gateLabel, hasAccess ->
             val blockedPackages = blocked.mapTo(HashSet()) { it.packageName }
             BlockedAppsUiState(
                 loading = list == null,
@@ -75,8 +78,9 @@ internal class BlockedAppsViewModel(
                 notBlocked = list.orEmpty().filter { it.packageName !in blockedPackages }.sortedBy { it.label.lowercase() },
                 gate = prompt,
                 gateApp = gateLabel.takeIf { prompt != null },
+                showEmergency = hasAccess,
             )
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BlockedAppsUiState())
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BlockedAppsUiState(showEmergency = access.value))
 
     /** Adding is instant. */
     fun onAdd(app: InstalledApp) {

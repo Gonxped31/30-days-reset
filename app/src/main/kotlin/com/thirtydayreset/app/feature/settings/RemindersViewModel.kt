@@ -14,8 +14,7 @@ import java.time.LocalTime
 
 /**
  * ST-05. When [notificationsAllowed] is false the card explains it and the controls are disabled.
- * TODO(M2): "Someone joins your group" needs that notification to exist, and the quiet hours row
- * needs a decision: the daily reminder and day 30 can fall inside them.
+ * TODO(M2): "Someone joins your group" needs that notification to exist.
  */
 internal data class RemindersUiState(
     val enabled: Boolean = true,

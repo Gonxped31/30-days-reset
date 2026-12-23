@@ -24,6 +24,8 @@
     <string name="em02_card_title">While you wait</string>
     <string name="em02_card_body">If it\'s just a hard evening, that\'s normal around day %1$d. Your sticker is still in the %2$s.</string>
     <string name="em02_card_body_no_location">If it\'s just a hard evening, that\'s normal around day %1$d.</string>
+    <string name="em02_card_body_kept">If it\'s just a hard evening, that\'s normal. Your sticker is still in the %1$s.</string>
+    <string name="em02_card_body_kept_no_location">If it\'s just a hard evening, that\'s normal.</string>
     <string name="em02_cancel">Cancel the request</string>
     <string name="em02_cancelled_toast">Request cancelled. Blocking continues as normal.</string>
     <string name="em02_keep_waiting">Keep waiting</string>

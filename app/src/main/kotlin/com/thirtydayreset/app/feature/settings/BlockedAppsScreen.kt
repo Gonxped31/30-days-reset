@@ -114,7 +114,7 @@ internal fun BlockedAppsScreen(
                     ?: stringResource(R.string.st03_gate_body_no_location),
             wrong = gate.wrong,
             onCancel = onGateCancel,
-            onEmergency = onEmergency,
+            onEmergency = onEmergency.takeIf { state.showEmergency },
         )
     }
 }
@@ -213,3 +213,8 @@ private fun BlockedAppsGatePreview() {
         }
     }
 }
+
+@PreviewLightDark
+@Composable
+private fun BlockedAppsGateNoAccessPreview() =
+    ResetTheme { Surface { KeyGateContent("Tap your sticker to remove Reddit", null, wrong = false, onCancel = {}, onEmergency = null) } }

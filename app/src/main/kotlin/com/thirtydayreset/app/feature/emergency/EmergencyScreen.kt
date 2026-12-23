@@ -176,10 +176,11 @@ private fun EmergencyWaiting(
         InfoCard(
             title = stringResource(R.string.em02_card_title),
             body =
-                if (state.location != null) {
-                    stringResource(R.string.em02_card_body, state.day, state.location)
-                } else {
-                    stringResource(R.string.em02_card_body_no_location, state.day)
+                when {
+                    state.keptBlocking && state.location != null -> stringResource(R.string.em02_card_body_kept, state.location)
+                    state.keptBlocking -> stringResource(R.string.em02_card_body_kept_no_location)
+                    state.location != null -> stringResource(R.string.em02_card_body, state.day, state.location)
+                    else -> stringResource(R.string.em02_card_body_no_location, state.day)
                 },
         )
         FilledTonalButton(
@@ -343,6 +344,11 @@ private fun WaitingPreview() {
         )
     }
 }
+
+@EmergencyDayAndNight
+@Composable
+private fun WaitingKeptBlockingPreview() =
+    ResetTheme { EmergencyWaiting(EmergencyUiState.Waiting(23, 41, 1_800_000_000_000L, 15, 30, "kitchen drawer", true), onEvent = {}) }
 
 @EmergencyDayAndNight
 @Composable

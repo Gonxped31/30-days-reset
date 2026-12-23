@@ -1,5 +1,6 @@
 package com.thirtydayreset.app.feature.home
 
+import com.thirtydayreset.app.R
 import com.thirtydayreset.core.data.CheckInMood
 import com.thirtydayreset.core.data.DayState
 import java.time.LocalDate
@@ -96,7 +97,16 @@ sealed interface LockStatus {
         val minutes: Int,
         /** Letters-only mode: nothing is blocked during the wait. */
         val blockingOff: Boolean = false,
-    ) : LockStatus
+        val keptBlocking: Boolean = false,
+    ) : LockStatus {
+        private val keepsBlocking get() = keptBlocking && !blockingOff
+
+        val title: Int get() = if (keepsBlocking) R.string.hm01_status_end_title_kept else R.string.hm01_status_end_title
+
+        /** What the snackbar says after the wait is cancelled. */
+        val cancelledText: Int get() =
+            if (keepsBlocking) R.string.hm01_snackbar_blocking_stays else R.string.hm01_snackbar_reset_continues
+    }
 
     /** Letters-only mode: nothing is locked. */
     data object Paused : LockStatus

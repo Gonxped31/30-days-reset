@@ -110,6 +110,10 @@ class EmergencyViewModelTest {
             assertEquals(10, waiting.day)
             assertEquals("kitchen drawer", waiting.location)
             assertEquals(15, waiting.unlockMinutes)
+            assertEquals(false, waiting.keptBlocking)
+
+            reset.markKeptBlocking() // no day left to mention
+            assertEquals(true, (vm.state.value as EmergencyUiState.Waiting).keptBlocking)
         }
 
     @Test

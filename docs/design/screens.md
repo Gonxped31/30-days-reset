@@ -46,7 +46,8 @@ Friends
   Invite link (app link) ─► FR-05 Preview ─► FR-06 (if no app: Play Store, then deferred link)
 
 Day 30
-  notification at 7:00 / first open on day 30 ─► D30-01 Arrival ─► D30-02 Letter ─► D30-03 Recap ─► D30-04 What next
+  notification at 7:00 / first open on day 30 ─► D30-01 Arrival ─► D30-02 Letter ─► D30-03 Recap
+  Today once the 30 days are over (day 31) ─► D30-04 What next
 
 Settings
   ST-01 ─► ST-02 Unlock duration │ ST-03 Blocked apps │ ST-04 Sticker │ ST-05 Reminders
@@ -263,6 +264,7 @@ Requirements met: shown during normal use, not only in the privacy policy; state
 - **Loading:** first frame from local DB, no spinner (data is local). Friend avatars load later; placeholder circles.
 - **Error reading local data:** "Something went wrong loading your progress. Your data is safe." Primary "Try again".
 - **After day 30:** title "30 days done", chips "{kept} days kept" + "of 30", calendar frozen; card "Read your letter again" / "Written {date}"; Tonal "Start another 30 days" (D30-04).
+- **Blocking kept, end wait running:** status card title "Blocking ends in {h} h {m} min"; after "Cancel", snackbar "Blocking stays on." In letters-only mode both keep the "Your reset …" texts.
 
 ### HM-02 Check-in sheet
 - Title: "How did today go?" / subtitle "Day {n}, {weekday}, {date}"
@@ -302,6 +304,7 @@ Requirements met: shown during normal use, not only in the privacy policy; state
 - Repeated opens (3rd within 10 minutes): small card above the quote (heart icon): "Back again? That's okay. The sticker's still where you left it."
 - Emergency wait running: Text changes to "Emergency unlock in {h} h {m} min".
 - Subscription ended: block screen is never shown (blocking paused).
+- Blocking kept after day 30: no "Day {n} of 30". "{kept} days kept so far." stays.
 
 ### BL-02 Unlock success
  Centered, lamp glow.
@@ -335,6 +338,7 @@ Requirements met: shown during normal use, not only in the privacy policy; state
 - Body: "Tomorrow at {time} you can unlock once for {duration}, without your sticker. Then your apps lock again as usual."
 - Body (muted): "Lost the sticker? You can pair a new one anytime in Settings, and skip the wait."
 - Card: "While you wait" / "If it's just a hard evening, that's normal around day {n}. Your sticker is still in the {location}."
+- Blocking kept after day 30, the card says "If it's just a hard evening, that's normal. Your sticker is still in the {location}." (without a location: "If it's just a hard evening, that's normal.")
 - Tonal: "Cancel the request" → confirm toast "Request cancelled. Blocking continues as normal." · Text: "Keep waiting"
 
 ### EM-03 Ready
@@ -463,8 +467,9 @@ The Today status card shows up to 3 friend avatars from **all** your groups: fri
 
 ### D30-04 What next
 - Title: "What's next?" / "You kept {kept} of 30 days. Whatever you choose, it was worth it."
-- Option cards: "Start another 30 days" (new letter, same sticker and apps) / "Keep blocking, no counting" (blocking stays, calendar off) / "Take a break" (blocking off; letters stay)
+- Option cards, title and supporting text: "Start another 30 days" / "New letter, same sticker and apps" · "Keep blocking, no counting" / "Blocking stays on, calendar off" · "Take a break" / "Blocking off, letters stay"
 - Primary: "Continue"
+- Reached from Today once the 30 days are over (day 31), not from the recap on day 30, so day 30 counts in full.
 - "Start another 30 days": ON-07 to ON-09, then Today. The new reset starts when the letter is sealed, with the same sticker, apps and unlock length.
 - "Keep blocking, no counting": Today without the calendar or check-ins; no daily reminder; friends see "Day 30 done". "End my reset" stays available, and its 24-hour wait is the only way to turn blocking off; choosing this cancels a wait already running. "Start another 30 days" goes straight to the new letter.
 - "Take a break": the reset is completed; friends see "Day 30 done".
@@ -477,6 +482,7 @@ The Today status card shows up to 3 friend avatars from **all** your groups: fri
 ### ST-01 Settings
 Sections and rows (each row 56–72 dp, title + supporting text):
 - **Your reset**: "Unlock duration" / "{15 minutes}" · "Blocked apps" / "{4} apps" · "Sticker" / "Paired. In the {location}" · "Reminders" / "Every day at {21:00}" · "End my reset" / "Stops blocking for good, after a 24-hour wait" (during the wait: "Ends in {h} h {m} min")
+  - Letters-only mode: "End my reset" / "Ends your 30 days, after a 24-hour wait"; with blocking kept after day 30: "After a 24-hour wait".
 - **Appearance**: "Theme" / "Match system" (Match system, Day, Night)
 - **Subscription**: "Plan" / "Yearly, renews {date}" or "Free trial, ends {date}" or "Not subscribed" (active, but Google Play doesn't say yearly or monthly: "Subscribed")
 - **Privacy**: "Privacy policy" · "Accessibility permission" / "On, used only to notice which app is open"
@@ -492,18 +498,18 @@ Sections and rows (each row 56–72 dp, title + supporting text):
 
 ### ST-03 Blocked apps
 - Same list as ON-03, sections "Blocked" / "Not blocked". Banner: "Adding apps takes effect right away. Removing one needs a sticker tap."
-- Unchecking opens a sheet: sticker prompt, "Tap your sticker to remove {app}", "Removing an app needs a short walk, so it isn't done on impulse. Your sticker is in the {location}.", status "Ready. Waiting for your sticker", Text "Cancel".
+- Unchecking opens a sheet: sticker prompt, "Tap your sticker to remove {app}", "Removing an app needs a short walk, so it isn't done on impulse. Your sticker is in the {location}.", status "Ready. Waiting for your sticker", Text "Emergency unlock" (hidden in letters-only mode), Text "Cancel".
 
 ### ST-04 Sticker
 - Card: sticker illustration, "Paired on {date}", location label (edit).
-- Rows: "Pair a new sticker" (ON-05 flow; replaces the old one and cancels any emergency wait), "Use a QR code instead", "Emergency unlock" (EM-01; hidden in letters-only mode).
+- Rows: "Pair a new sticker" (ON-05 flow; replaces the old one and cancels any emergency wait), "Use a QR code instead", "Emergency unlock" (EM-01; hidden in letters-only mode, also in the sticker prompt sheet).
 
 ### ST-05 Reminders
 - Switch: "Daily check-in reminder" / time picker "Remind me at {21:00}"
 - Switch: "Heads-up before apps lock again"
 - Switch: "Friends' encouragement"
 - Switch: "Someone joins your group" (off by default)
-- Row: "No reminders between" / "22:30 and 08:00" (quiet hours)
+- Left out of v1: a "No reminders between" / "22:30 and 08:00" row. The daily reminder can be set inside those hours and the day-30 notification comes at 07:00.
 - Notifications-off state: card (bell) "Notifications are off for 30-Day Reset" / "Reminders can't reach you until you allow them." small Tonal "Open settings"; rows shown disabled.
 
 ### ST-06 Subscription
@@ -540,6 +546,8 @@ Screen "Privacy, in plain words" with four cards (phone, server, never collected
 - Body: "After a 24-hour wait, blocking stops for good and your 30 days end here. Stopping is allowed. It just isn't instant."
 - Points: "Blocking stays on during the wait. You can cancel anytime." / "Your letters stay readable. Your sealed letter still opens on {letter date}." / "Your calendar keeps every day you kept." / "Your groups see “Reset ended” instead of your day."
 - Letters-only mode: the body is "Blocking is already off. After a 24-hour wait, your 30 days end here." and the first point is "You can cancel anytime."
+- Blocking kept after day 30: the body is "After a 24-hour wait, blocking stops for good. Stopping is allowed. It just isn't instant." In letters-only mode too: "Blocking is already off. After a 24-hour wait, it stays off for good."
+- From the letter's date on, the letter point is only "Your letters stay readable."
 - Note: "Your Google Play subscription isn't cancelled. Manage it in Google Play."
 - Primary: "Start the 24-hour wait" · Text: "Keep going"
 
@@ -548,6 +556,9 @@ Screen "Privacy, in plain words" with four cards (phone, server, never collected
 - Body: "Tomorrow at {time} blocking stops for good. Until then, everything works as usual." / "Your letters and calendar stay, always."
 - Card: "Changed your mind?" / "That's fine. Cancel and carry on from day {n}, as if nothing happened."
 - Tonal: "Cancel and keep going" (snackbar "Your reset continues.") · Text: "Keep waiting"
+- Letters-only mode: the waiting body is "Tomorrow at {time} your reset ends. Blocking is already off."
+- Blocking kept after day 30: label "Blocking ends in"; card body "That's fine. Cancel and keep blocking, as if nothing happened."; snackbar "Blocking stays on."
+- Both: label and snackbar stay as above, and the card body is "That's fine. Cancel, as if nothing happened."
 - Today status card meanwhile: hourglass "Your reset ends in {h} h {m} min" / "Blocking stays on until then" / Text "Cancel".
 
 **After the wait (HM-01 "reset ended")**

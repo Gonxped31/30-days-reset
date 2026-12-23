@@ -3,6 +3,7 @@ package com.thirtydayreset.app.feature.settings
 import com.thirtydayreset.core.data.FakeBlockedAppRepository
 import com.thirtydayreset.core.data.FakeKeyRepository
 import com.thirtydayreset.core.data.KeyKind
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -88,5 +89,17 @@ class BlockedAppsViewModelTest : MainDispatcherTest() {
                 vm.state.value.blocked
                     .map { it.label },
             )
+        }
+
+    @Test
+    fun `without access the key sheet offers no emergency unlock`() =
+        runTest {
+            val access = MutableStateFlow(true)
+            val vm = BlockedAppsViewModel(blocked, keys, installed, access)
+            keepActive(vm.state)
+            assertEquals(true, vm.state.value.showEmergency)
+
+            access.value = false
+            assertEquals(false, vm.state.value.showEmergency)
         }
 }

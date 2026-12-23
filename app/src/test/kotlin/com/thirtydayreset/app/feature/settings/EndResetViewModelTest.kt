@@ -16,6 +16,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import com.thirtydayreset.app.R.string as S
 
 class EndResetViewModelTest : MainDispatcherTest() {
     private val reset = FakeResetRepository()
@@ -97,5 +98,41 @@ class EndResetViewModelTest : MainDispatcherTest() {
             }
             assertNull(reset.observeEndRequest().first())
             assertIs<EndResetUiState.Confirm>(vm.state.value)
+        }
+
+    @Test
+    fun `each state gets its own ST-11 texts`() =
+        runTest {
+            val vm = viewModel()
+            keepActive(vm.state)
+
+            suspend fun texts(): List<Int> {
+                val confirm = assertIs<EndResetUiState.Confirm>(vm.state.value)
+                vm.onStart()
+                val wait = assertIs<EndResetUiState.Waiting>(vm.state.value)
+                reset.cancelEnd()
+                return listOf(confirm.body, wait.label, wait.body, wait.changedBody)
+            }
+
+            assertEquals(listOf(S.st11_body, S.st11_waiting_label, S.st11_waiting_body, S.st11_changed_body), texts())
+            access.value = false
+            assertEquals(listOf(S.st11_body_off, S.st11_waiting_label, S.st11_waiting_body_off, S.st11_changed_body), texts())
+            reset.markKeptBlocking()
+            assertEquals(listOf(S.st11_body_off_kept, S.st11_waiting_label, S.st11_waiting_body_off, S.st11_changed_body_kept_off), texts())
+            access.value = true
+            assertEquals(listOf(S.st11_body_kept, S.st11_waiting_label_kept, S.st11_waiting_body, S.st11_changed_body_kept), texts())
+        }
+
+    @Test
+    fun `from its date the letter is no longer called sealed`() =
+        runTest {
+            letters.save(LetterKind.DAY1, "body", LocalDate.of(2027, 1, 11), emptyList())
+            val vm = viewModel() // 2027-01-10
+            keepActive(vm.state)
+            assertEquals(false, (vm.state.value as EndResetUiState.Confirm).letterOpen)
+
+            clock.advance(24 * 3_600_000L)
+            ticker.tick()
+            assertEquals(true, (vm.state.value as EndResetUiState.Confirm).letterOpen)
         }
 }
