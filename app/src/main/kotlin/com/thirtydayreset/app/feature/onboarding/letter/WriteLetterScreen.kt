@@ -62,11 +62,13 @@ internal fun WriteLetterScreen(
     onNext: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Null when the letter is written outside onboarding. */
+    step: Int? = 3,
 ) {
     val spacing = ResetTheme.spacing
     OnboardingFrame(
         modifier = modifier,
-        step = 3,
+        step = step,
         onBack = onBack,
         bottomBar = {
             PrimaryAction(

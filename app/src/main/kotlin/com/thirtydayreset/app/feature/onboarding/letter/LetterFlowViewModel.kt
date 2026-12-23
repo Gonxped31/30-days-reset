@@ -8,6 +8,7 @@ import com.thirtydayreset.core.data.LetterRepository
 import com.thirtydayreset.core.data.ProgramDay
 import com.thirtydayreset.core.data.ResetRepository
 import com.thirtydayreset.core.data.UnlockWindow
+import com.thirtydayreset.core.data.isRunning
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -88,6 +89,8 @@ internal class LetterFlowViewModel(
     private val zone: () -> ZoneId,
     /** The pre-filled first line, for the month the letter opens in. */
     private val greeting: (LocalDate) -> String,
+    /** Runs the letter and plan writes as one, so neither is saved without the other. */
+    private val transaction: suspend (suspend () -> Long) -> Long = { it() },
 ) : ViewModel() {
     private val today = programDay()
     private val unlockOn = today.plusDays(LAST_DAY_OFFSET)
@@ -152,7 +155,7 @@ internal class LetterFlowViewModel(
     }
 
     /**
-     * Saves the letter and, when there is no plan yet, starts the 30 days today. Safe to call again
+     * Saves the letter and, unless a reset is running, starts 30 days today. Safe to call again
      * after a rotation: an unchanged letter is not saved twice.
      */
     fun seal() {
@@ -172,17 +175,20 @@ internal class LetterFlowViewModel(
             try {
                 val start = programDay()
                 val unlockDate = start.plusDays(LAST_DAY_OFFSET)
-                // Before the first plan, a stored letter is this setup's own, left by an attempt that never finished.
-                val written = savedState.get<Long>(KEY_LETTER_ID) ?: letters.get(LetterKind.DAY1)?.id?.takeIf { reset.getPlan() == null }
-                if (written == null) {
-                    savedState[KEY_LETTER_ID] = letters.save(LetterKind.DAY1, text, unlockDate, listOf(line))
-                } else {
-                    letters.rewrite(written, text, unlockDate, listOf(line))
-                    savedState[KEY_LETTER_ID] = written
-                }
-                if (reset.getPlan() == null) {
-                    reset.startPlan(startDate = start, unlockMinutes = UnlockWindow.DEFAULT_MINUTES)
-                }
+                savedState[KEY_LETTER_ID] =
+                    transaction {
+                        val plan = reset.getPlan()
+                        val running = plan?.isRunning(start) == true
+                        // A stored letter is this flow's own, left by an attempt that never finished: before the
+                        // first plan any letter is, and with a reset running only one with the same text.
+                        val own = letters.get(LetterKind.DAY1)?.takeIf { plan == null || (running && it.body == text) }
+                        val written = savedState.get<Long>(KEY_LETTER_ID) ?: own?.id
+                        val id =
+                            written?.also { letters.rewrite(it, text, unlockDate, listOf(line)) }
+                                ?: letters.save(LetterKind.DAY1, text, unlockDate, listOf(line))
+                        if (!running) reset.startPlan(start, plan?.unlockMinutes ?: UnlockWindow.DEFAULT_MINUTES)
+                        id
+                    }
                 sealedSnapshot = snapshot
                 _sealState.value = SealUiState.Sealed(unlockDate)
             } catch (e: CancellationException) {

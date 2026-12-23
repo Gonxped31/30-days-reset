@@ -44,8 +44,21 @@ class LetterFlowViewModelTest {
     @AfterTest
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun viewModel(repository: LetterRepository = letters) =
-        LetterFlowViewModel(savedState, reset, repository, clock, { ZoneOffset.UTC }, { date -> "Dear me in ${date.month}," })
+    private var transactions = 0
+
+    private fun viewModel(
+        repository: LetterRepository = letters,
+        state: SavedStateHandle = savedState,
+    ) = LetterFlowViewModel(state, reset, repository, clock, { ZoneOffset.UTC }, { date -> "Dear me in ${date.month}," }) { block ->
+        transactions++
+        block()
+    }
+
+    /** A first reset, 40 days old, with its letter. */
+    private suspend fun finishedReset() {
+        letters.save(LetterKind.DAY1, "first", start.minusDays(11), listOf("a"))
+        reset.startPlan(start.minusDays(40), unlockMinutes = 30)
+    }
 
     private val story = "Dear me in JANUARY,\n\nI want my evenings back. I keep reaching for my phone."
 
@@ -212,6 +225,66 @@ class LetterFlowViewModelTest {
             vm.onBodyChange("$story More.")
             vm.seal()
             assertEquals(2, counting.saves)
+        }
+
+    @Test
+    fun `a new reset starts after a finished, kept, rested or ended one and keeps its unlock length`() =
+        runTest {
+            val before =
+                listOf<suspend () -> Unit>({}, { reset.markKeptBlocking() }, { reset.markCompleted(5) }, { reset.markEnded(5) })
+            for (leaveFirst in before) {
+                finishedReset()
+                leaveFirst()
+                val vm = viewModel(state = SavedStateHandle())
+                vm.onBodyChange(story)
+                vm.seal()
+                val plan = reset.getPlan()!!
+                assertEquals(start, plan.startDate)
+                assertEquals(30, plan.unlockMinutes)
+                assertEquals(ResetStatus.ACTIVE, plan.status)
+                assertEquals(
+                    listOf(story, "first"),
+                    letters
+                        .observeAll()
+                        .first()
+                        .take(2)
+                        .map { it.body },
+                )
+            }
+        }
+
+    @Test
+    fun `writing a new letter without sealing it changes nothing`() =
+        runTest {
+            finishedReset()
+            val plan = reset.getPlan()
+            viewModel().onBodyChange(story)
+            assertEquals(plan, reset.getPlan())
+            assertEquals(listOf("first"), letters.observeAll().first().map { it.body })
+        }
+
+    @Test
+    fun `sealing twice in a new reset makes one letter and one plan, saved in one transaction`() =
+        runTest {
+            finishedReset()
+            val vm = viewModel()
+            vm.onBodyChange(story)
+            vm.seal()
+            assertEquals(1, transactions)
+            vm.onBodyChange("$story More.")
+            vm.seal()
+            assertEquals(listOf("$story More.", "first"), letters.observeAll().first().map { it.body })
+            assertEquals(start, reset.getPlan()!!.startDate)
+        }
+
+    @Test
+    fun `sealing again after the saved letter id was lost makes no second letter`() =
+        runTest {
+            finishedReset()
+            viewModel().apply { onBodyChange(story) }.seal()
+            val restored = SavedStateHandle(mapOf("body" to story))
+            viewModel(state = restored).seal()
+            assertEquals(listOf(story, "first"), letters.observeAll().first().map { it.body })
         }
 
     @Test

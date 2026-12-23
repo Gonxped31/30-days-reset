@@ -41,6 +41,7 @@ internal fun rememberLetterFlow(
                             date.month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault()),
                         )
                     },
+                    transaction = { app.graph.data.inTransaction(it) },
                 )
             },
     )
@@ -52,6 +53,7 @@ internal fun WriteLetterRoute(
     onNext: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    step: Int? = 3,
 ) {
     val state by viewModel.writeState.collectAsStateWithLifecycle()
     WriteLetterScreen(
@@ -61,6 +63,7 @@ internal fun WriteLetterRoute(
         onNext = onNext,
         onBack = onBack,
         modifier = modifier,
+        step = step,
     )
 }
 

@@ -1,6 +1,7 @@
 package com.thirtydayreset.core.data
 
 import android.content.Context
+import androidx.room.withTransaction
 import java.time.Clock
 
 /**
@@ -20,6 +21,9 @@ class ResetData private constructor(
     val letters: LetterRepository by lazy { RoomLetterRepository(database.letterDao(), clock) }
     val checkIns: CheckInRepository by lazy { RoomCheckInRepository(database.checkInDao(), clock) }
     val unlocks: UnlockRepository by lazy { RoomUnlockRepository(database.unlockDao()) }
+
+    /** Runs [block] in one database transaction: all of its writes are saved, or none. */
+    suspend fun <R> inTransaction(block: suspend () -> R): R = database.withTransaction(block)
 
     companion object {
         /** Creates the holder. Nothing is opened until a repository is used. */
