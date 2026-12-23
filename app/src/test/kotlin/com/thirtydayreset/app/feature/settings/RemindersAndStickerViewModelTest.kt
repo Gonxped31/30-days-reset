@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.thirtydayreset.app.reminders.FakeReminderSettings
 import com.thirtydayreset.core.data.FakeKeyRepository
 import com.thirtydayreset.core.data.KeyKind
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import java.time.LocalTime
@@ -80,6 +81,18 @@ class StickerViewModelTest : MainDispatcherTest() {
             vm.onSaveLocation("  Bookshelf ")
             assertEquals("Bookshelf", vm.state.value.location)
             assertNotNull(vm.state.value.pairedOn)
+        }
+
+    @Test
+    fun `emergency unlock is hidden without access`() =
+        runTest {
+            val access = MutableStateFlow(false)
+            val vm = StickerViewModel(keys, ZoneOffset.UTC, access)
+            assertFalse(vm.state.value.showEmergency)
+            keepActive(vm.state)
+            assertFalse(vm.state.value.showEmergency)
+            access.value = true
+            assertTrue(vm.state.value.showEmergency)
         }
 
     @Test

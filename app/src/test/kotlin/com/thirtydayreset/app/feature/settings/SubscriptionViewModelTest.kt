@@ -1,5 +1,6 @@
 package com.thirtydayreset.app.feature.settings
 
+import app.cash.turbine.test
 import com.thirtydayreset.app.billing.FakeSubscriptionRepository
 import com.thirtydayreset.app.billing.Plan
 import com.thirtydayreset.app.billing.SubscriptionStatus
@@ -69,7 +70,10 @@ class SubscriptionViewModelTest : MainDispatcherTest() {
             keepActive(vm.state)
             val before = vm.state.value
 
-            vm.restore()
+            vm.nothingToRestore.test {
+                vm.restore()
+                awaitItem()
+            }
 
             assertEquals(before, vm.state.value)
         }
@@ -81,7 +85,10 @@ class SubscriptionViewModelTest : MainDispatcherTest() {
             keepActive(vm.state)
             subscription.billingAvailable = false
 
-            vm.restore()
+            vm.nothingToRestore.test {
+                vm.restore()
+                expectNoEvents()
+            }
             assertTrue(vm.state.value.restoreUnavailable)
             assertNull(vm.state.value.price)
 

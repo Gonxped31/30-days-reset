@@ -4,6 +4,7 @@
          from Google Play (and SubscriptionConfig); never write a price here. -->
     <string name="pw01_close">Close</string>
     <string name="pw01_restore">Restore purchase</string>
+    <string name="pw01_restore_none">No purchase found on this Google account.</string>
     <plurals name="pw01_title_trial">
         <item quantity="one">Try it free for %d day</item>
         <item quantity="other">Try it free for %d days</item>
@@ -66,8 +67,10 @@
     <string name="pw01_cta_back">Back to the app</string>
 
     <!-- PW-03 Subscription ended (Home banners) -->
+    <string name="pw03_not_started">Blocking is off. Start your free trial to turn it on.</string>
     <string name="pw03_ended">Your subscription has ended. Blocking is paused. Your letters and calendar are still here.</string>
     <string name="pw03_resubscribe">Resubscribe</string>
     <string name="pw03_payment_problem">There\'s a problem with your payment. Update it in Google Play to keep blocking on.</string>
+    <string name="pw03_payment_hold">There\'s a problem with your payment, so blocking is off. Update it in Google Play to turn it back on.</string>
     <string name="pw03_fix_payment">Fix payment</string>
 </resources>

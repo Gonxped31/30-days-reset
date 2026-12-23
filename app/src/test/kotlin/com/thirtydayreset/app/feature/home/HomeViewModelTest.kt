@@ -393,11 +393,19 @@ class HomeViewModelTest {
                     SubscriptionStatus.Active(Plan.MONTHLY, noon.plusSeconds(60)) to null,
                     SubscriptionStatus.Expired to SubscriptionBanner.ENDED,
                     SubscriptionStatus.GracePeriod(Plan.YEARLY) to SubscriptionBanner.PAYMENT_PROBLEM,
-                    SubscriptionStatus.OnHold(Plan.YEARLY) to SubscriptionBanner.PAYMENT_PROBLEM,
+                    SubscriptionStatus.OnHold(Plan.YEARLY) to SubscriptionBanner.ACCOUNT_HOLD,
                 )
             for ((status, banner) in expectations) {
                 assertEquals(banner, viewModel(subscription = flowOf(status)).content().subscriptionBanner, status.toString())
             }
+        }
+
+    @Test
+    fun `someone who never subscribed is told how to turn blocking on`() =
+        runTest {
+            startOn(start)
+            val vm = viewModel(subscription = flowOf(SubscriptionStatus.None), access = flowOf(false))
+            assertEquals(SubscriptionBanner.NOT_STARTED, vm.content().subscriptionBanner)
         }
 
     @Test
@@ -489,7 +497,13 @@ class HomeViewModelTest {
             val now = noon.toEpochMilli()
             unlocks.startUnlock(now - 60_000L, now + 60_000L, UnlockSource.KEY)
             unlocks.requestEmergency(now, device.elapsed, device.boot, now + CoolingOff.WAIT_MS)
-            assertEquals(LockStatus.Paused, viewModel(access = flowOf(false)).content().lockStatus)
+            val access = MutableStateFlow(false)
+            val vm = viewModel(access = access)
+            assertEquals(LockStatus.Paused, vm.content().lockStatus)
+
+            unlocks.endUnlock(now)
+            access.value = true
+            assertIs<LockStatus.EmergencyWait>(vm.content().lockStatus)
         }
 
     @Test

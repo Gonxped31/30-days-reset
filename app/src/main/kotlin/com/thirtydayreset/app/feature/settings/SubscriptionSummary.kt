@@ -24,6 +24,9 @@ internal sealed interface PlanText {
 
     data object Pending : PlanText
 
+    /** Active, but Google Play doesn't say yearly or monthly. */
+    data object Subscribed : PlanText
+
     /** Subscribed, but this device knows neither the plan nor a date, so nothing is said. */
     data object Unknown : PlanText
 }
@@ -58,7 +61,7 @@ internal fun SubscriptionStatus.planText(): PlanText =
             val plan = plan
             val date = renewsAt
             when {
-                plan == null -> PlanText.Unknown
+                plan == null -> PlanText.Subscribed
                 date == null -> PlanText.PlanName(plan)
                 else -> PlanText.Renews(plan, date)
             }

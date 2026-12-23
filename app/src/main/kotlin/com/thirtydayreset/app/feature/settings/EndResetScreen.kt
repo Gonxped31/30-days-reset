@@ -91,11 +91,11 @@ private fun ConfirmContent(
         color = MaterialTheme.colorScheme.onSurface,
     )
     Text(
-        text = stringResource(R.string.st11_body),
+        text = stringResource(if (state.blockingOff) R.string.st11_body_off else R.string.st11_body),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Point(stringResource(R.string.st11_point_blocking))
+    Point(stringResource(if (state.blockingOff) R.string.st11_point_cancel else R.string.st11_point_blocking))
     state.letterDate?.let { Point(stringResource(R.string.st11_point_letter, formatDate(it))) }
     Point(stringResource(R.string.st11_point_calendar))
     Point(stringResource(R.string.st11_point_groups))
@@ -184,6 +184,12 @@ private fun EndResetConfirmPreview() {
 @Composable
 private fun EndResetConfirmNoLetterPreview() {
     ResetTheme { Surface { EndResetScreen(EndResetUiState.Confirm(null), {}, {}, {}) } }
+}
+
+@PreviewLightDark
+@Composable
+private fun EndResetConfirmBlockingOffPreview() {
+    ResetTheme { Surface { EndResetScreen(EndResetUiState.Confirm(LocalDate.of(2027, 1, 8), blockingOff = true), {}, {}, {}) } }
 }
 
 @PreviewLightDark

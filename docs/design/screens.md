@@ -202,7 +202,7 @@ Requirements met: shown during normal use, not only in the privacy policy; state
 
 ### PW-01 Paywall
 **Purpose:** start the free trial; satisfy Play's subscription disclosure rules. Shown after PERM-03 in onboarding, and from Settings > Subscription.
-- Top bar: close (TB: "Close") · Text: "Restore purchase"
+- Top bar: close (TB: "Close") · Text: "Restore purchase" (nothing found: snackbar "No purchase found on this Google account.")
 - Title: "Try it free for 7 days"
 - Body: "Everything included: blocking, your sticker, friends and your day-30 letter."
 - Two plan cards (radio group; the selected card has a 2 dp primary border **and** a filled check mark, so selection never relies on color alone). TalkBack: "Yearly, {price} per year, 7 days free, selected, 1 of 2".
@@ -231,9 +231,12 @@ Requirements met: shown during normal use, not only in the privacy policy; state
 - Home card: same text, actions "Manage subscription" (Play deep link) · "Keep it".
 
 ### PW-03 Subscription ended / letters-only mode
-- Home banner: "Your subscription has ended. Blocking is paused. Your letters and calendar are still here."  Action: "Resubscribe".
-- Letters tab and past calendar stay fully usable. Check-ins continue (they're local). Blocking, sticker unlock and friends are paused; friends see "Paused".
-- Grace period / account hold (Play states): banner "There's a problem with your payment. Update it in Google Play to keep blocking on." Action: "Fix payment".
+- Home banner, subscription ended: "Your subscription has ended. Blocking is paused. Your letters and calendar are still here."  Action: "Resubscribe".
+- Home banner, never subscribed: "Blocking is off. Start your free trial to turn it on." Action: "Start 7-day free trial" (opens PW-01).
+- Letters tab and past calendar stay fully usable. Check-ins continue (they're local). Blocking and sticker unlock are paused. The Friends tab stays usable; friends see "Paused".
+- Emergency unlock is hidden (ST-04 row, Today). A 24-hour wait already running is kept and shows again when access returns.
+- Grace period (blocking still on): banner "There's a problem with your payment. Update it in Google Play to keep blocking on." Action: "Fix payment".
+- Account hold (blocking off): banner "There's a problem with your payment, so blocking is off. Update it in Google Play to turn it back on." Action: "Fix payment".
 
 ---
 
@@ -471,7 +474,7 @@ The Today status card shows up to 3 friend avatars from **all** your groups: fri
 Sections and rows (each row 56–72 dp, title + supporting text):
 - **Your reset**: "Unlock duration" / "{15 minutes}" · "Blocked apps" / "{4} apps" · "Sticker" / "Paired. In the {location}" · "Reminders" / "Every day at {21:00}" · "End my reset" / "Stops blocking for good, after a 24-hour wait" (during the wait: "Ends in {h} h {m} min")
 - **Appearance**: "Theme" / "Match system" (Match system, Day, Night)
-- **Subscription**: "Plan" / "Yearly, renews {date}" or "Free trial, ends {date}" or "Not subscribed"
+- **Subscription**: "Plan" / "Yearly, renews {date}" or "Free trial, ends {date}" or "Not subscribed" (active, but Google Play doesn't say yearly or monthly: "Subscribed")
 - **Privacy**: "Privacy policy" · "Accessibility permission" / "On, used only to notice which app is open"
 - **Account and data**: "Export my letters" · "Delete my data"
 - **About**: "Help and contact" · "Version {x}"
@@ -489,7 +492,7 @@ Sections and rows (each row 56–72 dp, title + supporting text):
 
 ### ST-04 Sticker
 - Card: sticker illustration, "Paired on {date}", location label (edit).
-- Rows: "Pair a new sticker" (ON-05 flow; replaces the old one and cancels any emergency wait), "Use a QR code instead", "Emergency unlock" (EM-01).
+- Rows: "Pair a new sticker" (ON-05 flow; replaces the old one and cancels any emergency wait), "Use a QR code instead", "Emergency unlock" (EM-01; hidden in letters-only mode).
 
 ### ST-05 Reminders
 - Switch: "Daily check-in reminder" / time picker "Remind me at {21:00}"
@@ -500,8 +503,9 @@ Sections and rows (each row 56–72 dp, title + supporting text):
 - Notifications-off state: card (bell) "Notifications are off for 30-Day Reset" / "Reminders can't reach you until you allow them." small Tonal "Open settings"; rows shown disabled.
 
 ### ST-06 Subscription
-- Plan card: plan (Yearly or Monthly), price, renewal date, status. Switching plans happens in Google Play ("Manage in Google Play").
-- Rows: "Manage in Google Play" (deep link to the subscription), "Restore purchase".
+- Plan card: plan (Yearly or Monthly), price, renewal date, status. Switching plans happens in Google Play ("Manage in Google Play"). When Google Play doesn't say yearly or monthly: "Subscribed".
+- Payment problem: the PW-03 grace period or account hold text, with "Fix payment".
+- Rows: "Manage in Google Play" (deep link to the subscription), "Restore purchase" (nothing found: snackbar "No purchase found on this Google account.").
 - Body: "Cancel anytime in Google Play: Profile > Payments & subscriptions > Subscriptions. Your letters stay readable after you cancel."
 
 ### ST-07 Account and data
@@ -531,6 +535,7 @@ Screen "Privacy, in plain words" with four cards (phone, server, never collected
 - Title: "End your reset?"
 - Body: "After a 24-hour wait, blocking stops for good and your 30 days end here. Stopping is allowed. It just isn't instant."
 - Points: "Blocking stays on during the wait. You can cancel anytime." / "Your letters stay readable. Your sealed letter still opens on {letter date}." / "Your calendar keeps every day you kept." / "Your groups see “Reset ended” instead of your day."
+- Letters-only mode: the body is "Blocking is already off. After a 24-hour wait, your 30 days end here." and the first point is "You can cancel anytime."
 - Note: "Your Google Play subscription isn't cancelled. Manage it in Google Play."
 - Primary: "Start the 24-hour wait" · Text: "Keep going"
 

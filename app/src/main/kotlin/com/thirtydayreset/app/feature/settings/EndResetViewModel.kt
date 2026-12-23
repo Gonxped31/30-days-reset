@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -28,6 +29,8 @@ internal sealed interface EndResetUiState {
     /** [letterDate] is when the sealed letter opens, or null when there is none. */
     data class Confirm(
         val letterDate: LocalDate?,
+        /** Letters-only mode: there is no blocking left for the wait to stop. */
+        val blockingOff: Boolean = false,
     ) : EndResetUiState
 
     /** [endsAtMs] is when the wait is over by the wall clock. [day] is the day to carry on from. */
@@ -49,6 +52,7 @@ internal class EndResetViewModel(
     private val clock: SettingsClock,
     ticker: Flow<Unit>,
     private val zone: ZoneId = ZoneId.systemDefault(),
+    access: Flow<Boolean> = flowOf(true),
 ) : ViewModel() {
     private val effectChannel = Channel<EndResetEffect>(Channel.BUFFERED)
     val effects: Flow<EndResetEffect> = effectChannel.receiveAsFlow()
@@ -59,9 +63,10 @@ internal class EndResetViewModel(
             letters.observe(LetterKind.DAY1),
             reset.observePlan(),
             ticker,
-        ) { request, letter, plan, _ ->
+            access,
+        ) { request, letter, plan, _, hasAccess ->
             if (request == null) {
-                EndResetUiState.Confirm(letter?.unlockOn)
+                EndResetUiState.Confirm(letter?.unlockOn, blockingOff = !hasAccess)
             } else {
                 EndResetUiState.Waiting(
                     remaining = request.remaining(clock),

@@ -31,6 +31,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.thirtydayreset.app.R
+import com.thirtydayreset.app.billing.SubscriptionConfig
+import com.thirtydayreset.app.feature.permissions.DayNightPreviews
 import com.thirtydayreset.app.ui.Glyphs
 import com.thirtydayreset.core.designsystem.ResetTheme
 import com.thirtydayreset.core.designsystem.ThemeMode
@@ -103,12 +105,20 @@ private fun HomeContent(
                 .padding(horizontal = spacing.screenMargin, vertical = spacing.md),
         verticalArrangement = Arrangement.spacedBy(spacing.md),
     ) {
-        // One banner at a time. Priority: payment problem > blocking off > subscription ended.
+        // One banner at a time. Priority: payment problem > blocking off > no subscription.
+        val banner = state.subscriptionBanner
         when {
-            state.subscriptionBanner == SubscriptionBanner.PAYMENT_PROBLEM ->
+            banner == SubscriptionBanner.PAYMENT_PROBLEM || banner == SubscriptionBanner.ACCOUNT_HOLD ->
                 WarnBanner(
                     icon = HomeIcons.Hourglass,
-                    text = stringResource(R.string.pw03_payment_problem),
+                    text =
+                        stringResource(
+                            if (banner == SubscriptionBanner.ACCOUNT_HOLD) {
+                                R.string.pw03_payment_hold
+                            } else {
+                                R.string.pw03_payment_problem
+                            },
+                        ),
                     actionLabel = stringResource(R.string.pw03_fix_payment),
                     onAction = { onEvent(HomeEvent.FixPayment) },
                 )
@@ -119,7 +129,15 @@ private fun HomeContent(
                     actionLabel = stringResource(R.string.global_blocking_off_action),
                     onAction = { onEvent(HomeEvent.TurnBlockingBackOn) },
                 )
-            state.subscriptionBanner == SubscriptionBanner.ENDED ->
+            banner == SubscriptionBanner.NOT_STARTED ->
+                WarnBanner(
+                    icon = HomeIcons.LockOpen,
+                    text = stringResource(R.string.pw03_not_started),
+                    actionLabel =
+                        pluralStringResource(R.plurals.pw01_cta_trial, SubscriptionConfig.TRIAL_DAYS, SubscriptionConfig.TRIAL_DAYS),
+                    onAction = { onEvent(HomeEvent.Resubscribe) },
+                )
+            banner == SubscriptionBanner.ENDED ->
                 WarnBanner(
                     icon = HomeIcons.LockOpen,
                     text = stringResource(R.string.pw03_ended),
@@ -434,6 +452,20 @@ private fun TodaySubscriptionEndedPreview() =
 @Composable
 private fun TodayPaymentProblemPreview() =
     ResetTheme(ThemeMode.Night) { HomeScreen(HomePreviewData.midReset().copy(subscriptionBanner = SubscriptionBanner.PAYMENT_PROBLEM), {}) }
+
+@DayNightPreviews
+@Composable
+private fun TodayNotStartedPreview() =
+    ResetTheme {
+        HomeScreen(HomePreviewData.midReset(lock = LockStatus.Paused).copy(subscriptionBanner = SubscriptionBanner.NOT_STARTED), {})
+    }
+
+@DayNightPreviews
+@Composable
+private fun TodayAccountHoldPreview() =
+    ResetTheme {
+        HomeScreen(HomePreviewData.midReset(lock = LockStatus.Paused).copy(subscriptionBanner = SubscriptionBanner.ACCOUNT_HOLD), {})
+    }
 
 @Preview(name = "Today, letters-only, day", widthDp = 360, heightDp = 1100)
 @Composable

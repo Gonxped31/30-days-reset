@@ -5,6 +5,7 @@ import com.thirtydayreset.core.data.CoolingOff
 import com.thirtydayreset.core.data.FakeLetterRepository
 import com.thirtydayreset.core.data.FakeResetRepository
 import com.thirtydayreset.core.data.LetterKind
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import java.time.Instant
@@ -21,10 +22,11 @@ class EndResetViewModelTest : MainDispatcherTest() {
     private val letters = FakeLetterRepository()
     private val clock = FakeSettingsClock(now = Instant.parse("2027-01-10T12:00:00Z").toEpochMilli())
     private val ticker = ManualTicker()
+    private val access = MutableStateFlow(true)
 
     private suspend fun viewModel(): EndResetViewModel {
         reset.startPlan(LocalDate.of(2027, 1, 2), unlockMinutes = 15)
-        return EndResetViewModel(reset, letters, clock, ticker.ticks, ZoneOffset.UTC)
+        return EndResetViewModel(reset, letters, clock, ticker.ticks, ZoneOffset.UTC, access)
     }
 
     @Test
@@ -34,6 +36,15 @@ class EndResetViewModelTest : MainDispatcherTest() {
             val vm = viewModel()
             keepActive(vm.state)
             assertEquals(EndResetUiState.Confirm(LocalDate.of(2027, 2, 1)), vm.state.value)
+        }
+
+    @Test
+    fun `without access the confirm screen says blocking is already off`() =
+        runTest {
+            val vm = viewModel()
+            keepActive(vm.state)
+            access.value = false
+            assertEquals(EndResetUiState.Confirm(null, blockingOff = true), vm.state.value)
         }
 
     @Test

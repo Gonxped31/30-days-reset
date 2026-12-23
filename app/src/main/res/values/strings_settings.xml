@@ -106,6 +106,7 @@
     <!-- ST-06 Subscription; the first two are ST-01's Plan row -->
     <string name="st06_trial_ends">Free trial, ends %1$s</string>
     <string name="st06_renews">%1$s, renews %2$s</string>
+    <string name="st06_subscribed">Subscribed</string>
     <string name="st06_title">Subscription</string>
     <string name="st06_manage">Manage in Google Play</string>
     <string name="st06_restore">Restore purchase</string>
@@ -148,6 +149,8 @@
     <string name="st11_title">End my reset</string>
     <string name="st11_heading">End your reset?</string>
     <string name="st11_body">After a 24-hour wait, blocking stops for good and your 30 days end here. Stopping is allowed. It just isn\'t instant.</string>
+    <string name="st11_body_off">Blocking is already off. After a 24-hour wait, your 30 days end here.</string>
+    <string name="st11_point_cancel">You can cancel anytime.</string>
     <string name="st11_point_blocking">Blocking stays on during the wait. You can cancel anytime.</string>
     <string name="st11_point_letter">Your letters stay readable. Your sealed letter still opens on %1$s.</string>
     <string name="st11_point_calendar">Your calendar keeps every day you kept.</string>

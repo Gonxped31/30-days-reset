@@ -53,8 +53,8 @@ private val Cases =
             Plan.MONTHLY,
             "M-PRICE",
         ),
-        Case(SubscriptionStatus.Active(null, null), PlanText.Unknown, PlanDestination.DETAILS),
-        Case(SubscriptionStatus.Active(null, Date), PlanText.Unknown, PlanDestination.DETAILS),
+        Case(SubscriptionStatus.Active(null, null), PlanText.Subscribed, PlanDestination.DETAILS),
+        Case(SubscriptionStatus.Active(null, Date), PlanText.Subscribed, PlanDestination.DETAILS),
         Case(
             SubscriptionStatus.GracePeriod(Plan.MONTHLY),
             PlanText.PlanName(Plan.MONTHLY),
@@ -87,7 +87,7 @@ class SubscriptionSummaryTest {
     fun `ST-06 shows the price of a known plan once the catalog is loaded`() {
         Cases.forEach { case ->
             assertEquals(
-                SubscriptionUiState(case.plan, case.price, case.text, case.paymentProblem),
+                SubscriptionUiState(case.plan, case.price, case.text, case.paymentProblem, case.status is SubscriptionStatus.OnHold),
                 subscriptionUiState(case.status, Loaded),
                 case.status.toString(),
             )
@@ -99,7 +99,7 @@ class SubscriptionSummaryTest {
         listOf(Catalog.Loading, Catalog.Unavailable).forEach { catalog ->
             Cases.forEach { case ->
                 assertEquals(
-                    SubscriptionUiState(case.plan, null, case.text, case.paymentProblem),
+                    SubscriptionUiState(case.plan, null, case.text, case.paymentProblem, case.status is SubscriptionStatus.OnHold),
                     subscriptionUiState(case.status, catalog),
                     "${case.status} $catalog",
                 )

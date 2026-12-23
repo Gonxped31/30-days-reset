@@ -104,7 +104,9 @@ internal fun StickerScreen(
         }
         SettingsRow(stringResource(R.string.st04_pair_new), null, onClick = onPairNew)
         SettingsRow(stringResource(R.string.st04_use_qr), null, onClick = onUseQr)
-        SettingsRow(stringResource(R.string.st04_emergency), null, onClick = onEmergency)
+        if (state.showEmergency) {
+            SettingsRow(stringResource(R.string.st04_emergency), null, onClick = onEmergency)
+        }
     }
     if (editing) {
         LocationDialog(
@@ -169,6 +171,16 @@ private fun StickerPairedPreview() {
 @Composable
 private fun StickerNotPairedPreview() {
     ResetTheme { Surface { StickerScreen(StickerUiState(), {}, {}, {}, {}, {}, {}) } }
+}
+
+@PreviewLightDark
+@Composable
+private fun StickerNoAccessPreview() {
+    ResetTheme {
+        Surface {
+            StickerScreen(StickerUiState(LocalDate.of(2026, 12, 7), showEmergency = false), {}, {}, {}, {}, {}, {})
+        }
+    }
 }
 
 @PreviewLightDark

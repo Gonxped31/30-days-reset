@@ -27,6 +27,7 @@ internal fun planTextString(text: PlanText): String? =
         is PlanText.PlanName -> stringResource(text.plan.nameRes())
         PlanText.NotSubscribed -> stringResource(R.string.st01_plan_value)
         PlanText.Pending -> stringResource(R.string.pw01_banner_pending)
+        PlanText.Subscribed -> stringResource(R.string.st06_subscribed)
         PlanText.Unknown -> null
     }
 
