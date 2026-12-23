@@ -12,10 +12,12 @@ import com.thirtydayreset.core.data.ProgressCalculator
 import com.thirtydayreset.core.data.ResetRepository
 import com.thirtydayreset.core.data.ResetStatus
 import com.thirtydayreset.core.data.isRunning
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Clock
@@ -32,6 +34,7 @@ sealed interface NextUiState {
     data class Content(
         val daysKept: Int,
         val lengthDays: Int,
+        val choices: List<NextChoice> = NextChoice.entries,
     ) : NextUiState
 }
 
@@ -40,11 +43,12 @@ class NextViewModel(
     private val reset: ResetRepository,
     private val checkIns: CheckInRepository,
     private val clock: Clock,
+    access: Flow<Boolean> = flowOf(true),
 ) : ViewModel() {
     private val chosen = MutableStateFlow(false)
 
     val state: StateFlow<NextUiState> =
-        combine(reset.observePlan(), checkIns.observeAll(), chosen) { plan, moods, done ->
+        combine(reset.observePlan(), checkIns.observeAll(), chosen, access) { plan, moods, done, hasAccess ->
             val today = ProgramDay.dateOf(clock.instant(), clock.zone)
             // While blocking is kept, only the 24 hour wait turns it off, so there is no break to offer.
             val settled = plan?.status == ResetStatus.ENDED || plan?.status == ResetStatus.KEPT_BLOCKING
@@ -52,7 +56,9 @@ class NextViewModel(
                 NextUiState.Closed
             } else {
                 val progress = ProgressCalculator.compute(plan.startDate, moods, today, plan.lengthDays)
-                NextUiState.Content(progress.daysKept, plan.lengthDays)
+                // Without access there is no blocking to keep.
+                val choices = NextChoice.entries.filter { hasAccess || it != NextChoice.KEEP_BLOCKING }
+                NextUiState.Content(progress.daysKept, plan.lengthDays, choices)
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NextUiState.Loading)
 
@@ -76,7 +82,7 @@ class NextViewModel(
         fun factory(app: ResetApp): ViewModelProvider.Factory =
             vmFactory {
                 val data = app.graph.data
-                NextViewModel(data.reset, data.checkIns, DeviceZoneClock())
+                NextViewModel(data.reset, data.checkIns, DeviceZoneClock(), app.graph.access)
             }
     }
 }

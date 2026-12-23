@@ -249,8 +249,8 @@ class HomeViewModel(
                 else -> HomePhase.ACTIVE
             }
 
-        // The lock and its warnings are shown.
-        val guarding = phase == HomePhase.ACTIVE || phase == HomePhase.KEPT_BLOCKING
+        // The lock and its warnings are shown, also after day 30 until a choice is made.
+        val guarding = phase == HomePhase.ACTIVE || (plan.status.blocks && phase != HomePhase.ENDED)
         val lock =
             if (guarding) {
                 lockStatus(
@@ -260,7 +260,7 @@ class HomeViewModel(
                     phase == HomePhase.KEPT_BLOCKING,
                 )
             } else {
-                LockStatus.Locked(devices.apps.size, null)
+                null
             }
 
         return HomeUiState.Content(

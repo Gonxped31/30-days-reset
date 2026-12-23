@@ -21,7 +21,7 @@ internal data class StickerUiState(
     val pairedOn: LocalDate? = null,
     val location: String? = null,
     val gate: GatePrompt? = null,
-    /** False in letters-only mode: there is nothing to unlock. */
+    /** False while blocking is off: there is nothing to unlock. */
     val showEmergency: Boolean = true,
 )
 
@@ -37,21 +37,21 @@ internal sealed interface StickerEffect {
 internal class StickerViewModel(
     private val keys: KeyRepository,
     zone: ZoneId = ZoneId.systemDefault(),
-    access: StateFlow<Boolean> = MutableStateFlow(true),
+    blockingRuns: StateFlow<Boolean> = MutableStateFlow(true),
 ) : ViewModel() {
     private val gate = KeyGate<RePair>(keys)
     private val effectChannel = Channel<StickerEffect>(Channel.BUFFERED)
     val effects: Flow<StickerEffect> = effectChannel.receiveAsFlow()
 
     val state: StateFlow<StickerUiState> =
-        combine(keys.observeKey(), gate.prompt, access) { key, prompt, hasAccess ->
+        combine(keys.observeKey(), gate.prompt, blockingRuns) { key, prompt, runs ->
             StickerUiState(
                 pairedOn = key?.let { Instant.ofEpochMilli(it.pairedAt).atZone(zone).toLocalDate() },
                 location = key?.locationLabel,
                 gate = prompt,
-                showEmergency = hasAccess,
+                showEmergency = runs,
             )
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StickerUiState(showEmergency = access.value))
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StickerUiState(showEmergency = blockingRuns.value))
 
     fun onSaveLocation(label: String) {
         viewModelScope.launch { keys.setLocationLabel(label) }
