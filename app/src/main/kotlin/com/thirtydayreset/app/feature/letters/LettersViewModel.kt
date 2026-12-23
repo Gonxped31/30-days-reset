@@ -31,7 +31,7 @@ import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
 /**
- * State and actions for LT-01. The day-1 letter is sealed until its `unlockOn` date: before that the
+ * State and actions for LT-01. A day-1 letter is sealed until its `unlockOn` date: before that the
  * state holds a date and a day count, never text. Letter text is never logged.
  */
 class LettersViewModel(
@@ -50,13 +50,15 @@ class LettersViewModel(
     private val pulse: Flow<Unit> = combine(ticks.onStart { emit(Unit) }, resumes) { _, _ -> }
 
     val state: StateFlow<LettersUiState> =
-        combine(reset.observePlan(), letters.observe(LetterKind.DAY1), pulse, sheet, access) { plan, letter, _, currentSheet, hasAccess ->
+        combine(reset.observePlan(), letters.observeAll(), pulse, sheet, access) { plan, all, _, currentSheet, hasAccess ->
             val now = clock.instant()
             val zone = clock.zone
-            val line = letter?.blockScreenLines?.firstOrNull()
+            val current = all.firstOrNull()
+            val line = current?.blockScreenLines?.firstOrNull()
             lastLine = line
             LettersUiState.Content(
-                letter = letter?.let { section(it, now, zone) },
+                letter = current?.let { section(it, now, zone) },
+                earlier = all.drop(1).map { section(it, now, zone) },
                 line = line,
                 blockingPaused = plan?.status == ResetStatus.ACTIVE && hasAccess && !blocking.isOn(),
                 sheet = currentSheet,

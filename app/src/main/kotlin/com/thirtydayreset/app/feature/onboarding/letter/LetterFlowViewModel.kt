@@ -172,7 +172,14 @@ internal class LetterFlowViewModel(
             try {
                 val start = programDay()
                 val unlockDate = start.plusDays(LAST_DAY_OFFSET)
-                letters.save(LetterKind.DAY1, text, unlockDate, listOf(line))
+                // Before the first plan, a stored letter is this setup's own, left by an attempt that never finished.
+                val written = savedState.get<Long>(KEY_LETTER_ID) ?: letters.get(LetterKind.DAY1)?.id?.takeIf { reset.getPlan() == null }
+                if (written == null) {
+                    savedState[KEY_LETTER_ID] = letters.save(LetterKind.DAY1, text, unlockDate, listOf(line))
+                } else {
+                    letters.rewrite(written, text, unlockDate, listOf(line))
+                    savedState[KEY_LETTER_ID] = written
+                }
                 if (reset.getPlan() == null) {
                     reset.startPlan(startDate = start, unlockMinutes = UnlockWindow.DEFAULT_MINUTES)
                 }
@@ -194,6 +201,7 @@ internal class LetterFlowViewModel(
         /** Day 1 is the start date, so day 30 is 29 days later. */
         const val LAST_DAY_OFFSET = 29L
         const val KEY_BODY = "body"
+        const val KEY_LETTER_ID = "letterId"
         const val KEY_SELECTED = "selected"
         const val KEY_CUSTOM_OPEN = "customOpen"
         const val KEY_CUSTOM_TEXT = "customText"

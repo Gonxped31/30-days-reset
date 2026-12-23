@@ -147,13 +147,16 @@ class RepositoriesRoundTripTest {
             repo.markOpened(LetterKind.DAY1, 900)
             assertEquals(500L, repo.observe(LetterKind.DAY1).first()?.openedAt)
 
-            repo.save(LetterKind.DAY1, "second", day1.plusDays(30), listOf("only"))
-            assertEquals("second", repo.get(LetterKind.DAY1)?.body)
+            val first = repo.get(LetterKind.DAY1)!!
+            val id = repo.save(LetterKind.DAY1, "second", day1.plusDays(30), listOf("two"))
+            repo.markOpened(LetterKind.DAY1, 700)
+            repo.rewrite(id, "second, edited", day1.plusDays(31), listOf("two"))
             assertNull(repo.get(LetterKind.DAY1)?.openedAt)
-            assertEquals(listOf("only"), repo.observeBlockScreenLines().first())
+            repo.setBlockScreenLines(LetterKind.DAY1, listOf("only"))
 
-            repo.delete(LetterKind.DAY1)
-            assertNull(repo.get(LetterKind.DAY1))
+            assertEquals(listOf("second, edited", first.body), repo.observeAll().first().map { it.body })
+            assertEquals(first, repo.observeAll().first().last())
+            assertEquals(listOf("only"), repo.observeBlockScreenLines().first())
         }
 
     @Test

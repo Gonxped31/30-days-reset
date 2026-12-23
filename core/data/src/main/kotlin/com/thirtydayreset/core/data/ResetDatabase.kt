@@ -5,6 +5,8 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 
 /** The encrypted on-device database. Everything personal lives here and never leaves the phone. */
@@ -19,7 +21,7 @@ import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
         UnlockEventEntity::class,
         EmergencyRequestEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -38,6 +40,12 @@ internal abstract class ResetDatabase : RoomDatabase() {
 
     internal companion object {
         const val FILE_NAME = "reset.db"
+
+        /** Version 1 allowed one letter per kind; a second reset needs its own. */
+        private val MIGRATION_1_2 =
+            object : Migration(1, 2) {
+                override fun migrate(db: SupportSQLiteDatabase) = db.execSQL("DROP INDEX `index_letter_kind`")
+            }
 
         /** The database opened through [open], so the wiper can close it before deleting files. */
         @Volatile
@@ -61,6 +69,7 @@ internal abstract class ResetDatabase : RoomDatabase() {
             return Room
                 .databaseBuilder(context.applicationContext, ResetDatabase::class.java, name)
                 .openHelperFactory(SupportOpenHelperFactory(passphrase))
+                .addMigrations(MIGRATION_1_2)
                 .build()
         }
     }

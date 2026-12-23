@@ -139,7 +139,8 @@ class FakeKeyRepository(
 class FakeLetterRepository(
     private val clock: Clock = Clock.systemUTC(),
 ) : LetterRepository {
-    private val letters = MutableStateFlow<Map<LetterKind, Letter>>(emptyMap())
+    // Newest first, so the first of a kind is the current letter.
+    private val letters = MutableStateFlow<List<Letter>>(emptyList())
     private var nextId = 1L
 
     override suspend fun save(
@@ -147,39 +148,43 @@ class FakeLetterRepository(
         body: String,
         unlockOn: LocalDate,
         blockScreenLines: List<String>,
-    ) {
-        letters.update { it + (kind to Letter(nextId++, kind, body, clock.millis(), unlockOn, null, blockScreenLines)) }
+    ): Long {
+        val id = nextId++
+        letters.update { listOf(Letter(id, kind, body, clock.millis(), unlockOn, null, blockScreenLines)) + it }
+        return id
     }
 
-    override fun observe(kind: LetterKind): Flow<Letter?> = letters.map { it[kind] }
+    override suspend fun rewrite(
+        id: Long,
+        body: String,
+        unlockOn: LocalDate,
+        blockScreenLines: List<String>,
+    ) = change(id) {
+        it.copy(body = body, createdAt = clock.millis(), unlockOn = unlockOn, openedAt = null, blockScreenLines = blockScreenLines)
+    }
 
-    override suspend fun get(kind: LetterKind): Letter? = letters.value[kind]
+    override fun observeAll(): Flow<List<Letter>> = letters
+
+    override fun observe(kind: LetterKind): Flow<Letter?> = letters.map { all -> all.firstOrNull { it.kind == kind } }
+
+    override suspend fun get(kind: LetterKind): Letter? = letters.value.firstOrNull { it.kind == kind }
 
     override suspend fun setBlockScreenLines(
         kind: LetterKind,
         lines: List<String>,
-    ) {
-        letters.update { map ->
-            val letter = map[kind] ?: return@update map
-            map + (kind to letter.copy(blockScreenLines = lines))
-        }
-    }
+    ) = change(get(kind)?.id) { it.copy(blockScreenLines = lines) }
 
-    override fun observeBlockScreenLines(): Flow<List<String>> = letters.map { it[LetterKind.DAY1]?.blockScreenLines.orEmpty() }
+    override fun observeBlockScreenLines(): Flow<List<String>> = observe(LetterKind.DAY1).map { it?.blockScreenLines.orEmpty() }
 
     override suspend fun markOpened(
         kind: LetterKind,
         atMs: Long,
-    ) {
-        letters.update { map ->
-            val letter = map[kind] ?: return@update map
-            if (letter.openedAt != null) map else map + (kind to letter.copy(openedAt = atMs))
-        }
-    }
+    ) = change(get(kind)?.id) { it.copy(openedAt = it.openedAt ?: atMs) }
 
-    override suspend fun delete(kind: LetterKind) {
-        letters.update { it - kind }
-    }
+    private fun change(
+        id: Long?,
+        edit: (Letter) -> Letter,
+    ) = letters.update { all -> all.map { if (it.id == id) edit(it) else it } }
 }
 
 /** In-memory [CheckInRepository]. */

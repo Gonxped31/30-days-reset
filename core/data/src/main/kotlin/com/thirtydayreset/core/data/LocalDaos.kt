@@ -108,33 +108,45 @@ internal interface PairedKeyDao {
 
 @Dao
 internal interface LetterDao {
-    @Query("SELECT * FROM letter WHERE kind = :kind")
+    @Query("SELECT * FROM letter ORDER BY id DESC")
+    fun observeAll(): Flow<List<LetterEntity>>
+
+    @Query("SELECT * FROM letter WHERE kind = :kind ORDER BY id DESC LIMIT 1")
     fun observe(kind: LetterKind): Flow<LetterEntity?>
 
-    @Query("SELECT * FROM letter WHERE kind = :kind")
+    @Query("SELECT * FROM letter WHERE kind = :kind ORDER BY id DESC LIMIT 1")
     suspend fun get(kind: LetterKind): LetterEntity?
 
     /** Selects only the chosen lines so the body is never read for the block screen. */
-    @Query("SELECT blockScreenLines FROM letter WHERE kind = 'DAY1'")
+    @Query("SELECT blockScreenLines FROM letter WHERE kind = 'DAY1' ORDER BY id DESC LIMIT 1")
     fun observeDay1BlockScreenLines(): Flow<String?>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsert(letter: LetterEntity)
+    @Insert
+    suspend fun insert(letter: LetterEntity): Long
 
-    @Query("UPDATE letter SET blockScreenLines = :lines WHERE kind = :kind")
+    @Query(
+        "UPDATE letter SET body = :body, createdAt = :createdAt, unlockOn = :unlockOn, openedAt = NULL, " +
+            "blockScreenLines = :lines WHERE id = :id",
+    )
+    suspend fun rewrite(
+        id: Long,
+        body: String,
+        createdAt: Long,
+        unlockOn: LocalDate,
+        lines: String,
+    )
+
+    @Query("UPDATE letter SET blockScreenLines = :lines WHERE id = (SELECT MAX(id) FROM letter WHERE kind = :kind)")
     suspend fun setBlockScreenLines(
         kind: LetterKind,
         lines: String,
     )
 
-    @Query("UPDATE letter SET openedAt = :atMs WHERE kind = :kind AND openedAt IS NULL")
+    @Query("UPDATE letter SET openedAt = :atMs WHERE id = (SELECT MAX(id) FROM letter WHERE kind = :kind) AND openedAt IS NULL")
     suspend fun markOpened(
         kind: LetterKind,
         atMs: Long,
     )
-
-    @Query("DELETE FROM letter WHERE kind = :kind")
-    suspend fun delete(kind: LetterKind)
 }
 
 @Dao

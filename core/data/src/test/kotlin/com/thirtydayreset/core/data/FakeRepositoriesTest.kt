@@ -135,27 +135,43 @@ class FakeRepositoriesTest {
         }
 
     @Test
-    fun `letter save replaces and resets opened, markOpened keeps the first time`() =
+    fun `rewrite replaces and reseals one letter, markOpened keeps the first time`() =
         runTest {
             val repo = FakeLetterRepository(clock)
             assertEquals(emptyList(), repo.observeBlockScreenLines().first())
 
-            repo.save(LetterKind.DAY1, "body", day1.plusDays(30), listOf("one", "two"))
+            val id = repo.save(LetterKind.DAY1, "body", day1.plusDays(30), listOf("one", "two"))
             assertEquals(listOf("one", "two"), repo.observeBlockScreenLines().first())
 
             repo.markOpened(LetterKind.DAY1, 100)
             repo.markOpened(LetterKind.DAY1, 200)
             assertEquals(100L, repo.get(LetterKind.DAY1)?.openedAt)
 
-            repo.save(LetterKind.DAY1, "new body", day1.plusDays(30), listOf("three"))
+            repo.rewrite(id, "new body", day1.plusDays(30), listOf("three"))
             val letter = repo.observe(LetterKind.DAY1).first()
             assertEquals("new body", letter?.body)
             assertNull(letter?.openedAt)
             assertEquals(listOf("three"), repo.observeBlockScreenLines().first())
+        }
 
-            repo.delete(LetterKind.DAY1)
-            assertNull(repo.get(LetterKind.DAY1))
-            assertEquals(emptyList(), repo.observeBlockScreenLines().first())
+    @Test
+    fun `a new letter becomes the current one and earlier letters stay as they were`() =
+        runTest {
+            val repo = FakeLetterRepository(clock)
+            repo.save(LetterKind.DAY1, "first", day1, listOf("one"))
+            repo.markOpened(LetterKind.DAY1, 100)
+            val first = repo.get(LetterKind.DAY1)!!
+
+            repo.save(LetterKind.DAY1, "second", day1.plusDays(30), listOf("two"))
+            repo.setBlockScreenLines(LetterKind.DAY1, listOf("changed"))
+            repo.markOpened(LetterKind.DAY1, 200)
+
+            val all = repo.observeAll().first()
+            assertEquals(listOf("second", "first"), all.map { it.body })
+            assertEquals(first, all[1])
+            assertEquals(all[0], repo.get(LetterKind.DAY1))
+            assertEquals(200L, all[0].openedAt)
+            assertEquals(listOf("changed"), repo.observeBlockScreenLines().first())
         }
 
     @Test
