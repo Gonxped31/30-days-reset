@@ -98,6 +98,16 @@ class SettingsViewModelTest : MainDispatcherTest() {
         }
 
     @Test
+    fun `keeps End my reset while blocking is kept`() =
+        runTest {
+            reset.startPlan(LocalDate.of(2027, 1, 2), unlockMinutes = 15)
+            reset.markKeptBlocking()
+            val vm = viewModel()
+            keepActive(vm.state)
+            assertTrue(vm.state.value.showEndReset)
+        }
+
+    @Test
     fun `hides End my reset once the reset has ended`() =
         runTest {
             reset.startPlan(LocalDate.of(2027, 1, 2), unlockMinutes = 15)

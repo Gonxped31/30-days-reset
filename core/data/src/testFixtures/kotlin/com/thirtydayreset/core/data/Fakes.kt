@@ -36,6 +36,9 @@ class FakeResetRepository : ResetRepository {
 
     override suspend fun markResumed() = transition(setOf(ResetStatus.PAUSED), ResetStatus.ACTIVE, null)
 
+    override suspend fun markKeptBlocking() =
+        transition(setOf(ResetStatus.ACTIVE, ResetStatus.PAUSED, ResetStatus.COMPLETED), ResetStatus.KEPT_BLOCKING, null)
+
     override suspend fun markCompleted(atMs: Long) = finish(ResetStatus.COMPLETED, atMs)
 
     override suspend fun markEnded(atMs: Long) = finish(ResetStatus.ENDED, atMs)
@@ -58,7 +61,7 @@ class FakeResetRepository : ResetRepository {
         status: ResetStatus,
         atMs: Long,
     ) {
-        transition(setOf(ResetStatus.ACTIVE, ResetStatus.PAUSED), status, atMs)
+        transition(setOf(ResetStatus.ACTIVE, ResetStatus.PAUSED, ResetStatus.KEPT_BLOCKING), status, atMs)
         endRequest.value = null
     }
 

@@ -40,6 +40,8 @@ internal class RoomResetRepository(
 
     override suspend fun markResumed() = dao.resume()
 
+    override suspend fun markKeptBlocking() = dao.keepBlocking()
+
     override suspend fun markCompleted(atMs: Long) = dao.finishAndClearEnd(ResetStatus.COMPLETED, atMs)
 
     override suspend fun markEnded(atMs: Long) = dao.finishAndClearEnd(ResetStatus.ENDED, atMs)

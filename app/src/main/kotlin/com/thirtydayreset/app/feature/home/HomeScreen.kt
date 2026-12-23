@@ -157,8 +157,10 @@ private fun HomeContent(
         if (state.phase == HomePhase.ACTIVE) {
             CheckInCard(state, onEvent)
         }
-        CalendarCard(state = state, onOpenDay = { onEvent(HomeEvent.OpenDay(it)) })
-        if (state.phase == HomePhase.ACTIVE) {
+        if (state.phase != HomePhase.KEPT_BLOCKING) {
+            CalendarCard(state = state, onOpenDay = { onEvent(HomeEvent.OpenDay(it)) })
+        }
+        if (state.phase == HomePhase.ACTIVE || state.phase == HomePhase.KEPT_BLOCKING) {
             StatusCard(state.lockStatus, onEvent)
         }
         state.letter?.let { LetterCard(it, locale, onClick = { onEvent(HomeEvent.OpenLetter) }) }
@@ -174,7 +176,7 @@ private fun Header(
     val title =
         when (state.phase) {
             HomePhase.ACTIVE -> stringResource(R.string.hm01_title, state.currentDay, state.lengthDays)
-            HomePhase.FINISHED -> stringResource(R.string.hm01_title_finished)
+            HomePhase.FINISHED, HomePhase.KEPT_BLOCKING -> stringResource(R.string.hm01_title_finished)
             HomePhase.ENDED -> stringResource(R.string.hm01_title_ended)
         }
     Column(verticalArrangement = Arrangement.spacedBy(ResetTheme.spacing.xxs)) {
@@ -201,7 +203,7 @@ private fun Header(
                 StatusChip(Glyphs.Check, stringResource(R.string.hm01_chip_day_one))
             } else {
                 StatusChip(Glyphs.Check, pluralStringResource(R.plurals.hm01_chip_kept, state.daysKept, state.daysKept))
-                if (state.phase == HomePhase.FINISHED) {
+                if (state.phase != HomePhase.ACTIVE && state.phase != HomePhase.ENDED) {
                     StatusChip(HomeIcons.Today, stringResource(R.string.hm01_chip_of_total, state.lengthDays))
                 }
             }
@@ -484,6 +486,10 @@ private fun TodayPausedNightPreview() =
 @Preview(name = "Today, after day 30, day", widthDp = 380, heightDp = 900)
 @Composable
 private fun TodayFinishedPreview() = ResetTheme(ThemeMode.Day) { HomeScreen(HomePreviewData.finished(), {}) }
+
+@DayNightPreviews
+@Composable
+private fun TodayKeptBlockingPreview() = ResetTheme { HomeScreen(HomePreviewData.keptBlocking(), {}) }
 
 @Preview(name = "Today, reset ended, night", widthDp = 380, heightDp = 900)
 @Composable

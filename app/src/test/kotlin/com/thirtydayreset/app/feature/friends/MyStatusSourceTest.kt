@@ -68,6 +68,15 @@ class MyStatusSourceTest {
         }
 
     @Test
+    fun `keeping blocking reads as done`() =
+        runTest {
+            start()
+            reset.markKeptBlocking()
+            assertEquals(MemberState.DONE, stateWith(true))
+            assertEquals(MemberState.DONE, stateWith(false))
+        }
+
+    @Test
     fun `a paused reset reads as paused either way`() =
         runTest {
             start()

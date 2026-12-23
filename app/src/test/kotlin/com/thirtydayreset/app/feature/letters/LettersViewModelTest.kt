@@ -195,6 +195,15 @@ class LettersViewModelTest {
         }
 
     @Test
+    fun `the banner also shows while blocking is kept`() =
+        runTest {
+            reset.startPlan(start, 15)
+            reset.markKeptBlocking()
+            blockingOn = false
+            assertTrue(viewModel().content().blockingPaused)
+        }
+
+    @Test
     fun `no banner when there is no running reset`() =
         runTest {
             blockingOn = false

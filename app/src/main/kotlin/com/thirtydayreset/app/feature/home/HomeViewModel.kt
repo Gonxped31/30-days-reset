@@ -25,6 +25,7 @@ import com.thirtydayreset.core.data.ResetRepository
 import com.thirtydayreset.core.data.ResetStatus
 import com.thirtydayreset.core.data.UnlockRepository
 import com.thirtydayreset.core.data.UnlockWindow
+import com.thirtydayreset.core.data.blocks
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -223,7 +224,7 @@ class HomeViewModel(
         val today = ProgramDay.dateOf(now, zone)
         val progress = ProgressCalculator.compute(plan.startDate, core.checkIns, today, plan.lengthDays)
 
-        val running = plan.status == ResetStatus.ACTIVE || plan.status == ResetStatus.PAUSED
+        val running = plan.status != ResetStatus.ENDED && plan.status != ResetStatus.COMPLETED
         val endState =
             core.endRequest?.let {
                 CoolingOff.state(
@@ -241,12 +242,15 @@ class HomeViewModel(
         val phase =
             when {
                 plan.status == ResetStatus.ENDED || endReady -> HomePhase.ENDED
+                plan.status == ResetStatus.KEPT_BLOCKING -> HomePhase.KEPT_BLOCKING
                 plan.status == ResetStatus.COMPLETED || progress.finished -> HomePhase.FINISHED
                 else -> HomePhase.ACTIVE
             }
 
+        // The lock and its warnings are shown.
+        val guarding = phase == HomePhase.ACTIVE || phase == HomePhase.KEPT_BLOCKING
         val lock =
-            if (phase == HomePhase.ACTIVE) lockStatus(devices, endState, nowMs) else LockStatus.Locked(devices.apps.size, null)
+            if (guarding) lockStatus(devices, endState, nowMs) else LockStatus.Locked(devices.apps.size, null)
 
         return HomeUiState.Content(
             phase = phase,
@@ -262,7 +266,7 @@ class HomeViewModel(
             showMissedYesterday = phase == HomePhase.ACTIVE && progress.missedYesterday && dismissedFor != today,
             // Without access the permission is beside the point: turning it on would not bring blocking back.
             blockingPaused =
-                phase == HomePhase.ACTIVE && plan.status == ResetStatus.ACTIVE && devices.hasAccess && !blocking.isOn(),
+                guarding && plan.status.blocks && devices.hasAccess && !blocking.isOn(),
             lockStatus = lock,
             letter = core.letter?.let { letterCard(it, phase, today, zone) },
             endedOn =
@@ -273,7 +277,7 @@ class HomeViewModel(
                     )
                 },
             dayChangesAtMs = dayChangesAtMs(now, zone, today).takeIf { phase == HomePhase.ACTIVE },
-            subscriptionBanner = subscriptionBanner(devices).takeIf { phase == HomePhase.ACTIVE },
+            subscriptionBanner = subscriptionBanner(devices).takeIf { guarding },
             sheet = currentSheet,
         )
     }

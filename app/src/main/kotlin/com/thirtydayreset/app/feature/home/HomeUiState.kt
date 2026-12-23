@@ -66,6 +66,9 @@ enum class HomePhase {
     /** The last day has passed. The calendar is frozen. */
     FINISHED,
 
+    /** "Keep blocking, no counting": locked as during a reset, without days, check-ins or calendar. */
+    KEPT_BLOCKING,
+
     /** The person ended the reset after the 24 hour wait. */
     ENDED,
 }
