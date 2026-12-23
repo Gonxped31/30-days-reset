@@ -69,6 +69,13 @@ class CheckInReminderWorker(
     }
 }
 
+/** Read when the worker runs, so switching the heads-up off also silences one already booked. */
+internal suspend fun headsUpDue(
+    settings: ReminderSettings,
+    until: Long,
+    now: Long,
+): Boolean = settings.headsUp.first() && UnlockTimerLogic.shouldPostHeadsUp(until, now)
+
 /** One minute before an unlock window ends, says when the apps lock again. */
 class RelockHeadsUpWorker(
     context: Context,
@@ -79,7 +86,8 @@ class RelockHeadsUpWorker(
             applicationContext.appData.unlocks
                 .observeUnlockedUntil()
                 .first()
-        if (until != null && UnlockTimerLogic.shouldPostHeadsUp(until, System.currentTimeMillis())) {
+        val settings = (applicationContext as ResetApp).graph.reminderSettings
+        if (until != null && headsUpDue(settings, until, System.currentTimeMillis())) {
             Notifications.postRelockHeadsUp(applicationContext, until)
         }
         return Result.success()

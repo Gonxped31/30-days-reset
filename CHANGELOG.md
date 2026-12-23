@@ -11,6 +11,7 @@ The release workflow publishes the section matching the tag (`## [X.Y.Z]`) as th
 - A notification at 07:00 on day 30 says your letter is ready and opens it. Kind word notifications open Friends.
 - The Friends tab shows loading, offline and error states, and pulling down tries again.
 - An invite link or "I have an invite code" is now remembered through setup, then opens the join screen.
+- Settings > Reminders has switches for the heads-up before apps lock again and for friends' encouragement.
 
 <!--
 Template for a release (move items out of Unreleased):

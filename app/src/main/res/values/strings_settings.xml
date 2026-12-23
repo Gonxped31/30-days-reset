@@ -96,6 +96,8 @@
     <string name="st05_title">Reminders</string>
     <string name="st05_daily_switch">Daily check-in reminder</string>
     <string name="st05_daily_time">Remind me at %1$s</string>
+    <string name="st05_heads_up_switch">Heads-up before apps lock again</string>
+    <string name="st05_encouragement_switch">Friends\' encouragement</string>
     <string name="st05_time_dialog_title">Remind me at</string>
     <string name="st05_off_title">Notifications are off for 30-Day Reset</string>
     <string name="st05_off_body">Reminders can\'t reach you until you allow them.</string>

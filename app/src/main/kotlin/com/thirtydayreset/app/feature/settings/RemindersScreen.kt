@@ -2,6 +2,7 @@ package com.thirtydayreset.app.feature.settings
 
 import android.content.Intent
 import android.provider.Settings
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,6 +37,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.thirtydayreset.app.BuildConfig
 import com.thirtydayreset.app.R
 import com.thirtydayreset.app.ui.Glyphs
 import com.thirtydayreset.core.designsystem.ResetTheme
@@ -56,6 +58,8 @@ internal fun RemindersRoute(
         state = state,
         onEnabledChange = viewModel::onEnabledChange,
         onTimeChange = viewModel::onTimeChange,
+        onHeadsUpChange = viewModel::onHeadsUpChange,
+        onEncouragementChange = viewModel::onEncouragementChange,
         onOpenSettings = {
             context.startActivity(
                 Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
@@ -73,6 +77,8 @@ internal fun RemindersScreen(
     state: RemindersUiState,
     onEnabledChange: (Boolean) -> Unit,
     onTimeChange: (LocalTime) -> Unit,
+    onHeadsUpChange: (Boolean) -> Unit,
+    onEncouragementChange: (Boolean) -> Unit,
     onOpenSettings: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -100,38 +106,19 @@ internal fun RemindersScreen(
             }
         }
         val controlsEnabled = state.notificationsAllowed
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .toggleable(
-                        value = state.enabled,
-                        enabled = controlsEnabled,
-                        role = Role.Switch,
-                        onValueChange = onEnabledChange,
-                    ),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(ResetTheme.spacing.md),
-        ) {
-            Text(
-                stringResource(R.string.st05_daily_switch),
-                style = MaterialTheme.typography.bodyLarge,
-                color =
-                    if (controlsEnabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
-            )
-            Switch(checked = state.enabled, onCheckedChange = null, enabled = controlsEnabled)
-        }
+        SwitchRow(R.string.st05_daily_switch, state.enabled, controlsEnabled, onEnabledChange)
         SettingsRow(
             title = stringResource(R.string.st05_daily_time, formatTimeOfDay(context, state.time)),
             supporting = null,
             onClick = if (controlsEnabled && state.enabled) ({ pickingTime = true }) else null,
             modifier = Modifier.padding(bottom = ResetTheme.spacing.xs),
         )
-        // TODO(M2): "Heads-up before apps lock again", "Friends' encouragement", "Someone joins your
-        // group" (off by default) and quiet hours. They need stored settings and the notification
-        // channels owned by the reminders component.
+        SwitchRow(R.string.st05_heads_up_switch, state.headsUp, controlsEnabled, onHeadsUpChange)
+        if (BuildConfig.FRIENDS_ENABLED) {
+            SwitchRow(R.string.st05_encouragement_switch, state.encouragement, controlsEnabled, onEncouragementChange)
+        }
+        // TODO(M2): "Someone joins your group" (off by default) once that notification exists, and the
+        // quiet hours row once the owner settles what it covers.
     }
     if (pickingTime) {
         TimeDialog(
@@ -142,6 +129,32 @@ internal fun RemindersScreen(
             },
             onDismiss = { pickingTime = false },
         )
+    }
+}
+
+@Composable
+private fun SwitchRow(
+    @StringRes label: Int,
+    checked: Boolean,
+    enabled: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(ResetTheme.spacing.md),
+    ) {
+        Text(
+            stringResource(label),
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
 
@@ -176,17 +189,19 @@ private fun TimeDialog(
 @PreviewLightDark
 @Composable
 private fun RemindersOnPreview() {
-    ResetTheme { Surface { RemindersScreen(RemindersUiState(time = LocalTime.of(21, 0)), {}, {}, {}, {}) } }
+    ResetTheme { Surface { RemindersScreen(RemindersUiState(time = LocalTime.of(21, 0)), {}, {}, {}, {}, {}, {}) } }
 }
 
 @PreviewLightDark
 @Composable
 private fun RemindersOffPreview() {
-    ResetTheme { Surface { RemindersScreen(RemindersUiState(enabled = false), {}, {}, {}, {}) } }
+    ResetTheme {
+        Surface { RemindersScreen(RemindersUiState(enabled = false, headsUp = false, encouragement = false), {}, {}, {}, {}, {}, {}) }
+    }
 }
 
 @PreviewLightDark
 @Composable
 private fun RemindersNotificationsOffPreview() {
-    ResetTheme { Surface { RemindersScreen(RemindersUiState(notificationsAllowed = false), {}, {}, {}, {}) } }
+    ResetTheme { Surface { RemindersScreen(RemindersUiState(notificationsAllowed = false), {}, {}, {}, {}, {}, {}) } }
 }
