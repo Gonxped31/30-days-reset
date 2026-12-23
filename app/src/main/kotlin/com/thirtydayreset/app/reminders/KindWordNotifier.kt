@@ -7,7 +7,7 @@ import java.time.LocalTime
 
 /** Quiet hours from docs/design/screens.md section 11: nothing from us between 22:30 and 08:00. */
 object QuietHours {
-    private val START = LocalTime.of(22, 30)
+    internal val START = LocalTime.of(22, 30)
     private val END = LocalTime.of(8, 0)
 
     fun isQuiet(time: LocalTime): Boolean = !time.isBefore(START) || time.isBefore(END)

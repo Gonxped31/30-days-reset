@@ -22,6 +22,7 @@ import com.thirtydayreset.app.feature.pairing.pairingGraph
 import com.thirtydayreset.app.feature.paywall.paywallGraph
 import com.thirtydayreset.app.feature.permissions.permissionsGraph
 import com.thirtydayreset.app.feature.settings.settingsGraph
+import com.thirtydayreset.app.reminders.NotificationTarget
 
 /**
  * Single NavHost for MainActivity. The block screen and the emergency unlock flow run in
@@ -29,6 +30,7 @@ import com.thirtydayreset.app.feature.settings.settingsGraph
  *
  * [pendingInvite] is an opened invite link. It waits until the person is on a main tab (so during
  * onboarding it is held), then opens FR-05 with Friends underneath, and [onInviteOpened] clears it.
+ * [pendingTarget], from a tapped notification, waits the same way. D30-01 opens with Today underneath.
  */
 @Composable
 fun ResetNavHost(
@@ -36,6 +38,8 @@ fun ResetNavHost(
     modifier: Modifier = Modifier,
     pendingInvite: InviteLink? = null,
     onInviteOpened: () -> Unit = {},
+    pendingTarget: NotificationTarget? = null,
+    onTargetOpened: () -> Unit = {},
 ) {
     val navController = rememberNavController()
     val route =
@@ -52,6 +56,22 @@ fun ResetNavHost(
             navController.navigateToTab(MainTab.FRIENDS)
             navController.navigate(Routes.friendsJoin(pendingInvite.code, pendingInvite.inviter))
             onInviteOpened()
+        }
+    }
+    LaunchedEffect(pendingTarget, route) {
+        if (pendingTarget == null) return@LaunchedEffect
+        // Already there: holding it would open the screen a second time after "Later".
+        if (pendingTarget == NotificationTarget.DAY30 && (route == Routes.DAY30 || route == Routes.DAY30_RECAP)) {
+            onTargetOpened()
+        } else if (route in mainTabRoutes) {
+            when (pendingTarget) {
+                NotificationTarget.DAY30 -> {
+                    navController.popBackStack(Routes.HOME, inclusive = false)
+                    navController.navigate(Routes.DAY30)
+                }
+                NotificationTarget.FRIENDS -> navController.navigateToTab(MainTab.FRIENDS)
+            }
+            onTargetOpened()
         }
     }
     // Going back is instant: no fade, and no shrinking screen during the predictive back gesture.

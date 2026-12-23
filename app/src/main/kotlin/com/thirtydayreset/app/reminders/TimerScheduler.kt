@@ -9,6 +9,7 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import java.time.Duration
 import java.time.LocalTime
 import java.time.ZonedDateTime
 import java.util.concurrent.TimeUnit
@@ -20,6 +21,7 @@ object TimerScheduler {
     private const val UNIQUE_END_RESET = "end_reset"
     private const val UNIQUE_RELOCK = "relock_heads_up"
     private const val UNIQUE_KIND_WORDS = "kind_words"
+    private const val UNIQUE_DAY30 = "day30_letter"
     internal const val KEY_TIME = "reminder_time"
     private const val KIND_WORDS_HOURS = 6L
 
@@ -93,6 +95,22 @@ object TimerScheduler {
 
     fun cancelRelockHeadsUp(context: Context) {
         WorkManager.getInstance(context).cancelUniqueWork(UNIQUE_RELOCK)
+    }
+
+    /** Books the day-30 notification for [at], or drops it when null. */
+    fun scheduleDay30(
+        context: Context,
+        at: ZonedDateTime?,
+        now: ZonedDateTime,
+    ) {
+        val work = WorkManager.getInstance(context)
+        if (at == null) {
+            work.cancelUniqueWork(UNIQUE_DAY30)
+            return
+        }
+        val delay = Duration.between(now, at).toMillis()
+        val request = OneTimeWorkRequestBuilder<Day30Worker>().setInitialDelay(delay, TimeUnit.MILLISECONDS).build()
+        work.enqueueUniqueWork(UNIQUE_DAY30, ExistingWorkPolicy.REPLACE, request)
     }
 
     fun cancelEndResetCheck(context: Context) {
