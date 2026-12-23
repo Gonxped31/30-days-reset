@@ -6,6 +6,7 @@ import android.provider.Settings
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.thirtydayreset.app.ResetApp
+import com.thirtydayreset.core.data.LetterKind
 import com.thirtydayreset.core.data.ProgramDay
 import com.thirtydayreset.core.data.ResetStatus
 import kotlinx.coroutines.flow.first
@@ -17,6 +18,37 @@ import java.time.ZonedDateTime
 private val Context.appData get() = (applicationContext as ResetApp).graph.data
 
 private fun Context.bootCount(): Int = Settings.Global.getInt(contentResolver, Settings.Global.BOOT_COUNT, 0)
+
+// Kept in the reminder preferences, which "Delete my data" already removes.
+private val Context.reminderPrefs get() = getSharedPreferences(SharedPrefsReminderSettings.FILE, Context.MODE_PRIVATE)
+private const val KEY_DAY30_SENT = "day30_sent_for"
+
+/** Creation time of the letter already announced, so each letter is announced once. */
+internal val Context.day30SentFor: Long get() = reminderPrefs.getLong(KEY_DAY30_SENT, 0)
+
+/** Posts "Your letter is ready" if that is still true now, or waits for the right time. */
+class Day30Worker(
+    context: Context,
+    params: WorkerParameters,
+) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        val data = applicationContext.appData
+        val letter = data.letters.get(LetterKind.DAY1) ?: return Result.success()
+        val plan = data.reset.getPlan()
+        val now = ZonedDateTime.now()
+        val at = Day30Reminder.postAt(now, plan, letter, applicationContext.day30SentFor) ?: return Result.success()
+        if (at.isAfter(now)) {
+            TimerScheduler.scheduleDay30(applicationContext, at, now)
+        } else {
+            Notifications.postLetterReady(applicationContext)
+            applicationContext.reminderPrefs
+                .edit()
+                .putLong(KEY_DAY30_SENT, letter.createdAt)
+                .apply()
+        }
+        return Result.success()
+    }
+}
 
 /** Posts "How did today go?" if the reset is active and today has no check-in, then books tomorrow. */
 class CheckInReminderWorker(

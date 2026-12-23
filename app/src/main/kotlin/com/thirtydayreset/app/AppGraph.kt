@@ -19,6 +19,7 @@ import com.thirtydayreset.app.feature.friends.KindWordInbox
 import com.thirtydayreset.app.feature.friends.LocalMyStatusSource
 import com.thirtydayreset.app.feature.friends.MyStatusSource
 import com.thirtydayreset.app.feature.home.DeviceZoneClock
+import com.thirtydayreset.app.reminders.Day30Reminder
 import com.thirtydayreset.app.reminders.Notifications
 import com.thirtydayreset.app.reminders.ReminderSettings
 import com.thirtydayreset.app.reminders.SharedPrefsReminderSettings
@@ -26,10 +27,12 @@ import com.thirtydayreset.app.reminders.TimerAction
 import com.thirtydayreset.app.reminders.TimerLogic
 import com.thirtydayreset.app.reminders.TimerScheduler
 import com.thirtydayreset.app.reminders.UnlockTimerLogic
+import com.thirtydayreset.app.reminders.day30SentFor
 import com.thirtydayreset.blocking.api.BlockConfig
 import com.thirtydayreset.blocking.api.BlockScreenLauncher
 import com.thirtydayreset.blocking.api.BlockingEngine
 import com.thirtydayreset.blocking.impl.BlockingEngineFactory
+import com.thirtydayreset.core.data.LetterKind
 import com.thirtydayreset.core.data.ResetData
 import com.thirtydayreset.core.data.ResetStatus
 import com.thirtydayreset.core.remote.FirestoreGroupRepository
@@ -49,6 +52,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.ZonedDateTime
 
 /**
  * Manual dependency graph (ADR-0011). One instance, owned by ResetApp. ViewModels get their
@@ -108,6 +112,7 @@ class AppGraph(
      * Books the background checks for the two 24-hour waits whenever a request appears or changes:
      * the "emergency unlock is ready" notification and the final end of the reset. WorkManager keeps
      * them across reboots. A wait that is already over at startup is not announced again.
+     * The day-30 notification is booked here too, which also covers plans made before it existed.
      */
     @OptIn(FlowPreview::class)
     fun startTimers() {
@@ -149,6 +154,15 @@ class AppGraph(
                         Notifications.cancelRelockHeadsUp(appContext)
                         TimerScheduler.cancelRelockHeadsUp(appContext)
                     }
+                }
+        }
+        appScope.launch {
+            combine(data.reset.observePlan(), data.letters.observe(LetterKind.DAY1), ::Pair)
+                .distinctUntilChanged()
+                .collect { (plan, letter) ->
+                    val now = ZonedDateTime.now()
+                    val at = Day30Reminder.postAt(now, plan, letter, appContext.day30SentFor)
+                    TimerScheduler.scheduleDay30(appContext, at, now)
                 }
         }
         if (BuildConfig.FRIENDS_ENABLED) {

@@ -26,6 +26,7 @@ import com.thirtydayreset.app.navigation.OnboardingFlow
 import com.thirtydayreset.app.navigation.ResetNavHost
 import com.thirtydayreset.app.navigation.Routes
 import com.thirtydayreset.app.reminders.KindWordNotifier
+import com.thirtydayreset.app.reminders.NotificationTarget
 import com.thirtydayreset.core.designsystem.ResetTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -34,6 +35,12 @@ import kotlinx.coroutines.withContext
 class MainActivity : ComponentActivity() {
     /** An invite link waiting to be opened; the nav host takes it once setup is done. */
     private var pendingInvite by mutableStateOf<InviteLink?>(null)
+
+    /** The screen a tapped notification asks for; held like [pendingInvite]. */
+    private var pendingTarget by mutableStateOf<NotificationTarget?>(null)
+
+    private fun targetIn(intent: Intent) =
+        NotificationTarget.parse(intent.getStringExtra(NotificationTarget.EXTRA), BuildConfig.FRIENDS_ENABLED)
 
     private fun inviteIn(intent: Intent?): InviteLink? {
         if (!BuildConfig.FRIENDS_ENABLED || intent?.action != Intent.ACTION_VIEW) return null
@@ -44,6 +51,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         inviteIn(intent)?.let { pendingInvite = it }
+        targetIn(intent)?.let { pendingTarget = it }
     }
 
     override fun onStart() {
@@ -69,7 +77,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge() // Edge-to-edge is mandatory when targeting API 36.
         val graph = (application as ResetApp).graph
-        if (savedInstanceState == null) pendingInvite = inviteIn(intent)
+        if (savedInstanceState == null) {
+            pendingInvite = inviteIn(intent)
+            pendingTarget = targetIn(intent)
+        }
         // Only the launch right after a wipe says so; a rotation or a later launch does not.
         val showDeleted = savedInstanceState == null && intent.getBooleanExtra(EXTRA_DATA_DELETED, false)
         setContent {
@@ -91,6 +102,8 @@ class MainActivity : ComponentActivity() {
                             startDestination = it,
                             pendingInvite = pendingInvite,
                             onInviteOpened = { pendingInvite = null },
+                            pendingTarget = pendingTarget,
+                            onTargetOpened = { pendingTarget = null },
                         )
                     }
                     SnackbarHost(
