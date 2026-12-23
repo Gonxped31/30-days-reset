@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.work.WorkManager
 import com.thirtydayreset.app.MainActivity
 import com.thirtydayreset.app.billing.SharedPrefsEntitlementStore
+import com.thirtydayreset.app.feature.friends.SharedPrefsInviteSlot
 import com.thirtydayreset.app.reminders.SharedPrefsReminderSettings
 import com.thirtydayreset.core.data.LocalDataWiper
 import kotlinx.coroutines.CancellationException
@@ -49,6 +50,7 @@ internal class AndroidLocalWipe(
         NotificationManagerCompat.from(context).cancelAll() // the ongoing unlock notification included
         context.applicationContext.deleteSharedPreferences(SharedPrefsReminderSettings.FILE)
         context.applicationContext.deleteSharedPreferences(SharedPrefsEntitlementStore.FILE)
+        context.applicationContext.deleteSharedPreferences(SharedPrefsInviteSlot.FILE)
         LocalDataWiper.wipeAll(context)
     }
 }

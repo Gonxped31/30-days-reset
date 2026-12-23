@@ -26,10 +26,16 @@ fun NavGraphBuilder.onboardingGraph(navController: NavController) {
     fun next(current: String) = navController.navigate(OnboardingFlow.next(current))
 
     composable(Routes.ON_WELCOME) {
-        // TODO(M1): holding an invite code or link until onboarding ends needs a store the lead provides.
+        val heldInvite = (LocalContext.current.applicationContext as ResetApp).graph.heldInvite
         WelcomeRoute(
-            onBegin = { next(Routes.ON_WELCOME) },
-            onHaveInviteCode = { next(Routes.ON_WELCOME) },
+            onBegin = {
+                heldInvite.dropCodeRequest()
+                next(Routes.ON_WELCOME)
+            },
+            onHaveInviteCode = {
+                heldInvite.askForCode()
+                next(Routes.ON_WELCOME)
+            },
         )
     }
     composable(Routes.ON_HOW) {
