@@ -164,10 +164,18 @@ class PaywallViewModelTest {
         }
 
     @Test
-    fun `restore leaves when a purchase is found and stays quiet otherwise`() =
+    fun `restore leaves when a purchase is found and says when there is none`() =
         runTest {
             val vm = viewModel()
             vm.effects.test {
+                repo.billingAvailable = false
+                vm.onEvent(PaywallEvent.RestoreClicked)
+                expectNoEvents()
+                repo.billingAvailable = true
+                vm.onEvent(PaywallEvent.RestoreClicked)
+                assertEquals(PaywallEffect.NothingToRestore, awaitItem())
+                // A pending purchase was found; its banner already says so.
+                repo.setStatus(SubscriptionStatus.Pending)
                 vm.onEvent(PaywallEvent.RestoreClicked)
                 expectNoEvents()
                 repo.restorable = SubscriptionStatus.Active(Plan.YEARLY, Instant.parse("2028-01-02T12:00:00Z"))

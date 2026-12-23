@@ -105,8 +105,11 @@ class PaywallViewModel(
             try {
                 when (subscription.restore()) {
                     RestoreResult.RESTORED -> leave()
-                    // TODO(design): screens.md gives no copy for "nothing to restore", so it stays silent.
-                    RestoreResult.NOTHING_TO_RESTORE -> Unit
+                    RestoreResult.NOTHING_TO_RESTORE ->
+                        // A pending purchase was found, and its banner already says so.
+                        if (subscription.status.value != SubscriptionStatus.Pending) {
+                            effectChannel.send(PaywallEffect.NothingToRestore)
+                        }
                     RestoreResult.UNAVAILABLE -> subscription.refreshCatalog()
                 }
             } finally {

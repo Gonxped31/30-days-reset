@@ -47,7 +47,7 @@
   - **Monthly: $7.99 USD**, no free trial.
   - No lifetime purchase at launch (may be added later; it can't be withdrawn once sold).
   - Prices are set in USD; Play converts them for other countries. Review the converted prices before launch and adjust any that look odd. Launch is Canada only (D12), so the CAD price is the one that matters first.
-- **Letters-only mode** when someone closes the paywall without starting the trial, or when access lapses: blocking, sticker unlock and friend groups pause (friends see "Paused"); check-ins and letters keep working, and the letter still opens on day 30.
+- **Letters-only mode** when someone closes the paywall without starting the trial, or when access lapses: blocking and sticker unlock pause; the Friends tab stays usable and friends see "Paused"; check-ins and letters keep working, and the letter still opens on day 30.
 - **Letters stay readable after a subscription ends.** Only writing new letters is paid.
 - Paywall shows price, period, trial length, renewal and how to cancel for the selected plan (Play policy). Prices always come from Play Billing, never hard-coded.
 - v1 checks purchases on device (Billing Library `queryPurchasesAsync`). No server verification.
@@ -109,6 +109,7 @@
 | D11 | Sticker | (2026-12-16) The NFC sticker is core to onboarding and ships with every trial. People will not print a QR code or buy a tag. ADR-0016. |
 | D12 | Launch market | (2026-12-16) Canada only. The Play listing is restricted to Canada. ADR-0016. |
 | D13 | Fulfilment | (2026-12-16) Self-ship by Canada Post Lettermail (about CAD 1.44; est. about USD 1.84 per order all-in), twice-weekly batches. NTAG213 25 mm sticker on a printed card, pre-encoded. Buy 500 to 1,000 at a time and check each batch with TagInfo. The shipping address is the one stated exception to "nothing leaves the device" (`docs/privacy.md`). ADR-0016. |
+| D14 | Letters-only mode | (2026-12-22) Without a subscription the Friends tab stays usable and the person shows as "Paused" to their groups. Emergency unlock is hidden while blocking is off; a 24-hour wait already running is kept. |
 
 ## Still open
 | # | Question | Notes |

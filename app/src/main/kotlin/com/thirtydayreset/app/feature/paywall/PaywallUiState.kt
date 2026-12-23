@@ -90,7 +90,11 @@ sealed interface PaywallEvent {
     data object OpenPrivacy : PaywallEvent
 }
 
-/** One-shot: the paywall is done (subscribed, restored, "Back to the app" or closed). */
+/** One-shot. */
 sealed interface PaywallEffect {
+    /** The paywall is done (subscribed, restored, "Back to the app" or closed). */
     data object Leave : PaywallEffect
+
+    /** "Restore purchase" reached Google Play and found nothing. */
+    data object NothingToRestore : PaywallEffect
 }

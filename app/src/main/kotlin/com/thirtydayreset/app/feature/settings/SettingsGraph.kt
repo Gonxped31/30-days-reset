@@ -115,7 +115,7 @@ fun NavGraphBuilder.settingsGraph(
         val context = LocalContext.current
         val graph = context.graph()
         val viewModel: StickerViewModel =
-            viewModel(factory = vmFactory { StickerViewModel(graph.data.keys) })
+            viewModel(factory = vmFactory { StickerViewModel(graph.data.keys, access = graph.access) })
         StickerRoute(
             viewModel = viewModel,
             onStartPairing = { how ->
@@ -191,7 +191,13 @@ fun NavGraphBuilder.settingsGraph(
             viewModel(
                 factory =
                     vmFactory {
-                        EndResetViewModel(graph.data.reset, graph.data.letters, AndroidSettingsClock(context), periodicTicker())
+                        EndResetViewModel(
+                            graph.data.reset,
+                            graph.data.letters,
+                            AndroidSettingsClock(context),
+                            periodicTicker(),
+                            access = graph.access,
+                        )
                     },
             )
         EndResetRoute(

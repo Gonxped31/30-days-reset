@@ -5,10 +5,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -29,7 +32,19 @@ internal fun SubscriptionRoute(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    SubscriptionScreen(state, onManage = onManage, onRestore = viewModel::restore, onBack = onBack, modifier = modifier)
+    val snackbar = remember { SnackbarHostState() }
+    val nothingFound = stringResource(R.string.pw01_restore_none)
+    LaunchedEffect(viewModel) {
+        viewModel.nothingToRestore.collect { snackbar.showSnackbar(nothingFound) }
+    }
+    SubscriptionScreen(
+        state,
+        onManage = onManage,
+        onRestore = viewModel::restore,
+        onBack = onBack,
+        modifier = modifier,
+        snackbar = snackbar,
+    )
 }
 
 /** ST-06. "Fix payment" and "Manage in Google Play" both lead to the subscription in Google Play. */
@@ -40,10 +55,16 @@ internal fun SubscriptionScreen(
     onRestore: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    snackbar: SnackbarHostState? = null,
 ) {
-    SettingsScaffold(title = stringResource(R.string.st06_title), onBack = onBack, modifier = modifier) {
+    SettingsScaffold(
+        title = stringResource(R.string.st06_title),
+        onBack = onBack,
+        modifier = modifier,
+        snackbarHostState = snackbar,
+    ) {
         if (state.paymentProblem) {
-            PaymentProblemCard(onManage)
+            PaymentProblemCard(state.blockingOff, onManage)
         }
         if (state.restoreUnavailable) {
             InfoBanner(stringResource(R.string.pw01_banner_offline), PaywallIcons.CloudOff)
@@ -66,9 +87,13 @@ internal fun SubscriptionScreen(
 
 /** PW-03's payment problem, with "Fix payment". */
 @Composable
-private fun PaymentProblemCard(onFixPayment: () -> Unit) {
+private fun PaymentProblemCard(
+    blockingOff: Boolean,
+    onFixPayment: () -> Unit,
+) {
     SettingsCard {
-        Text(stringResource(R.string.pw03_payment_problem), style = MaterialTheme.typography.bodyMedium)
+        val text = if (blockingOff) R.string.pw03_payment_hold else R.string.pw03_payment_problem
+        Text(stringResource(text), style = MaterialTheme.typography.bodyMedium)
         Button(onClick = onFixPayment) { Text(stringResource(R.string.pw03_fix_payment)) }
     }
 }
@@ -131,6 +156,17 @@ private fun SubscriptionUnknownPlanPreview() = Preview(SubscriptionUiState())
 @Composable
 private fun SubscriptionPaymentProblemPreview() =
     Preview(SubscriptionUiState(Plan.YEARLY, "$29.99", PlanText.PlanName(Plan.YEARLY), paymentProblem = true))
+
+@PreviewLightDark
+@Composable
+private fun SubscriptionAccountHoldPreview() =
+    Preview(
+        SubscriptionUiState(Plan.YEARLY, "$29.99", PlanText.PlanName(Plan.YEARLY), paymentProblem = true, blockingOff = true),
+    )
+
+@PreviewLightDark
+@Composable
+private fun SubscriptionSubscribedPreview() = Preview(SubscriptionUiState(text = PlanText.Subscribed))
 
 @PreviewLightDark
 @Composable

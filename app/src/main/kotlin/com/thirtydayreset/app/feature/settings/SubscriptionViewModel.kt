@@ -7,10 +7,13 @@ import com.thirtydayreset.app.billing.Plan
 import com.thirtydayreset.app.billing.RestoreResult
 import com.thirtydayreset.app.billing.SubscriptionRepository
 import com.thirtydayreset.app.billing.SubscriptionStatus
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -21,6 +24,8 @@ internal data class SubscriptionUiState(
     val price: String? = null,
     val text: PlanText = PlanText.Unknown,
     val paymentProblem: Boolean = false,
+    /** The payment problem is Play's account hold, so blocking is off. */
+    val blockingOff: Boolean = false,
     /** The last "Restore purchase" could not reach Google Play. */
     val restoreUnavailable: Boolean = false,
 )
@@ -42,6 +47,7 @@ internal fun subscriptionUiState(
             },
         text = status.planText(),
         paymentProblem = status.hasPaymentProblem,
+        blockingOff = status is SubscriptionStatus.OnHold,
         restoreUnavailable = restoreUnavailable,
     )
 }
@@ -64,6 +70,11 @@ internal class SubscriptionViewModel(
         viewModelScope.launch { subscription.refreshCatalog() }
     }
 
+    private val nothingFound = Channel<Unit>(Channel.BUFFERED)
+
+    /** One "Restore purchase" that reached Google Play and found nothing. */
+    val nothingToRestore: Flow<Unit> = nothingFound.receiveAsFlow()
+
     fun restore() {
         if (restoring) return
         restoring = true
@@ -73,8 +84,9 @@ internal class SubscriptionViewModel(
                 when (subscription.restore()) {
                     // The new status arrives through the repository.
                     RestoreResult.RESTORED -> Unit
-                    // TODO(design): screens.md gives no copy for "nothing to restore", so it stays silent.
-                    RestoreResult.NOTHING_TO_RESTORE -> Unit
+                    RestoreResult.NOTHING_TO_RESTORE ->
+                        // A pending purchase was found, it just gives no access yet.
+                        if (subscription.status.value != SubscriptionStatus.Pending) nothingFound.send(Unit)
                     RestoreResult.UNAVAILABLE -> {
                         restoreUnavailable.value = true
                         subscription.refreshCatalog()

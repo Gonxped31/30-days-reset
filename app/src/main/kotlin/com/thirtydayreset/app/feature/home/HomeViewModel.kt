@@ -273,17 +273,19 @@ class HomeViewModel(
                     )
                 },
             dayChangesAtMs = dayChangesAtMs(now, zone, today).takeIf { phase == HomePhase.ACTIVE },
-            subscriptionBanner = subscriptionBanner(devices.subscription).takeIf { phase == HomePhase.ACTIVE },
+            subscriptionBanner = subscriptionBanner(devices).takeIf { phase == HomePhase.ACTIVE },
             sheet = currentSheet,
         )
     }
 
-    private fun subscriptionBanner(status: SubscriptionStatus): SubscriptionBanner? =
-        when (status) {
+    private fun subscriptionBanner(devices: DeviceData): SubscriptionBanner? =
+        when (devices.subscription) {
             SubscriptionStatus.Expired -> SubscriptionBanner.ENDED
-            is SubscriptionStatus.GracePeriod, is SubscriptionStatus.OnHold -> SubscriptionBanner.PAYMENT_PROBLEM
-            // Never subscribed or still pending: the paywall already said everything there is to say.
-            SubscriptionStatus.None, SubscriptionStatus.Pending, is SubscriptionStatus.Trial, is SubscriptionStatus.Active -> null
+            is SubscriptionStatus.GracePeriod -> SubscriptionBanner.PAYMENT_PROBLEM
+            is SubscriptionStatus.OnHold -> SubscriptionBanner.ACCOUNT_HOLD
+            // A build without billing has access although nothing was ever bought.
+            SubscriptionStatus.None -> SubscriptionBanner.NOT_STARTED.takeUnless { devices.hasAccess }
+            SubscriptionStatus.Pending, is SubscriptionStatus.Trial, is SubscriptionStatus.Active -> null
         }
 
     /** The next day change, or null when [today] is already the phone's calendar date. */

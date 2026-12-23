@@ -44,7 +44,7 @@ sealed interface SubscriptionStatus {
     data object Expired : SubscriptionStatus
 }
 
-/** Whether blocking, the sticker unlock and friend groups may run. Letters and check-ins never depend on this. */
+/** Whether blocking and the sticker unlock may run. Letters, check-ins and the Friends tab never depend on this. */
 val SubscriptionStatus.hasAccess: Boolean
     get() =
         when (this) {

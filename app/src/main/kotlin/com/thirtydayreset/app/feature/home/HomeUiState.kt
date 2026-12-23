@@ -44,13 +44,19 @@ sealed interface HomeUiState {
     }
 }
 
-/** Which PW-03 banner Today shows. Both pause blocking in the product spec; a payment problem outranks the rest. */
+/** Which PW-03 banner Today shows. A payment problem outranks the rest. */
 enum class SubscriptionBanner {
+    /** Never subscribed, so there is nothing to resubscribe to: the paywall's trial button. */
+    NOT_STARTED,
+
     /** The subscription ended: "Resubscribe". */
     ENDED,
 
-    /** Play's grace period or account hold: "Fix payment". */
+    /** Play's grace period, blocking still on: "Fix payment". */
     PAYMENT_PROBLEM,
+
+    /** Play's account hold, blocking off: "Fix payment". */
+    ACCOUNT_HOLD,
 }
 
 enum class HomePhase {

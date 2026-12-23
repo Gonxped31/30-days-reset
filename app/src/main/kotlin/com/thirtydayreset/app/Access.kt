@@ -11,8 +11,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 /**
- * Whether blocking, the sticker unlock and friend groups may run. False means letters-only mode
- * (screens.md PW-03). A build without Play Billing always has access, whatever the status says.
+ * Whether blocking and the sticker unlock may run. False means letters-only mode (screens.md PW-03),
+ * where friend groups see "Paused". A build without Play Billing always has access, whatever the status says.
  */
 internal fun hasAccess(
     billingEnabled: Boolean,

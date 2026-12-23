@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.thirtydayreset.core.data.KeyRepository
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -20,6 +21,8 @@ internal data class StickerUiState(
     val pairedOn: LocalDate? = null,
     val location: String? = null,
     val gate: GatePrompt? = null,
+    /** False in letters-only mode: there is nothing to unlock. */
+    val showEmergency: Boolean = true,
 )
 
 /** Where re-pairing goes once the key (or no key) allows it. */
@@ -34,19 +37,21 @@ internal sealed interface StickerEffect {
 internal class StickerViewModel(
     private val keys: KeyRepository,
     zone: ZoneId = ZoneId.systemDefault(),
+    access: StateFlow<Boolean> = MutableStateFlow(true),
 ) : ViewModel() {
     private val gate = KeyGate<RePair>(keys)
     private val effectChannel = Channel<StickerEffect>(Channel.BUFFERED)
     val effects: Flow<StickerEffect> = effectChannel.receiveAsFlow()
 
     val state: StateFlow<StickerUiState> =
-        combine(keys.observeKey(), gate.prompt) { key, prompt ->
+        combine(keys.observeKey(), gate.prompt, access) { key, prompt, hasAccess ->
             StickerUiState(
                 pairedOn = key?.let { Instant.ofEpochMilli(it.pairedAt).atZone(zone).toLocalDate() },
                 location = key?.locationLabel,
                 gate = prompt,
+                showEmergency = hasAccess,
             )
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StickerUiState())
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StickerUiState(showEmergency = access.value))
 
     fun onSaveLocation(label: String) {
         viewModelScope.launch { keys.setLocationLabel(label) }

@@ -1,21 +1,26 @@
 package com.thirtydayreset.app.feature.paywall
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.thirtydayreset.app.BuildConfig
+import com.thirtydayreset.app.R
 import com.thirtydayreset.app.ResetApp
 import com.thirtydayreset.app.feature.settings.openUrl
 import com.thirtydayreset.app.navigation.OnboardingFlow
 import com.thirtydayreset.app.navigation.Routes
+import kotlinx.coroutines.launch
 
 /**
  * PW-01. Reached after PERM-03 in onboarding, from Home's "Resubscribe" banner and from the Plan
@@ -67,10 +72,14 @@ fun PaywallRoute(
 ) {
     val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
+    val nothingFound = stringResource(R.string.pw01_restore_none)
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
                 PaywallEffect.Leave -> onLeave()
+                // Launched, so a "Leave" that follows does not wait for the snackbar to go.
+                PaywallEffect.NothingToRestore -> launch { snackbar.showSnackbar(nothingFound) }
             }
         }
     }
@@ -86,5 +95,6 @@ fun PaywallRoute(
             }
         },
         modifier = modifier,
+        snackbar = snackbar,
     )
 }
