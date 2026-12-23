@@ -115,7 +115,7 @@ internal class RoomLetterRepository(
         body: String,
         unlockOn: LocalDate,
         blockScreenLines: List<String>,
-    ) = dao.upsert(
+    ) = dao.insert(
         LetterEntity(
             kind = kind,
             body = body,
@@ -125,6 +125,15 @@ internal class RoomLetterRepository(
             blockScreenLines = StringListJson.encode(blockScreenLines),
         ),
     )
+
+    override suspend fun rewrite(
+        id: Long,
+        body: String,
+        unlockOn: LocalDate,
+        blockScreenLines: List<String>,
+    ) = dao.rewrite(id, body, clock.millis(), unlockOn, StringListJson.encode(blockScreenLines))
+
+    override fun observeAll(): Flow<List<Letter>> = dao.observeAll().map { letters -> letters.map { it.toModel() } }
 
     override fun observe(kind: LetterKind): Flow<Letter?> = dao.observe(kind).map { it?.toModel() }
 
@@ -142,8 +151,6 @@ internal class RoomLetterRepository(
         kind: LetterKind,
         atMs: Long,
     ) = dao.markOpened(kind, atMs)
-
-    override suspend fun delete(kind: LetterKind) = dao.delete(kind)
 }
 
 internal class RoomCheckInRepository(

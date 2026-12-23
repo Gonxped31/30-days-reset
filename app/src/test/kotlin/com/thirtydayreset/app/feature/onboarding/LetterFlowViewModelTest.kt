@@ -11,6 +11,7 @@ import com.thirtydayreset.core.data.ResetStatus
 import com.thirtydayreset.core.data.UnlockWindow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -146,6 +147,48 @@ class LetterFlowViewModelTest {
         }
 
     @Test
+    fun `a new reset's letter leaves earlier ones untouched, sealed or opened`() =
+        runTest {
+            letters.save(LetterKind.DAY1, "opened one", start.minusDays(40), listOf("a"))
+            letters.markOpened(LetterKind.DAY1, 100)
+            letters.save(LetterKind.DAY1, "sealed one", start.plusDays(5), listOf("b"))
+            reset.startPlan(start.minusDays(24), unlockMinutes = 15)
+            val earlier = letters.observeAll().first()
+
+            val vm = viewModel()
+            vm.onBodyChange(story)
+            vm.seal()
+
+            val all = letters.observeAll().first()
+            assertEquals(story, all.first().body)
+            assertEquals(earlier, all.drop(1))
+            assertEquals(2, earlier.size)
+        }
+
+    @Test
+    fun `sealing again in the same setup rewrites the one letter`() =
+        runTest {
+            val vm = viewModel()
+            vm.onBodyChange(story)
+            vm.seal()
+            vm.onBodyChange("$story More.")
+            vm.seal()
+            assertEquals(listOf("$story More."), letters.observeAll().first().map { it.body })
+        }
+
+    @Test
+    fun `a setup that never started the plan leaves no second letter`() =
+        runTest {
+            letters.save(LetterKind.DAY1, "left behind", start.plusDays(29), listOf("a"))
+            val vm = viewModel()
+            vm.onBodyChange(story)
+            vm.seal()
+            vm.onBodyChange("$story More.")
+            vm.seal()
+            assertEquals(listOf("$story More."), letters.observeAll().first().map { it.body })
+        }
+
+    @Test
     fun `sealing keeps a plan that already exists`() =
         runTest {
             val earlier = LocalDate.parse("2026-12-20")
@@ -208,13 +251,27 @@ class LetterFlowViewModelTest {
             body: String,
             unlockOn: LocalDate,
             blockScreenLines: List<String>,
+        ): Long {
+            count()
+            return inner.save(kind, body, unlockOn, blockScreenLines)
+        }
+
+        override suspend fun rewrite(
+            id: Long,
+            body: String,
+            unlockOn: LocalDate,
+            blockScreenLines: List<String>,
         ) {
+            count()
+            inner.rewrite(id, body, unlockOn, blockScreenLines)
+        }
+
+        private fun count() {
             if (failures > 0) {
                 failures--
                 error("disk full")
             }
             saves++
-            inner.save(kind, body, unlockOn, blockScreenLines)
         }
     }
 }

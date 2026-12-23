@@ -16,6 +16,8 @@ sealed interface LettersUiState {
         val line: String?,
         val blockingPaused: Boolean,
         val sheet: LettersSheet = LettersSheet.None,
+        /** Letters from earlier resets, newest first. */
+        val earlier: List<LetterSection> = emptyList(),
     ) : LettersUiState
 }
 

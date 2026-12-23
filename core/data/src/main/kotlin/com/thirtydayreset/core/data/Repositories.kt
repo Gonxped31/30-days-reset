@@ -89,24 +89,35 @@ interface KeyRepository {
     suspend fun matches(fingerprint: String): Boolean
 }
 
-/** Letters to future self. One letter per [LetterKind]. */
+/** Letters to future self, one per reset. The newest letter of a [LetterKind] is the current one. */
 interface LetterRepository {
-    /** Saves the letter of [kind], replacing an earlier one and marking it unopened. */
+    /** Stores a new letter and returns its id. Earlier letters are never touched. */
     suspend fun save(
         kind: LetterKind,
         body: String,
         unlockOn: LocalDate,
         blockScreenLines: List<String>,
+    ): Long
+
+    /** Replaces the letter [id] and marks it unopened, for edits made while it is still being written. */
+    suspend fun rewrite(
+        id: Long,
+        body: String,
+        unlockOn: LocalDate,
+        blockScreenLines: List<String>,
     )
 
-    /** Emits the letter of [kind], or null. */
+    /** Emits every letter, newest first. */
+    fun observeAll(): Flow<List<Letter>>
+
+    /** Emits the current letter of [kind], or null. */
     fun observe(kind: LetterKind): Flow<Letter?>
 
-    /** One-shot read of the letter of [kind]. */
+    /** One-shot read of the current letter of [kind]. */
     suspend fun get(kind: LetterKind): Letter?
 
     /**
-     * Replaces only the block-screen lines of the letter of [kind]. The text, creation time and
+     * Replaces only the block-screen lines of the current letter of [kind]. The text, creation time and
      * opened state stay as they are, and the body is never read. Does nothing if there is no such letter.
      */
     suspend fun setBlockScreenLines(
@@ -114,17 +125,14 @@ interface LetterRepository {
         lines: List<String>,
     )
 
-    /** Emits only the chosen block-screen lines of the day-1 letter, empty when there are none. */
+    /** Emits only the chosen block-screen lines of the current day-1 letter, empty when there are none. */
     fun observeBlockScreenLines(): Flow<List<String>>
 
-    /** Records that the letter of [kind] was opened at [atMs]; the first open time is kept. */
+    /** Records that the current letter of [kind] was opened at [atMs]; the first open time is kept. */
     suspend fun markOpened(
         kind: LetterKind,
         atMs: Long,
     )
-
-    /** Deletes the letter of [kind]. */
-    suspend fun delete(kind: LetterKind)
 }
 
 /** Daily check-ins, keyed by program day. */

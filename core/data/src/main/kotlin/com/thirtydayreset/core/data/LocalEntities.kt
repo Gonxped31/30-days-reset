@@ -1,7 +1,6 @@
 package com.thirtydayreset.core.data
 
 import androidx.room.Entity
-import androidx.room.Index
 import androidx.room.PrimaryKey
 import java.time.LocalDate
 
@@ -41,8 +40,8 @@ internal data class PairedKeyEntity(
     val locationLabel: String? = null,
 )
 
-/** One letter per kind. [blockScreenLines] holds a JSON array of strings (see [StringListJson]). */
-@Entity(tableName = "letter", indices = [Index(value = ["kind"], unique = true)])
+/** One letter per reset; the highest id of a kind is the current one. [blockScreenLines] holds a JSON array of strings (see [StringListJson]). */
+@Entity(tableName = "letter")
 internal data class LetterEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val kind: LetterKind,

@@ -88,7 +88,6 @@ private fun LettersContent(
     onEvent: (LettersEvent) -> Unit,
 ) {
     val spacing = ResetTheme.spacing
-    val locale = rememberLocale()
     Column(
         modifier =
             Modifier
@@ -121,17 +120,25 @@ private fun LettersContent(
                 )
             }
         }
-        when (val letter = state.letter) {
-            is LetterSection.Sealed -> SealedLetterCard(letter, onClick = { onEvent(LettersEvent.OpenSealedInfo) })
-            is LetterSection.Readable ->
-                LetterPreviewCard(
-                    title = stringResource(R.string.lt01_preview_title, HomeFormat.monthAndDay(letter.writtenOn, locale)),
-                    preview = letter.preview,
-                )
-            null -> Unit
-        }
+        state.letter?.let { LetterSectionCard(it, onEvent) }
         state.line?.let { LineCard(it, onChange = { onEvent(LettersEvent.OpenChangeLine) }) }
+        state.earlier.forEach { LetterSectionCard(it, onEvent) }
         // TODO(M2): "Your reply" row and "Write a new letter" action after day 30 (D30-02..D30-04).
+    }
+}
+
+@Composable
+private fun LetterSectionCard(
+    letter: LetterSection,
+    onEvent: (LettersEvent) -> Unit,
+) {
+    when (letter) {
+        is LetterSection.Sealed -> SealedLetterCard(letter, onClick = { onEvent(LettersEvent.OpenSealedInfo) })
+        is LetterSection.Readable ->
+            LetterPreviewCard(
+                title = stringResource(R.string.lt01_preview_title, HomeFormat.monthAndDay(letter.writtenOn, rememberLocale())),
+                preview = letter.preview,
+            )
     }
 }
 
@@ -402,6 +409,11 @@ private fun LettersReadableDayPreview() = ResetTheme(ThemeMode.Day) { LettersScr
 @Preview(name = "Letters, after day 30, night", widthDp = 380, heightDp = 800)
 @Composable
 private fun LettersReadableNightPreview() = ResetTheme(ThemeMode.Night) { LettersScreen(readable(), {}) }
+
+@Preview(name = "Letters, with an earlier letter, day", widthDp = 380, heightDp = 800)
+@Composable
+private fun LettersEarlierPreview() =
+    ResetTheme(ThemeMode.Day) { LettersScreen(sealed().copy(earlier = listOfNotNull(readable().letter)), {}) }
 
 @Preview(name = "Letters, loading, day", widthDp = 380, heightDp = 400)
 @Composable

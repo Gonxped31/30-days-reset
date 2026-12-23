@@ -119,6 +119,23 @@ class LettersViewModelTest {
         }
 
     @Test
+    fun `earlier letters follow the current one, newest first, each sealed until its own date`() =
+        runTest {
+            letters.save(LetterKind.DAY1, "oldest words", start.minusDays(30), listOf("oldest line"))
+            letters.save(LetterKind.DAY1, "still sealed words", opensOn, listOf("sealed line"))
+            letters.save(LetterKind.DAY1, "current words", opensOn.plusDays(8), listOf("current line"))
+
+            val state = viewModel().content()
+
+            assertEquals(LetterSection.Sealed(opensOn.plusDays(8), daysUntil = 29), state.letter)
+            assertEquals("current line", state.line)
+            assertEquals(2, state.earlier.size)
+            assertEquals(LetterSection.Sealed(opensOn, daysUntil = 21), state.earlier[0])
+            assertEquals("oldest words", assertIs<LetterSection.Readable>(state.earlier[1]).preview)
+            assertFalse(state.toString().contains("still sealed words"))
+        }
+
+    @Test
     fun `tapping the sealed letter opens the sealed sheet`() =
         runTest {
             writeLetter()
