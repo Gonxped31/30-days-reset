@@ -35,8 +35,14 @@ internal interface ResetPlanDao {
     suspend fun resume()
 
     @Query(
+        "UPDATE reset_plan SET status = 'KEPT_BLOCKING' " +
+            "WHERE id = (SELECT MAX(id) FROM reset_plan) AND status IN ('ACTIVE', 'PAUSED', 'COMPLETED')",
+    )
+    suspend fun keepBlocking()
+
+    @Query(
         "UPDATE reset_plan SET status = :status, endedAt = :endedAt " +
-            "WHERE id = (SELECT MAX(id) FROM reset_plan) AND status IN ('ACTIVE', 'PAUSED')",
+            "WHERE id = (SELECT MAX(id) FROM reset_plan) AND status IN ('ACTIVE', 'PAUSED', 'KEPT_BLOCKING')",
     )
     suspend fun finish(
         status: ResetStatus,

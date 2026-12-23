@@ -281,6 +281,60 @@ class HomeViewModelTest {
             assertIs<LockStatus.Locked>(vm.content().lockStatus)
         }
 
+    private suspend fun keepBlockingAfterDay30() {
+        startOn(start)
+        apps.add("a.b", "A")
+        reset.markKeptBlocking()
+        clock.now = Instant.parse("2027-02-05T12:00:00Z")
+    }
+
+    @Test
+    fun `keeping blocking shows the lock and the warnings without counting days`() =
+        runTest {
+            keepBlockingAfterDay30()
+            blockingOn = false
+            val state = viewModel(subscription = flowOf(SubscriptionStatus.Expired)).content()
+            assertEquals(HomePhase.KEPT_BLOCKING, state.phase)
+            assertIs<LockStatus.Locked>(state.lockStatus)
+            assertTrue(state.blockingPaused)
+            assertEquals(SubscriptionBanner.ENDED, state.subscriptionBanner)
+            assertFalse(state.showMissedYesterday)
+        }
+
+    @Test
+    fun `without access kept blocking reads as paused`() =
+        runTest {
+            keepBlockingAfterDay30()
+            assertEquals(LockStatus.Paused, viewModel(access = flowOf(false)).content().lockStatus)
+        }
+
+    @Test
+    fun `an open unlock window shows while blocking is kept`() =
+        runTest {
+            keepBlockingAfterDay30()
+            val now = clock.millis()
+            unlocks.startUnlock(now, now + 60_000, UnlockSource.KEY)
+            assertIs<LockStatus.Unlocked>(viewModel().content().lockStatus)
+        }
+
+    @Test
+    fun `ending my reset also ends kept blocking`() =
+        runTest {
+            keepBlockingAfterDay30()
+            device.elapsed = 500_000_000L
+            reset.requestEnd(clock.millis() - CoolingOff.WAIT_MS - 1_000L, device.elapsed - CoolingOff.WAIT_MS - 1_000L, device.boot)
+            assertEquals(HomePhase.ENDED, viewModel().content().phase)
+            assertEquals(ResetStatus.ENDED, reset.getPlan()?.status)
+        }
+
+    @Test
+    fun `taking a break shows the finished 30 days`() =
+        runTest {
+            keepBlockingAfterDay30()
+            reset.markCompleted(clock.millis())
+            assertEquals(HomePhase.FINISHED, viewModel().content().phase)
+        }
+
     @Test
     fun `an emergency wait shows the remaining hours and minutes`() =
         runTest {

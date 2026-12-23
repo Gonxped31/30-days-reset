@@ -2,8 +2,11 @@ package com.thirtydayreset.core.data
 
 import java.time.LocalDate
 
-/** Lifecycle of a reset. COMPLETED and ENDED are final. */
-enum class ResetStatus { ACTIVE, PAUSED, COMPLETED, ENDED }
+/** Lifecycle of a reset. ENDED is final; COMPLETED ("Take a break") can still turn into KEPT_BLOCKING. */
+enum class ResetStatus { ACTIVE, PAUSED, COMPLETED, ENDED, KEPT_BLOCKING }
+
+/** True when the plan asks for blocking. Access and the unlock window are decided elsewhere. */
+val ResetStatus.blocks: Boolean get() = this == ResetStatus.ACTIVE || this == ResetStatus.KEPT_BLOCKING
 
 /** The person's reset. [endedAt] is epoch milliseconds, set when the plan is completed or ended. */
 data class ResetPlan(

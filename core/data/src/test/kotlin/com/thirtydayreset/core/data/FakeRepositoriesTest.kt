@@ -14,6 +14,23 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class FakeRepositoriesTest {
+    @Test
+    fun `keeping blocking can follow a break and be ended or followed by a break`() =
+        runTest {
+            val repo = FakeResetRepository()
+            repo.startPlan(LocalDate.parse("2027-01-02"), 15)
+            repo.markCompleted(1)
+            repo.markKeptBlocking()
+            assertEquals(ResetStatus.KEPT_BLOCKING, repo.getPlan()?.status)
+            repo.markCompleted(2)
+            assertEquals(ResetStatus.COMPLETED, repo.getPlan()?.status)
+            repo.markKeptBlocking()
+            repo.markEnded(3)
+            assertEquals(ResetStatus.ENDED, repo.getPlan()?.status)
+            repo.markKeptBlocking()
+            assertEquals(ResetStatus.ENDED, repo.getPlan()?.status)
+        }
+
     private val clock = Clock.fixed(Instant.ofEpochMilli(1_000), ZoneOffset.UTC)
     private val day1 = LocalDate.of(2026, 12, 1)
 

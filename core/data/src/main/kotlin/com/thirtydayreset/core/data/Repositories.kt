@@ -27,10 +27,13 @@ interface ResetRepository {
     /** PAUSED back to ACTIVE. Does nothing in any other status. */
     suspend fun markResumed()
 
-    /** ACTIVE or PAUSED to COMPLETED at [atMs]. Also clears any end request. */
+    /** ACTIVE, PAUSED or COMPLETED to KEPT_BLOCKING: blocking goes on with no days to count. */
+    suspend fun markKeptBlocking()
+
+    /** A plan that is not yet COMPLETED or ENDED to COMPLETED at [atMs]. Also clears any end request. */
     suspend fun markCompleted(atMs: Long)
 
-    /** ACTIVE or PAUSED to ENDED at [atMs] (the person stopped early). Also clears any end request. */
+    /** A plan that is not yet COMPLETED or ENDED to ENDED at [atMs] (the person stopped early). Also clears any end request. */
     suspend fun markEnded(atMs: Long)
 
     /** Records an "end my reset" request (raw clock fields only), replacing any earlier one. */

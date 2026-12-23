@@ -82,6 +82,8 @@ internal object HomePreviewData {
         )
     }
 
+    fun keptBlocking(): HomeUiState.Content = finished().copy(phase = HomePhase.KEPT_BLOCKING)
+
     fun ended(): HomeUiState.Content {
         val list = days(currentDay = 9, missed = setOf(3), checkedIn = false)
         return midReset().copy(

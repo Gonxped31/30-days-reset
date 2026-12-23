@@ -37,6 +37,8 @@ class CheckInReminderTest {
     fun `none without a running reset or with reminders off`() {
         assertNull(reminder(day = 2, plan = null))
         assertNull(reminder(day = 2, plan = plan.copy(status = ResetStatus.ENDED)))
+        assertNull(reminder(day = 31, plan = plan.copy(status = ResetStatus.KEPT_BLOCKING)))
+        assertNull(reminder(day = 31, plan = plan.copy(status = ResetStatus.COMPLETED)))
         assertNull(reminder(day = 2, enabled = false))
     }
 }

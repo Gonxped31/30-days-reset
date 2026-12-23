@@ -47,7 +47,7 @@ class LocalMyStatusSource(
                         access.value -> MemberState.ACTIVE
                         else -> MemberState.PAUSED
                     }
-                ResetStatus.COMPLETED -> MemberState.DONE
+                ResetStatus.COMPLETED, ResetStatus.KEPT_BLOCKING -> MemberState.DONE
                 // The wire format has no "ended" value yet, so a reset the person ended reads as paused.
                 ResetStatus.PAUSED, ResetStatus.ENDED -> MemberState.PAUSED
             }

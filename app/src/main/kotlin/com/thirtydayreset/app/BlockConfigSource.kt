@@ -4,8 +4,8 @@ import com.thirtydayreset.blocking.api.BlockConfig
 import com.thirtydayreset.core.data.BlockedAppRepository
 import com.thirtydayreset.core.data.ResetPlan
 import com.thirtydayreset.core.data.ResetRepository
-import com.thirtydayreset.core.data.ResetStatus
 import com.thirtydayreset.core.data.UnlockRepository
+import com.thirtydayreset.core.data.blocks
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -13,8 +13,8 @@ import kotlinx.coroutines.flow.flowOf
 
 /**
  * Builds the in-memory [BlockConfig] the blocking engine decides from, so a window change needs no
- * database read on the main thread. Blocking runs only while the reset is ACTIVE: paused, completed
- * and ended resets block nothing, and neither does letters-only mode ([access] false). The plan stays
+ * database read on the main thread. Blocking runs only while the reset is ACTIVE or KEPT_BLOCKING:
+ * paused, completed and ended resets block nothing, and neither does letters-only mode ([access] false). The plan stays
  * as it is meanwhile, so blocking resumes by itself when access returns.
  */
 fun blockConfigFlow(
@@ -33,7 +33,7 @@ internal fun toBlockConfig(
     hasAccess: Boolean = true,
 ): BlockConfig =
     BlockConfig(
-        resetActive = plan?.status == ResetStatus.ACTIVE && hasAccess,
+        resetActive = plan?.status?.blocks == true && hasAccess,
         blockedPackages = packages,
         unlockedUntilEpochMs = unlockedUntilEpochMs,
     )

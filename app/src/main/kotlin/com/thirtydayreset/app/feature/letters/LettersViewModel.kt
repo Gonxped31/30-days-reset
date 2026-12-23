@@ -14,7 +14,7 @@ import com.thirtydayreset.core.data.LetterKind
 import com.thirtydayreset.core.data.LetterRepository
 import com.thirtydayreset.core.data.ProgramDay
 import com.thirtydayreset.core.data.ResetRepository
-import com.thirtydayreset.core.data.ResetStatus
+import com.thirtydayreset.core.data.blocks
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -60,7 +60,7 @@ class LettersViewModel(
                 letter = current?.let { section(it, now, zone) },
                 earlier = all.drop(1).map { section(it, now, zone) },
                 line = line,
-                blockingPaused = plan?.status == ResetStatus.ACTIVE && hasAccess && !blocking.isOn(),
+                blockingPaused = plan?.status?.blocks == true && hasAccess && !blocking.isOn(),
                 sheet = currentSheet,
             ) as LettersUiState
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), LettersUiState.Loading)

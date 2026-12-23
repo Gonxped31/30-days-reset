@@ -76,6 +76,17 @@ class BlockConfigSourceTest {
         }
 
     @Test
+    fun `keeping blocking blocks with access and a break does not`() =
+        runTest {
+            val reset = FakeResetRepository().also { it.startPlan(start, unlockMinutes = 15) }
+            reset.markKeptBlocking()
+            assertTrue(toBlockConfig(reset.getPlan(), setOf("a.b"), null).resetActive)
+            assertFalse(toBlockConfig(reset.getPlan(), setOf("a.b"), null, hasAccess = false).resetActive)
+            reset.markCompleted(atMs = 5)
+            assertFalse(toBlockConfig(reset.getPlan(), setOf("a.b"), null).resetActive)
+        }
+
+    @Test
     fun `access alone never blocks a reset that is not running`() =
         runTest {
             val reset = FakeResetRepository().also { it.startPlan(start, unlockMinutes = 15) }

@@ -6,7 +6,7 @@ Two stores with a hard wall between them: an **encrypted on-device DB** (`:core:
 Entities as implemented in `ResetDatabase` (version 1). `GroupMembershipCache` is a later milestone.
 | Entity | Fields (draft) |
 |---|---|
-| `ResetPlan` | id (auto; the newest row is the current plan), startDate (LocalDate), lengthDays (30), unlockMinutes (5/15/30), status (ACTIVE/PAUSED/COMPLETED/ENDED), endedAt (epoch ms) |
+| `ResetPlan` | id (auto; the newest row is the current plan), startDate (LocalDate), lengthDays (30), unlockMinutes (5/15/30), status (ACTIVE/PAUSED/COMPLETED/ENDED/KEPT_BLOCKING, stored as text; COMPLETED = "Take a break", KEPT_BLOCKING = "Keep blocking, no counting"), endedAt (epoch ms) |
 | `EndRequest` | id (always 1), requestedAt, requestedElapsedRealtime, requestedBootCount. Raw state of the "end my reset" wait; cleared on cancel, on completing or ending the plan, and on starting a new plan |
 | `BlockedApp` | packageName, label, addedAt |
 | `PairedKey` | kind (NFC_TAG/QR_CODE), fingerprintSha256, pairedAt, locationLabel (nullable, up to 30 characters, where the key is hidden; shown on the block screen) |
