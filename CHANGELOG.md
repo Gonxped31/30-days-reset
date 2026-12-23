@@ -18,6 +18,7 @@ The release workflow publishes the section matching the tag (`## [X.Y.Z]`) as th
 
 ### Fixed
 - The daily check-in reminder stops once the 30 days are over.
+- A sealed letter keeps its opening date when the sealing screen is reopened on a later day.
 - Texts match your situation when you keep blocking without counting, or when blocking is off: no day count, and no promise of blocking that isn't running.
 - Emergency unlock is no longer offered when there is nothing to unlock.
 
