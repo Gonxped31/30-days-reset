@@ -10,7 +10,7 @@ Entities as implemented in `ResetDatabase` (version 1). `GroupMembershipCache` i
 | `EndRequest` | id (always 1), requestedAt, requestedElapsedRealtime, requestedBootCount. Raw state of the "end my reset" wait; cleared on cancel, on completing or ending the plan, and on starting a new plan |
 | `BlockedApp` | packageName, label, addedAt |
 | `PairedKey` | kind (NFC_TAG/QR_CODE), fingerprintSha256, pairedAt, locationLabel (nullable, up to 30 characters, where the key is hidden; shown on the block screen) |
-| `Letter` | id, kind (DAY1; later 3M/1Y; unique, so one letter per kind), body, createdAt, unlockOn (LocalDate), openedAt, blockScreenLines (JSON array of strings, written by a small built-in encoder because kotlinx.serialization is not a dependency of this module) |
+| `Letter` | id, kind (DAY1; later 3M/1Y; one letter per reset, the newest of a kind is the current one), body, createdAt, unlockOn (LocalDate), openedAt, blockScreenLines (JSON array of strings, written by a small built-in encoder because kotlinx.serialization is not a dependency of this module) |
 | `CheckIn` | date (LocalDate, PK), checkedInAt, mood (KEPT/MOSTLY/MISSED, never null), note (nullable) |
 | `UnlockEvent` | startedAt, endsAt, source (KEY/EMERGENCY). Local stats only |
 | `EmergencyRequest` | id (auto), requestedAt, requestedElapsedRealtime, requestedBootCount, readyAt, cancelledAt, consumedAt. Raw fields only; readiness maths lives elsewhere. A new request cancels one still open |
