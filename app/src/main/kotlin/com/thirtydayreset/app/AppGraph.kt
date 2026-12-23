@@ -53,6 +53,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -113,6 +114,10 @@ class AppGraph(
             .flowOn(Dispatchers.IO)
             .stateIn(appScope, SharingStarted.Eagerly, BlockConfig.Inactive)
 
+    /** Whether there is anything to unlock, for the emergency unlock entries. */
+    val blockingRuns: StateFlow<Boolean> =
+        blockConfig.map { it.resetActive }.stateIn(appScope, SharingStarted.Eagerly, blockConfig.value.resetActive)
+
     /**
      * Books the background checks for the two 24-hour waits whenever a request appears or changes:
      * the "emergency unlock is ready" notification and the final end of the reset. WorkManager keeps
@@ -143,9 +148,11 @@ class AppGraph(
         appScope.launch {
             // While an unlock window is open: the ongoing "Unlocked until" notification and the heads-up
             // one minute before it ends. A closed window ("Lock now" or the end) clears both, and so does
-            // letters-only mode, where nothing is going to lock.
-            combine(data.unlocks.observeUnlockedUntil(), access) { until, hasAccess -> until.takeIf { hasAccess } }
-                .distinctUntilChanged()
+            // every state where nothing is going to lock. Not read from [blockingRuns]: its first value
+            // is false, and that would cancel the heads-up that may have started this process.
+            combine(data.unlocks.observeUnlockedUntil(), data.reset.observePlan(), access) { until, plan, hasAccess ->
+                until.takeIf { blockingRuns(plan, hasAccess) }
+            }.distinctUntilChanged()
                 .collect { until ->
                     val now = System.currentTimeMillis()
                     if (until != null && UnlockTimerLogic.isOpen(until, now)) {

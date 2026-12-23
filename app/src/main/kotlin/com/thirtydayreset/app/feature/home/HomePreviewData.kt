@@ -92,6 +92,7 @@ internal object HomePreviewData {
             currentDay = 10,
             daysKept = list.count { it == DayState.KEPT },
             days = list.map { if (it == DayState.TODAY) DayState.MISSED else it },
+            lockStatus = null,
             endedOn = start.plusDays(9),
             letter = LetterCardState.SealedUntil(opensOn = start.plusDays(29)),
         )

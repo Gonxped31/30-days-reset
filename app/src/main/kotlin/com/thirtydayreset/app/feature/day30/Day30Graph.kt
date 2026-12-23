@@ -91,7 +91,7 @@ fun NavGraphBuilder.day30Graph(navController: NavController) {
             is NextUiState.Content ->
                 NextScreen(
                     state = current,
-                    selected = selected,
+                    selected = selected.takeIf { it in current.choices },
                     onSelect = { selected = it },
                     onContinue = { choice ->
                         if (choice == NextChoice.NEW_RESET) navController.navigate(Routes.NEW_LETTER) else viewModel.choose(choice)

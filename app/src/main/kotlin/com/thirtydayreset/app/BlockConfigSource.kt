@@ -26,6 +26,12 @@ fun blockConfigFlow(
     combine(reset.observePlan(), blockedApps.observePackages(), unlocks.observeUnlockedUntil(), access, ::toBlockConfig)
         .distinctUntilChanged()
 
+/** False in letters-only mode, during a break and after an ended reset: nothing locks, so nothing needs unlocking. */
+internal fun blockingRuns(
+    plan: ResetPlan?,
+    hasAccess: Boolean,
+): Boolean = plan?.status?.blocks == true && hasAccess
+
 internal fun toBlockConfig(
     plan: ResetPlan?,
     packages: Set<String>,
@@ -33,7 +39,7 @@ internal fun toBlockConfig(
     hasAccess: Boolean = true,
 ): BlockConfig =
     BlockConfig(
-        resetActive = plan?.status?.blocks == true && hasAccess,
+        resetActive = blockingRuns(plan, hasAccess),
         blockedPackages = packages,
         unlockedUntilEpochMs = unlockedUntilEpochMs,
     )

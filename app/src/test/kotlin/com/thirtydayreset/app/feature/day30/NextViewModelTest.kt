@@ -7,6 +7,7 @@ import com.thirtydayreset.core.data.ResetStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -36,8 +37,11 @@ class NextViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     /** Day 31 unless [now] says otherwise. */
-    private fun TestScope.viewModel(now: String = "2027-02-01T12:00:00Z"): NextViewModel {
-        val vm = NextViewModel(reset, checkIns, Clock.fixed(Instant.parse(now), ZoneOffset.UTC))
+    private fun TestScope.viewModel(
+        now: String = "2027-02-01T12:00:00Z",
+        access: Boolean = true,
+    ): NextViewModel {
+        val vm = NextViewModel(reset, checkIns, Clock.fixed(Instant.parse(now), ZoneOffset.UTC), flowOf(access))
         vm.state.launchIn(backgroundScope)
         testScheduler.runCurrent()
         return vm
@@ -52,6 +56,14 @@ class NextViewModelTest {
             checkIns.checkIn(start, CheckInMood.KEPT)
             assertEquals(NextUiState.Content(daysKept = 1, lengthDays = 30), viewModel().state.value)
             assertEquals(ResetStatus.ACTIVE, reset.getPlan()?.status)
+        }
+
+    @Test
+    fun `keeping blocking is not offered without access`() =
+        runTest {
+            start()
+            val state = viewModel(access = false).state.value
+            assertEquals(NextUiState.Content(0, 30, listOf(NextChoice.NEW_RESET, NextChoice.BREAK)), state)
         }
 
     @Test

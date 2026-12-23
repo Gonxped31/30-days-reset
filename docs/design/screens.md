@@ -263,7 +263,7 @@ Requirements met: shown during normal use, not only in the privacy policy; state
 - **Blocking off:** banner (see Global).
 - **Loading:** first frame from local DB, no spinner (data is local). Friend avatars load later; placeholder circles.
 - **Error reading local data:** "Something went wrong loading your progress. Your data is safe." Primary "Try again".
-- **After day 30:** title "30 days done", chips "{kept} days kept" + "of 30", calendar frozen; card "Read your letter again" / "Written {date}"; Tonal "Start another 30 days" (D30-04).
+- **After day 30:** title "30 days done", chips "{kept} days kept" + "of 30", calendar frozen; card "Read your letter again" / "Written {date}"; Tonal "Start another 30 days" (D30-04). Until a choice is made blocking stays on, so the status card and the blocking and subscription banners stay too.
 - **Blocking kept, end wait running:** status card title "Blocking ends in {h} h {m} min"; after "Cancel", snackbar "Blocking stays on." In letters-only mode both keep the "Your reset …" texts.
 
 ### HM-02 Check-in sheet
@@ -473,6 +473,7 @@ The Today status card shows up to 3 friend avatars from **all** your groups: fri
 - Title: "What's next?" / "You kept {kept} of 30 days. Whatever you choose, it was worth it."
 - Option cards, title and supporting text: "Start another 30 days" / "New letter, same sticker and apps" · "Keep blocking, no counting" / "Blocking stays on, calendar off" · "Take a break" / "Blocking off, letters stay"
 - Primary: "Continue"
+- Letters-only mode: "Keep blocking, no counting" is not offered, because there is no blocking to keep.
 - Reached from Today once the 30 days are over (day 31), not from the recap on day 30, so day 30 counts in full.
 - "Start another 30 days": ON-07 to ON-09, then Today. The new reset starts when the letter is sealed, with the same sticker, apps and unlock length.
 - "Keep blocking, no counting": Today without the calendar or check-ins; no daily reminder; friends see "Day 30 done". "End my reset" stays available, and its 24-hour wait is the only way to turn blocking off; choosing this cancels a wait already running. "Start another 30 days" goes straight to the new letter.
@@ -502,11 +503,11 @@ Sections and rows (each row 56–72 dp, title + supporting text):
 
 ### ST-03 Blocked apps
 - Same list as ON-03, sections "Blocked" / "Not blocked". Banner: "Adding apps takes effect right away. Removing one needs a sticker tap."
-- Unchecking opens a sheet: sticker prompt, "Tap your sticker to remove {app}", "Removing an app needs a short walk, so it isn't done on impulse. Your sticker is in the {location}.", status "Ready. Waiting for your sticker", Text "Emergency unlock" (hidden in letters-only mode), Text "Cancel".
+- Unchecking opens a sheet: sticker prompt, "Tap your sticker to remove {app}", "Removing an app needs a short walk, so it isn't done on impulse. Your sticker is in the {location}.", status "Ready. Waiting for your sticker", Text "Emergency unlock" (hidden while blocking is off: letters-only mode, a break or an ended reset), Text "Cancel".
 
 ### ST-04 Sticker
 - Card: sticker illustration, "Paired on {date}", location label (edit).
-- Rows: "Pair a new sticker" (ON-05 flow; replaces the old one and cancels any emergency wait), "Use a QR code instead", "Emergency unlock" (EM-01; hidden in letters-only mode, also in the sticker prompt sheet).
+- Rows: "Pair a new sticker" (ON-05 flow; replaces the old one and cancels any emergency wait), "Use a QR code instead", "Emergency unlock" (EM-01; hidden while blocking is off, also in the sticker prompt sheet).
 
 ### ST-05 Reminders
 - Switch: "Daily check-in reminder" / time picker "Remind me at {21:00}"

@@ -6,6 +6,7 @@ import android.provider.Settings
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.thirtydayreset.app.ResetApp
+import com.thirtydayreset.app.blockingRuns
 import com.thirtydayreset.core.data.LetterKind
 import com.thirtydayreset.core.data.ProgramDay
 import com.thirtydayreset.core.data.ResetPlan
@@ -109,8 +110,8 @@ class RelockHeadsUpWorker(
 }
 
 /**
- * Tells the person the 24-hour emergency wait is over, or checks again later. Says nothing in
- * letters-only mode, where there is nothing to unlock; the request itself is kept.
+ * Tells the person the 24-hour emergency wait is over, or checks again later. Says nothing while
+ * there is nothing to unlock; the request itself is kept.
  */
 class EmergencyReadyWorker(
     context: Context,
@@ -123,10 +124,12 @@ class EmergencyReadyWorker(
             val action =
                 TimerLogic.emergency(request, System.currentTimeMillis(), SystemClock.elapsedRealtime(), applicationContext.bootCount())
         ) {
-            TimerAction.NotifyEmergencyReady ->
-                if ((applicationContext as ResetApp).graph.access.value) {
-                    Notifications.postEmergencyReady(applicationContext, data.reset.getPlan()?.unlockMinutes ?: 15)
+            TimerAction.NotifyEmergencyReady -> {
+                val plan = data.reset.getPlan()
+                if (plan != null && blockingRuns(plan, (applicationContext as ResetApp).graph.access.value)) {
+                    Notifications.postEmergencyReady(applicationContext, plan.unlockMinutes)
                 }
+            }
             is TimerAction.RunAgainIn -> TimerScheduler.scheduleEmergencyCheck(applicationContext, action.delayMs)
             else -> Unit
         }

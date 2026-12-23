@@ -303,6 +303,20 @@ class HomeViewModelTest {
         }
 
     @Test
+    fun `after day 30 the lock and the warnings stay until a choice is made`() =
+        runTest {
+            startOn(start)
+            apps.add("a.b", "A")
+            clock.now = Instant.parse("2027-02-05T12:00:00Z")
+            blockingOn = false
+            val state = viewModel(subscription = flowOf(SubscriptionStatus.Expired)).content()
+            assertEquals(HomePhase.FINISHED, state.phase)
+            assertIs<LockStatus.Locked>(state.lockStatus)
+            assertTrue(state.blockingPaused)
+            assertEquals(SubscriptionBanner.ENDED, state.subscriptionBanner)
+        }
+
+    @Test
     fun `without access kept blocking reads as paused`() =
         runTest {
             keepBlockingAfterDay30()
@@ -333,7 +347,9 @@ class HomeViewModelTest {
         runTest {
             keepBlockingAfterDay30()
             reset.markCompleted(clock.millis())
-            assertEquals(HomePhase.FINISHED, viewModel().content().phase)
+            val state = viewModel().content()
+            assertEquals(HomePhase.FINISHED, state.phase)
+            assertNull(state.lockStatus)
         }
 
     @Test

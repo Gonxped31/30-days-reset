@@ -163,9 +163,7 @@ private fun HomeContent(
         if (state.phase != HomePhase.KEPT_BLOCKING) {
             CalendarCard(state = state, onOpenDay = { onEvent(HomeEvent.OpenDay(it)) })
         }
-        if (state.phase == HomePhase.ACTIVE || state.phase == HomePhase.KEPT_BLOCKING) {
-            StatusCard(state.lockStatus, onEvent)
-        }
+        state.lockStatus?.let { StatusCard(it, onEvent) }
         state.letter?.let { LetterCard(it, locale, onClick = { onEvent(HomeEvent.OpenLetter) }) }
         if (state.phase == HomePhase.FINISHED || state.phase == HomePhase.KEPT_BLOCKING) {
             TonalAction(R.string.hm01_finished_action) {

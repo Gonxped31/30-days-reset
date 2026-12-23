@@ -28,7 +28,8 @@ sealed interface HomeUiState {
         val isEvening: Boolean,
         val showMissedYesterday: Boolean,
         val blockingPaused: Boolean,
-        val lockStatus: LockStatus,
+        /** Null when the reset asks for no blocking: during a break and after an ended reset. */
+        val lockStatus: LockStatus?,
         val letter: LetterCardState?,
         /** The day the reset was ended, for the ended banner. Null unless [phase] is [HomePhase.ENDED]. */
         val endedOn: LocalDate?,

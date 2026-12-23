@@ -60,7 +60,7 @@ internal fun NextScreen(
             modifier = Modifier.padding(vertical = spacing.md).selectableGroup(),
             verticalArrangement = Arrangement.spacedBy(spacing.sm),
         ) {
-            NextChoice.entries.forEach { choice ->
+            state.choices.forEach { choice ->
                 ChoiceCard(choice, selected = choice == selected, onSelect = { onSelect(choice) })
             }
         }

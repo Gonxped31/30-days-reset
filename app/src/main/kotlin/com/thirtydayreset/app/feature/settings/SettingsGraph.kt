@@ -106,7 +106,7 @@ fun NavGraphBuilder.settingsGraph(
                             graph.data.blockedApps,
                             graph.data.keys,
                             PackageManagerInstalledApps(context),
-                            graph.access,
+                            graph.blockingRuns,
                         )
                     },
             )
@@ -121,7 +121,7 @@ fun NavGraphBuilder.settingsGraph(
         val context = LocalContext.current
         val graph = context.graph()
         val viewModel: StickerViewModel =
-            viewModel(factory = vmFactory { StickerViewModel(graph.data.keys, access = graph.access) })
+            viewModel(factory = vmFactory { StickerViewModel(graph.data.keys, blockingRuns = graph.blockingRuns) })
         StickerRoute(
             viewModel = viewModel,
             onStartPairing = { how ->
