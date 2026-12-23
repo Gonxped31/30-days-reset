@@ -99,6 +99,16 @@ class ProgressCalculatorTest {
     }
 
     @Test
+    fun `a reset runs until its last day is over and not once stopped`() {
+        val plan = ResetPlan(start, 30, 15, ResetStatus.ACTIVE, null)
+        assertTrue(plan.isRunning(day(30)))
+        assertTrue(plan.copy(status = ResetStatus.PAUSED).isRunning(day(30)))
+        assertFalse(plan.isRunning(day(31)))
+        assertFalse(plan.copy(status = ResetStatus.COMPLETED).isRunning(day(2)))
+        assertFalse(plan.copy(status = ResetStatus.ENDED).isRunning(day(2)))
+    }
+
+    @Test
     fun `check-ins outside the range are ignored`() {
         val p =
             ProgressCalculator.compute(

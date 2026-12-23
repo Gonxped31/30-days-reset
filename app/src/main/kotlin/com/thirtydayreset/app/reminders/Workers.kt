@@ -8,9 +8,12 @@ import androidx.work.WorkerParameters
 import com.thirtydayreset.app.ResetApp
 import com.thirtydayreset.core.data.LetterKind
 import com.thirtydayreset.core.data.ProgramDay
+import com.thirtydayreset.core.data.ResetPlan
 import com.thirtydayreset.core.data.ResetStatus
+import com.thirtydayreset.core.data.isRunning
 import kotlinx.coroutines.flow.first
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -50,7 +53,19 @@ class Day30Worker(
     }
 }
 
-/** Posts "How did today go?" if the reset is active and today has no check-in, then books tomorrow. */
+/**
+ * What the daily reminder should be booked for, or null for none. The start date is part of it so
+ * that a new reset books it again after the last one ran out.
+ */
+internal fun checkInReminder(
+    time: LocalTime,
+    enabled: Boolean,
+    plan: ResetPlan?,
+    today: LocalDate,
+): Pair<LocalTime, LocalDate>? =
+    if (enabled && plan?.status == ResetStatus.ACTIVE && plan.isRunning(today)) time to plan.startDate else null
+
+/** Posts "How did today go?" if the reset is running and today has no check-in, then books tomorrow. */
 class CheckInReminderWorker(
     context: Context,
     params: WorkerParameters,
@@ -60,11 +75,10 @@ class CheckInReminderWorker(
         val zone = ZoneId.systemDefault()
         val plan = applicationContext.appData.reset.getPlan()
         val today = ProgramDay.dateOf(Instant.now(), zone)
-        if (plan?.status == ResetStatus.ACTIVE && applicationContext.appData.checkIns.get(today) == null) {
-            Notifications.postCheckInReminder(applicationContext)
-        }
-        // Keep the reminder going while a reset is running; a new reset schedules it again.
-        if (plan?.status == ResetStatus.ACTIVE) TimerScheduler.scheduleDailyReminder(applicationContext, time, ZonedDateTime.now(zone))
+        // Not running: post nothing and book nothing. A new reset books it again.
+        if (checkInReminder(time, true, plan, today) == null) return Result.success()
+        if (applicationContext.appData.checkIns.get(today) == null) Notifications.postCheckInReminder(applicationContext)
+        TimerScheduler.scheduleDailyReminder(applicationContext, time, ZonedDateTime.now(zone))
         return Result.success()
     }
 }
