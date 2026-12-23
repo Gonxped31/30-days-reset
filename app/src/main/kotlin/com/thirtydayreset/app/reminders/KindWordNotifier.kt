@@ -1,6 +1,7 @@
 package com.thirtydayreset.app.reminders
 
 import android.content.Context
+import androidx.core.app.NotificationManagerCompat
 import com.thirtydayreset.app.AppGraph
 import com.thirtydayreset.app.R
 import com.thirtydayreset.app.feature.friends.KindWordInbox
@@ -32,8 +33,8 @@ object KindWordNotifier {
         graph: AppGraph,
         now: LocalTime = LocalTime.now(),
     ) {
-        // Words wait on the server during quiet hours and arrive at the next check.
-        if (QuietHours.isQuiet(now)) return
+        // Words wait on the server during quiet hours or while notifications are off, and arrive at a later check.
+        if (QuietHours.isQuiet(now) || !NotificationManagerCompat.from(context).areNotificationsEnabled()) return
         collectIfWanted(graph.reminderSettings, graph.kindWords).forEachIndexed { index, word ->
             Notifications.postKindWord(context, index, word.fromName, context.getString(presets[word.presetId]))
         }
