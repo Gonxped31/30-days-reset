@@ -12,6 +12,7 @@ The release workflow publishes the section matching the tag (`## [X.Y.Z]`) as th
 - The Friends tab shows loading, offline and error states, and pulling down tries again.
 - An invite link or "I have an invite code" is now remembered through setup, then opens the join screen.
 - Settings > Reminders has switches for the heads-up before apps lock again and for friends' encouragement.
+- After day 30, choose what's next: another 30 days with a new letter, blocking without counting, or a break. A new 30 days can also follow an ended reset.
 
 ### Fixed
 - The daily check-in reminder stops once the 30 days are over.

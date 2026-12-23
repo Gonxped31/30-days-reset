@@ -110,6 +110,7 @@
 | D12 | Launch market | (2026-12-16) Canada only. The Play listing is restricted to Canada. ADR-0016. |
 | D13 | Fulfilment | (2026-12-16) Self-ship by Canada Post Lettermail (about CAD 1.44; est. about USD 1.84 per order all-in), twice-weekly batches. NTAG213 25 mm sticker on a printed card, pre-encoded. Buy 500 to 1,000 at a time and check each batch with TagInfo. The shipping address is the one stated exception to "nothing leaves the device" (`docs/privacy.md`). ADR-0016. |
 | D14 | Letters-only mode | (2026-12-22) Without a subscription the Friends tab stays usable and the person shows as "Paused" to their groups. Emergency unlock is hidden while blocking is off; a 24-hour wait already running is kept. |
+| D15 | After day 30 | (2026-12-23) "Keep blocking, no counting" keeps blocking on, hides the calendar, and friends see "Day 30 done". |
 
 ## Still open
 | # | Question | Notes |

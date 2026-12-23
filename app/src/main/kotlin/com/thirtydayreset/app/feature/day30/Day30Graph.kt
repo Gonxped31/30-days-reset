@@ -4,17 +4,25 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.thirtydayreset.app.R
 import com.thirtydayreset.app.ResetApp
+import com.thirtydayreset.app.feature.onboarding.letter.PickLineRoute
+import com.thirtydayreset.app.feature.onboarding.letter.SealRoute
+import com.thirtydayreset.app.feature.onboarding.letter.WriteLetterRoute
+import com.thirtydayreset.app.feature.onboarding.letter.rememberLetterFlow
 import com.thirtydayreset.app.navigation.Routes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -72,4 +80,54 @@ fun NavGraphBuilder.day30Graph(navController: NavController) {
             )
         }
     }
+    composable(Routes.DAY30_NEXT) {
+        val context = LocalContext.current
+        val viewModel: NextViewModel = viewModel(factory = NextViewModel.factory(context.applicationContext as ResetApp))
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        var selected by rememberSaveable { mutableStateOf<NextChoice?>(null) }
+        when (val current = state) {
+            NextUiState.Loading -> Unit
+            NextUiState.Closed -> LaunchedEffect(Unit) { navController.popBackStack(Routes.DAY30_NEXT, inclusive = true) }
+            is NextUiState.Content ->
+                NextScreen(
+                    state = current,
+                    selected = selected,
+                    onSelect = { selected = it },
+                    onContinue = { choice ->
+                        if (choice == NextChoice.NEW_RESET) navController.navigate(Routes.NEW_LETTER) else viewModel.choose(choice)
+                    },
+                    onBack = { navController.popBackStack() },
+                )
+        }
+    }
+    newLetterGraph(navController)
 }
+
+/** ON-07 to ON-09 for a further reset, ending on Today. Nothing is saved before ON-09. */
+private fun NavGraphBuilder.newLetterGraph(navController: NavController) {
+    composable(Routes.NEW_LETTER) { entry ->
+        WriteLetterRoute(
+            viewModel = newLetterFlow(entry),
+            onNext = { navController.navigate(Routes.NEW_LINE) },
+            onBack = { navController.popBackStack() },
+            step = null,
+        )
+    }
+    composable(Routes.NEW_LINE) {
+        PickLineRoute(
+            viewModel = newLetterFlow(remember(it) { navController.getBackStackEntry(Routes.NEW_LETTER) }),
+            onUse = { navController.navigate(Routes.NEW_SEAL) },
+            onBack = { navController.popBackStack() },
+        )
+    }
+    composable(Routes.NEW_SEAL) {
+        SealRoute(
+            viewModel = newLetterFlow(remember(it) { navController.getBackStackEntry(Routes.NEW_LETTER) }),
+            onContinue = { navController.popBackStack(Routes.HOME, inclusive = false) },
+        )
+    }
+}
+
+@Composable
+private fun newLetterFlow(letterEntry: NavBackStackEntry) =
+    rememberLetterFlow(LocalContext.current.applicationContext as ResetApp, letterEntry)

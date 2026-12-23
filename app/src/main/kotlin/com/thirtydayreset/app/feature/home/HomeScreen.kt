@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -149,7 +150,7 @@ private fun HomeContent(
         Header(state, locale)
 
         if (state.phase == HomePhase.ENDED) {
-            EndedBanner(state, locale)
+            EndedBanner(state, locale, onEvent)
         }
         if (state.showMissedYesterday) {
             MissedYesterdayCard(state.currentDay, onOkay = { onEvent(HomeEvent.DismissMissedYesterday) })
@@ -164,7 +165,9 @@ private fun HomeContent(
             StatusCard(state.lockStatus, onEvent)
         }
         state.letter?.let { LetterCard(it, locale, onClick = { onEvent(HomeEvent.OpenLetter) }) }
-        // TODO(M2): "Start another 30 days" (D30-04, phase FINISHED) and "Start a new 30 days" (phase ENDED) actions.
+        if (state.phase == HomePhase.FINISHED || state.phase == HomePhase.KEPT_BLOCKING) {
+            TonalAction(R.string.hm01_finished_action) { onEvent(HomeEvent.StartAnotherReset) }
+        }
     }
 }
 
@@ -215,6 +218,7 @@ private fun Header(
 private fun EndedBanner(
     state: HomeUiState.Content,
     locale: java.util.Locale,
+    onEvent: (HomeEvent) -> Unit,
 ) {
     val endedOn = state.endedOn ?: return
     PaperCard {
@@ -223,7 +227,17 @@ private fun EndedBanner(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface,
         )
-        // TODO(M2): "Start a new 30 days" action (D30-04).
+        TonalAction(R.string.hm01_ended_action) { onEvent(HomeEvent.StartNewReset) }
+    }
+}
+
+@Composable
+private fun TonalAction(
+    label: Int,
+    onClick: () -> Unit,
+) {
+    FilledTonalButton(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = ResetTheme.spacing.minTouchTarget)) {
+        Text(text = stringResource(label), style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -486,6 +500,14 @@ private fun TodayPausedNightPreview() =
 @Preview(name = "Today, after day 30, day", widthDp = 380, heightDp = 900)
 @Composable
 private fun TodayFinishedPreview() = ResetTheme(ThemeMode.Day) { HomeScreen(HomePreviewData.finished(), {}) }
+
+@Preview(name = "Today, after day 30, night", widthDp = 380, heightDp = 900)
+@Composable
+private fun TodayFinishedNightPreview() = ResetTheme(ThemeMode.Night) { HomeScreen(HomePreviewData.finished(), {}) }
+
+@Preview(name = "Today, reset ended, day", widthDp = 380, heightDp = 900)
+@Composable
+private fun TodayEndedDayPreview() = ResetTheme(ThemeMode.Day) { HomeScreen(HomePreviewData.ended(), {}) }
 
 @DayNightPreviews
 @Composable
