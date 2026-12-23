@@ -6,12 +6,15 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.tasks.await
 import java.time.Clock
@@ -40,44 +43,45 @@ class FirestoreGroupRepository(
 
     override suspend fun ensureSignedIn(): String = auth.currentUser?.uid ?: checkNotNull(auth.signInAnonymously().await().user).uid
 
-    override fun observeMyGroups(): Flow<List<Group>> =
+    override fun observeMyGroups(): Flow<List<Group>> = observeMyGroupsSynced().valuesWithRetry()
+
+    override fun observeMembers(groupId: String): Flow<List<GroupMember>> = observeMembersSynced(groupId).valuesWithRetry()
+
+    // Metadata changes are needed to hear that the server confirmed an unchanged cached value.
+    override fun observeMyGroupsSynced(): Flow<Synced<List<Group>>> =
         callbackFlow {
             val uid = ensureSignedIn()
             val registration =
-                groups.whereArrayContains("memberIds", uid).addSnapshotListener { snapshot, error ->
+                groups.whereArrayContains("memberIds", uid).addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
                     if (error != null) {
                         close(error)
                     } else if (snapshot != null) {
-                        trySend(
-                            snapshot.documents
-                                .mapNotNull { doc ->
-                                    doc.data?.let { GroupMapping.group(doc.id, it) }
-                                }.sortedBy { it.name },
-                        )
+                        val list = snapshot.documents.mapNotNull { doc -> doc.data?.let { GroupMapping.group(doc.id, it) } }
+                        trySend(Synced(list.sortedBy { it.name }, snapshot.metadata.isFromCache))
                     }
                 }
             awaitClose { registration.remove() }
-        }.retryAfterDelay()
+        }
 
-    override fun observeMembers(groupId: String): Flow<List<GroupMember>> =
+    override fun observeMembersSynced(groupId: String): Flow<Synced<List<GroupMember>>> =
         callbackFlow {
             ensureSignedIn()
             val registration =
-                groups.document(groupId).collection("members").addSnapshotListener { snapshot, error ->
+                groups.document(groupId).collection("members").addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
                     if (error != null) {
                         close(error)
                     } else if (snapshot != null) {
-                        trySend(
+                        val members =
                             snapshot.documents.mapNotNull { doc ->
                                 val data = doc.data ?: return@mapNotNull null
                                 val last = doc.getTimestamp("lastCheckIn")?.toDate()?.time
                                 GroupMapping.memberStatus(data, last)?.let { GroupMember(doc.id, it) }
-                            },
-                        )
+                            }
+                        trySend(Synced(members, snapshot.metadata.isFromCache))
                     }
                 }
             awaitClose { registration.remove() }
-        }.retryAfterDelay()
+        }
 
     override suspend fun lookupInvite(code: String): InvitePreview? {
         ensureSignedIn()
@@ -317,14 +321,16 @@ class FirestoreGroupRepository(
      * after a pause. Any other error (for example a group I just left) ends the flow quietly: the
      * last value stays on screen and nothing crashes the collector.
      */
-    private fun <T> Flow<T>.retryAfterDelay(): Flow<T> =
-        retryWhen { cause, attempt ->
-            val transient =
-                cause is FirebaseNetworkException ||
-                    (cause is FirebaseFirestoreException && cause.code in TRANSIENT_CODES)
-            if (transient) delay(minOf(MAX_RETRY_DELAY_MS, RETRY_BASE_MS shl minOf(attempt.toInt(), 5)))
-            transient
-        }.catch { }
+    private fun <T> Flow<Synced<T>>.valuesWithRetry(): Flow<T> =
+        map { it.value }
+            .distinctUntilChanged()
+            .retryWhen { cause, attempt ->
+                val transient =
+                    cause is FirebaseNetworkException ||
+                        (cause is FirebaseFirestoreException && cause.code in TRANSIENT_CODES)
+                if (transient) delay(minOf(MAX_RETRY_DELAY_MS, RETRY_BASE_MS shl minOf(attempt.toInt(), 5)))
+                transient
+            }.catch { }
 
     private companion object {
         const val MAX_MEMBERS = 5

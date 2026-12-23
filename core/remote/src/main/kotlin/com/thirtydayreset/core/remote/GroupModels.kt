@@ -1,6 +1,7 @@
 package com.thirtydayreset.core.remote
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 /** Wire values of `members/{uid}.status`. "Missed yesterday" is derived from lastCheckIn, not stored. */
 enum class MemberState(
@@ -59,6 +60,12 @@ data class Cheer(
     val sentAtEpochMs: Long,
 )
 
+/** A listener value. [fromCache] means the server has not confirmed it, so it may be old or incomplete. */
+data class Synced<T>(
+    val value: T,
+    val fromCache: Boolean,
+)
+
 interface GroupRepository {
     /** True once this phone has a group account. Background work checks this first so it never creates an account by itself. */
     fun isSignedIn(): Boolean
@@ -69,6 +76,13 @@ interface GroupRepository {
     fun observeMyGroups(): Flow<List<Group>>
 
     fun observeMembers(groupId: String): Flow<List<GroupMember>>
+
+    /** Like [observeMyGroups], but says where each value came from and fails with the listener's error. */
+    fun observeMyGroupsSynced(): Flow<Synced<List<Group>>> = observeMyGroups().map { Synced(it, fromCache = false) }
+
+    /** Like [observeMembers], with the same additions as [observeMyGroupsSynced]. */
+    fun observeMembersSynced(groupId: String): Flow<Synced<List<GroupMember>>> =
+        observeMembers(groupId).map { Synced(it, fromCache = false) }
 
     /** Reads `invites/{code}` for the join preview. Null if missing. An expired invite is returned too: check [InvitePreview.expiresAtEpochMs] to tell "expired" from "no such code". */
     suspend fun lookupInvite(code: String): InvitePreview?
