@@ -13,6 +13,9 @@ The release workflow publishes the section matching the tag (`## [X.Y.Z]`) as th
 - An invite link or "I have an invite code" is now remembered through setup, then opens the join screen.
 - Settings > Reminders has switches for the heads-up before apps lock again and for friends' encouragement.
 
+### Fixed
+- The daily check-in reminder stops once the 30 days are over.
+
 <!--
 Template for a release (move items out of Unreleased):
 

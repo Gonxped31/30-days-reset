@@ -19,6 +19,11 @@ data class ResetPlan(
     }
 }
 
+/** Under way: not stopped, and the last day is not yet over on the program day [today]. */
+fun ResetPlan.isRunning(today: LocalDate): Boolean =
+    (status == ResetStatus.ACTIVE || status == ResetStatus.PAUSED) &&
+        !ProgressCalculator.compute(startDate, emptyMap(), today, lengthDays).finished
+
 /**
  * Raw state of an "end my reset" request, which has a waiting period. Readiness maths lives
  * elsewhere. [requestedElapsedRealtimeMs] is the device monotonic clock and [requestedBootCount]

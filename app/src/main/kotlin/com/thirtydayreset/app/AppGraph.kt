@@ -29,14 +29,15 @@ import com.thirtydayreset.app.reminders.TimerAction
 import com.thirtydayreset.app.reminders.TimerLogic
 import com.thirtydayreset.app.reminders.TimerScheduler
 import com.thirtydayreset.app.reminders.UnlockTimerLogic
+import com.thirtydayreset.app.reminders.checkInReminder
 import com.thirtydayreset.app.reminders.day30SentFor
 import com.thirtydayreset.blocking.api.BlockConfig
 import com.thirtydayreset.blocking.api.BlockScreenLauncher
 import com.thirtydayreset.blocking.api.BlockingEngine
 import com.thirtydayreset.blocking.impl.BlockingEngineFactory
 import com.thirtydayreset.core.data.LetterKind
+import com.thirtydayreset.core.data.ProgramDay
 import com.thirtydayreset.core.data.ResetData
-import com.thirtydayreset.core.data.ResetStatus
 import com.thirtydayreset.core.remote.FirestoreGroupRepository
 import com.thirtydayreset.core.remote.GroupRepository
 import com.thirtydayreset.core.remote.InMemoryGroupRepository
@@ -54,6 +55,8 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.ZoneId
 import java.time.ZonedDateTime
 
 /**
@@ -120,9 +123,13 @@ class AppGraph(
     fun startTimers() {
         appScope.launch {
             combine(reminderSettings.time, reminderSettings.enabled, data.reset.observePlan()) { time, enabled, plan ->
-                if (enabled && plan?.status == ResetStatus.ACTIVE) time else null
-            }.distinctUntilChanged().collect { time ->
-                if (time == null) TimerScheduler.cancelDailyReminder(appContext) else TimerScheduler.scheduleDailyReminder(appContext, time)
+                checkInReminder(time, enabled, plan, ProgramDay.dateOf(Instant.now(), ZoneId.systemDefault()))
+            }.distinctUntilChanged().collect { reminder ->
+                if (reminder == null) {
+                    TimerScheduler.cancelDailyReminder(appContext)
+                } else {
+                    TimerScheduler.scheduleDailyReminder(appContext, reminder.first)
+                }
             }
         }
         appScope.launch {
