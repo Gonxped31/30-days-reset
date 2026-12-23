@@ -13,7 +13,7 @@
     <string name="notif_relock_text">Your apps lock at %1$s.</string>
     <string name="channel_kind_words_name">Kind words from friends</string>
     <string name="notif_kind_word_title">%1$s sent you a kind word</string>
-    <string name="notif_kind_word_text">“%1$s”</string>
+    <string name="notif_kind_word_text">â€œ%1$sâ€</string>
     <string name="notif_emergency_title">Your emergency unlock is ready</string>
     <string name="notif_emergency_text">Open the app to unlock once for %1$d minutes.</string>
     <string name="channel_day30_name">Day 30</string>
