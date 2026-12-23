@@ -15,9 +15,11 @@ import com.thirtydayreset.app.billing.SharedPrefsEntitlementStore
 import com.thirtydayreset.app.billing.SubscriptionRepository
 import com.thirtydayreset.app.feature.block.BlockActivity
 import com.thirtydayreset.app.feature.friends.GroupStatusSync
+import com.thirtydayreset.app.feature.friends.HeldInvite
 import com.thirtydayreset.app.feature.friends.KindWordInbox
 import com.thirtydayreset.app.feature.friends.LocalMyStatusSource
 import com.thirtydayreset.app.feature.friends.MyStatusSource
+import com.thirtydayreset.app.feature.friends.SharedPrefsInviteSlot
 import com.thirtydayreset.app.feature.home.DeviceZoneClock
 import com.thirtydayreset.app.reminders.Day30Reminder
 import com.thirtydayreset.app.reminders.Notifications
@@ -215,6 +217,8 @@ class AppGraph(
     val reminderSettings: ReminderSettings = SharedPrefsReminderSettings(appContext)
 
     val themeSettings: ThemeSettings = SharedPrefsThemeSettings(appContext)
+
+    internal val heldInvite = HeldInvite(SharedPrefsInviteSlot(appContext), BuildConfig.INVITE_HOST, BuildConfig.FRIENDS_ENABLED)
 
     private fun bootCount(): Int = Settings.Global.getInt(appContext.contentResolver, Settings.Global.BOOT_COUNT, 0)
 

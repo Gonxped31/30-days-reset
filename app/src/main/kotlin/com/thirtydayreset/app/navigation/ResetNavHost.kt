@@ -9,10 +9,9 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.thirtydayreset.app.BuildConfig
 import com.thirtydayreset.app.ResetApp
 import com.thirtydayreset.app.feature.day30.day30Graph
-import com.thirtydayreset.app.feature.friends.InviteLink
+import com.thirtydayreset.app.feature.friends.HeldJoin
 import com.thirtydayreset.app.feature.friends.friendsGraph
 import com.thirtydayreset.app.feature.home.MainTab
 import com.thirtydayreset.app.feature.home.homeGraph
@@ -28,15 +27,15 @@ import com.thirtydayreset.app.reminders.NotificationTarget
  * Single NavHost for MainActivity. The block screen and the emergency unlock flow run in
  * BlockActivity, which has its own host, because they appear over other apps.
  *
- * [pendingInvite] is an opened invite link. It waits until the person is on a main tab (so during
- * onboarding it is held), then opens FR-05 with Friends underneath, and [onInviteOpened] clears it.
+ * [pendingInvite] is a held invite. It waits until the person is on a main tab (so it outlasts
+ * onboarding), then opens FR-05 or FR-04 with Friends underneath, and [onInviteOpened] clears it.
  * [pendingTarget], from a tapped notification, waits the same way. D30-01 opens with Today underneath.
  */
 @Composable
 fun ResetNavHost(
     startDestination: String,
     modifier: Modifier = Modifier,
-    pendingInvite: InviteLink? = null,
+    pendingInvite: HeldJoin? = null,
     onInviteOpened: () -> Unit = {},
     pendingTarget: NotificationTarget? = null,
     onTargetOpened: () -> Unit = {},
@@ -49,12 +48,9 @@ fun ResetNavHost(
             ?.destination
             ?.route
     LaunchedEffect(pendingInvite, route) {
-        if (pendingInvite == null) return@LaunchedEffect
-        if (!BuildConfig.FRIENDS_ENABLED) {
-            onInviteOpened()
-        } else if (route in mainTabRoutes) {
+        if (pendingInvite != null && route in mainTabRoutes) {
             navController.navigateToTab(MainTab.FRIENDS)
-            navController.navigate(Routes.friendsJoin(pendingInvite.code, pendingInvite.inviter))
+            navController.navigate(Routes.friendsJoin(pendingInvite.link?.code, pendingInvite.link?.inviter))
             onInviteOpened()
         }
     }

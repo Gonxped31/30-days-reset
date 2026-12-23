@@ -19,8 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.thirtydayreset.app.feature.friends.InviteLink
-import com.thirtydayreset.app.feature.friends.parseInviteLink
 import com.thirtydayreset.app.feature.settings.EXTRA_DATA_DELETED
 import com.thirtydayreset.app.navigation.OnboardingFlow
 import com.thirtydayreset.app.navigation.ResetNavHost
@@ -33,24 +31,22 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
-    /** An invite link waiting to be opened; the nav host takes it once setup is done. */
-    private var pendingInvite by mutableStateOf<InviteLink?>(null)
-
-    /** The screen a tapped notification asks for; held like [pendingInvite]. */
+    /** The screen a tapped notification asks for; the nav host opens it once setup is done. */
     private var pendingTarget by mutableStateOf<NotificationTarget?>(null)
 
     private fun targetIn(intent: Intent) =
         NotificationTarget.parse(intent.getStringExtra(NotificationTarget.EXTRA), BuildConfig.FRIENDS_ENABLED)
 
-    private fun inviteIn(intent: Intent?): InviteLink? {
-        if (!BuildConfig.FRIENDS_ENABLED || intent?.action != Intent.ACTION_VIEW) return null
-        return intent.dataString?.let { parseInviteLink(it, BuildConfig.INVITE_HOST) }
+    private fun holdInviteIn(intent: Intent) {
+        // Reopening from Recents replays the first intent, whose link may already have been used.
+        if (intent.action != Intent.ACTION_VIEW || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        intent.dataString?.let((application as ResetApp).graph.heldInvite::openLink)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        inviteIn(intent)?.let { pendingInvite = it }
+        holdInviteIn(intent)
         targetIn(intent)?.let { pendingTarget = it }
     }
 
@@ -73,13 +69,21 @@ class MainActivity : ComponentActivity() {
         super.onPause()
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(NotificationTarget.EXTRA, pendingTarget?.name)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge() // Edge-to-edge is mandatory when targeting API 36.
         val graph = (application as ResetApp).graph
         if (savedInstanceState == null) {
-            pendingInvite = inviteIn(intent)
+            holdInviteIn(intent)
             pendingTarget = targetIn(intent)
+        } else {
+            val saved = savedInstanceState.getString(NotificationTarget.EXTRA)
+            pendingTarget = NotificationTarget.parse(saved, BuildConfig.FRIENDS_ENABLED)
         }
         // Only the launch right after a wipe says so; a rotation or a later launch does not.
         val showDeleted = savedInstanceState == null && intent.getBooleanExtra(EXTRA_DATA_DELETED, false)
@@ -96,12 +100,13 @@ class MainActivity : ComponentActivity() {
                 val snackbarHostState = remember { SnackbarHostState() }
                 val deleted = stringResource(R.string.st08_snackbar_deleted)
                 LaunchedEffect(Unit) { if (showDeleted) snackbarHostState.showSnackbar(deleted) }
+                val pendingInvite by graph.heldInvite.pending.collectAsStateWithLifecycle()
                 Box {
                     start?.let {
                         ResetNavHost(
                             startDestination = it,
                             pendingInvite = pendingInvite,
-                            onInviteOpened = { pendingInvite = null },
+                            onInviteOpened = graph.heldInvite::used,
                             pendingTarget = pendingTarget,
                             onTargetOpened = { pendingTarget = null },
                         )
