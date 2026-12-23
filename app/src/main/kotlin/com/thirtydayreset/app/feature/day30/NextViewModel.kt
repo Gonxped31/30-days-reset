@@ -46,7 +46,9 @@ class NextViewModel(
     val state: StateFlow<NextUiState> =
         combine(reset.observePlan(), checkIns.observeAll(), chosen) { plan, moods, done ->
             val today = ProgramDay.dateOf(clock.instant(), clock.zone)
-            if (done || plan == null || plan.status == ResetStatus.ENDED || plan.isRunning(today)) {
+            // While blocking is kept, only the 24 hour wait turns it off, so there is no break to offer.
+            val settled = plan?.status == ResetStatus.ENDED || plan?.status == ResetStatus.KEPT_BLOCKING
+            if (done || plan == null || settled || plan.isRunning(today)) {
                 NextUiState.Closed
             } else {
                 val progress = ProgressCalculator.compute(plan.startDate, moods, today, plan.lengthDays)
@@ -59,7 +61,11 @@ class NextViewModel(
         viewModelScope.launch {
             when (choice) {
                 NextChoice.NEW_RESET -> return@launch
-                NextChoice.KEEP_BLOCKING -> reset.markKeptBlocking()
+                NextChoice.KEEP_BLOCKING -> {
+                    // A wait to end the reset would turn blocking off again a day later.
+                    reset.cancelEnd()
+                    reset.markKeptBlocking()
+                }
                 NextChoice.BREAK -> reset.markCompleted(clock.millis())
             }
             chosen.value = true

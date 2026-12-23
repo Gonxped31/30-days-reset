@@ -466,7 +466,7 @@ The Today status card shows up to 3 friend avatars from **all** your groups: fri
 - Option cards: "Start another 30 days" (new letter, same sticker and apps) / "Keep blocking, no counting" (blocking stays, calendar off) / "Take a break" (blocking off; letters stay)
 - Primary: "Continue"
 - "Start another 30 days": ON-07 to ON-09, then Today. The new reset starts when the letter is sealed, with the same sticker, apps and unlock length.
-- "Keep blocking, no counting": Today without the calendar or check-ins; no daily reminder; friends see "Day 30 done". "End my reset" and "Start another 30 days" stay available.
+- "Keep blocking, no counting": Today without the calendar or check-ins; no daily reminder; friends see "Day 30 done". "End my reset" stays available, and its 24-hour wait is the only way to turn blocking off; choosing this cancels a wait already running. "Start another 30 days" goes straight to the new letter.
 - "Take a break": the reset is completed; friends see "Day 30 done".
 - With no choice made, blocking stays on. "Reset ended" goes straight to the new letter.
 

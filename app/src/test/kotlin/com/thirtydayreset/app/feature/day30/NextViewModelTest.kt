@@ -6,6 +6,7 @@ import com.thirtydayreset.core.data.FakeResetRepository
 import com.thirtydayreset.core.data.ResetStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -20,6 +21,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class NextViewModelTest {
@@ -77,7 +79,6 @@ class NextViewModelTest {
         runTest {
             start()
             for ((choice, status) in listOf(
-                NextChoice.KEEP_BLOCKING to ResetStatus.KEPT_BLOCKING,
                 NextChoice.BREAK to ResetStatus.COMPLETED,
                 NextChoice.KEEP_BLOCKING to ResetStatus.KEPT_BLOCKING,
             )) {
@@ -87,5 +88,23 @@ class NextViewModelTest {
                 assertEquals(status, reset.getPlan()?.status)
                 assertEquals(NextUiState.Closed, vm.state.value)
             }
+        }
+
+    @Test
+    fun `keeping blocking cancels a wait to end the reset`() =
+        runTest {
+            start()
+            reset.requestEnd(requestedAtMs = 1, requestedElapsedRealtimeMs = 1, requestedBootCount = 1)
+            viewModel().choose(NextChoice.KEEP_BLOCKING)
+            testScheduler.runCurrent()
+            assertNull(reset.observeEndRequest().first())
+        }
+
+    @Test
+    fun `it offers no way around the wait while blocking is kept`() =
+        runTest {
+            start()
+            reset.markKeptBlocking()
+            assertEquals(NextUiState.Closed, viewModel().state.value)
         }
 }

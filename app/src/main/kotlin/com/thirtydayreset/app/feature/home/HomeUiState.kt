@@ -210,7 +210,7 @@ sealed interface HomeEvent {
     /** After day 30: opens D30-04. */
     data object StartAnotherReset : HomeEvent
 
-    /** After an ended reset: straight to the new letter. */
+    /** After an ended reset, or while blocking is kept: straight to the new letter. */
     data object StartNewReset : HomeEvent
 
     /** PW-03 "Resubscribe": opens the paywall. Handled by the route. */

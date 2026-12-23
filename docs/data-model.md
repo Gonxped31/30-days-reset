@@ -3,7 +3,7 @@
 Two stores with a hard wall between them: an **encrypted on-device DB** (`:core:data`) for everything personal, and **Firestore** (`:core:remote`) for the tiny amount of group data. The modules can't depend on each other (enforced by `scripts/check-privacy.sh`). `:app` maps local state to `MemberStatus` when syncing.
 
 ## On-device (Room + SQLCipher). Never leaves the phone
-Entities as implemented in `ResetDatabase` (version 1). `GroupMembershipCache` is a later milestone.
+Entities as implemented in `ResetDatabase` (version 2). `GroupMembershipCache` is a later milestone.
 | Entity | Fields (draft) |
 |---|---|
 | `ResetPlan` | id (auto; the newest row is the current plan), startDate (LocalDate), lengthDays (30), unlockMinutes (5/15/30), status (ACTIVE/PAUSED/COMPLETED/ENDED/KEPT_BLOCKING, stored as text; COMPLETED = "Take a break", KEPT_BLOCKING = "Keep blocking, no counting"), endedAt (epoch ms) |
