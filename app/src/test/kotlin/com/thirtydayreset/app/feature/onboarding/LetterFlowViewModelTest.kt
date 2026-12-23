@@ -17,6 +17,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -49,7 +50,10 @@ class LetterFlowViewModelTest {
     private fun viewModel(
         repository: LetterRepository = letters,
         state: SavedStateHandle = savedState,
-    ) = LetterFlowViewModel(state, reset, repository, clock, { ZoneOffset.UTC }, { date -> "Dear me in ${date.month}," }) { block ->
+        daysLater: Long = 0,
+    ) = LetterFlowViewModel(state, reset, repository, Clock.offset(clock, Duration.ofDays(daysLater)), {
+        ZoneOffset.UTC
+    }, { date -> "Dear me in ${date.month}," }) { block ->
         transactions++
         block()
     }
@@ -202,6 +206,38 @@ class LetterFlowViewModelTest {
         }
 
     @Test
+    fun `a sealed screen restored days later changes neither the letter nor the reset`() =
+        runTest {
+            val vm = viewModel()
+            vm.onBodyChange(story)
+            vm.seal()
+            val sealed = letters.observeAll().first()
+            val plan = reset.getPlan()
+
+            for (days in listOf(1L, 29L, 30L, 45L)) {
+                val restored = viewModel(daysLater = days)
+                restored.seal()
+                assertEquals(sealed, letters.observeAll().first(), "after $days days")
+                assertEquals(plan, reset.getPlan(), "after $days days")
+                assertEquals(SealUiState.Sealed(start.plusDays(29)), restored.sealState.value)
+            }
+        }
+
+    @Test
+    fun `an edit made the next day keeps the opening date`() =
+        runTest {
+            val vm = viewModel()
+            vm.onBodyChange(story)
+            vm.seal()
+            val restored = viewModel(daysLater = 1)
+            restored.onBodyChange("$story More.")
+            restored.seal()
+            val letter = letters.observeAll().first().single()
+            assertEquals("$story More.", letter.body)
+            assertEquals(start.plusDays(29), letter.unlockOn)
+        }
+
+    @Test
     fun `sealing keeps a plan that already exists`() =
         runTest {
             val earlier = LocalDate.parse("2026-12-20")
@@ -211,6 +247,7 @@ class LetterFlowViewModelTest {
             vm.seal()
             assertEquals(earlier, reset.getPlan()!!.startDate)
             assertEquals(30, reset.getPlan()!!.unlockMinutes)
+            assertEquals(earlier.plusDays(29), letters.get(LetterKind.DAY1)!!.unlockOn)
         }
 
     @Test
