@@ -27,6 +27,8 @@ object Routes {
     // Home and everything reached from it.
     const val HOME = "home" // HM-01 (+ HM-02, HM-03 sheets)
     const val LETTERS = "letters" // LT-01
+    const val ARG_LETTER_ID = "letterId"
+    const val LETTER = "letters/{$ARG_LETTER_ID}" // one readable letter in full
     const val SETTINGS = "settings" // ST-01
 
     const val SETTINGS_UNLOCK_DURATION = "settings/unlock-duration" // ST-02
@@ -59,6 +61,8 @@ object Routes {
     const val ARG_CODE = "code"
     const val ARG_INVITER = "from"
     const val FRIENDS_JOIN = "friends/join?$ARG_CODE={$ARG_CODE}&$ARG_INVITER={$ARG_INVITER}" // FR-04, FR-05
+
+    fun letter(id: Long) = "letters/$id"
 
     fun friendsInvite(groupId: String) = "friends/invite/$groupId"
 

@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -140,10 +141,52 @@ class LettersViewModelTest {
         runTest {
             writeLetter()
             val vm = viewModel()
-            vm.onEvent(LettersEvent.OpenSealedInfo)
-            assertEquals(LettersSheet.SealedInfo, vm.content().sheet)
+            vm.onEvent(LettersEvent.OpenSealedInfo())
+            assertEquals(LettersSheet.SealedInfo(), vm.content().sheet)
             vm.onEvent(LettersEvent.DismissSheet)
             assertEquals(LettersSheet.None, vm.content().sheet)
+        }
+
+    @Test
+    fun `an earlier sealed letter's sheet names its own date`() =
+        runTest {
+            writeLetter()
+            val vm = viewModel()
+            vm.onEvent(LettersEvent.OpenSealedInfo(opensOn))
+            assertEquals(LettersSheet.SealedInfo(opensOn), vm.content().sheet)
+        }
+
+    @Test
+    fun `an earlier letter still sealed never yields its text and stays unopened`() =
+        runTest {
+            val sealed = writeLetter()
+            letters.save(LetterKind.DAY1, "current words", opensOn.plusDays(8), emptyList())
+
+            listOf(sealed, 99L).forEach { id ->
+                val vm = LetterViewModel(letters, id, clock)
+                backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect { } }
+                assertEquals(LetterUiState.Unavailable, vm.state.value)
+            }
+
+            assertTrue(letters.observeAll().first().all { it.openedAt == null })
+        }
+
+    @Test
+    fun `opening an earlier letter shows all of it and marks only that one`() =
+        runTest {
+            writeLetter()
+            letters.save(LetterKind.DAY1, "current words", opensOn.plusDays(8), emptyList())
+            clock.now = Instant.parse("2027-01-31T12:00:00Z")
+            val list = viewModel()
+            val id = assertIs<LetterSection.Readable>(list.content().earlier.single()).id
+
+            val vm = LetterViewModel(letters, id, clock)
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect { } }
+
+            assertEquals(body, assertIs<LetterUiState.Content>(vm.state.value).body)
+            val (current, earlier) = letters.observeAll().first()
+            assertEquals(clock.now.toEpochMilli(), earlier.openedAt)
+            assertNull(current.openedAt)
         }
 
     @Test

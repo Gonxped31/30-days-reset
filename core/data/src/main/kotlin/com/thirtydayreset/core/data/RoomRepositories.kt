@@ -153,6 +153,11 @@ internal class RoomLetterRepository(
         kind: LetterKind,
         atMs: Long,
     ) = dao.markOpened(kind, atMs)
+
+    override suspend fun markOpened(
+        id: Long,
+        atMs: Long,
+    ) = dao.markOpenedById(id, atMs)
 }
 
 internal class RoomCheckInRepository(

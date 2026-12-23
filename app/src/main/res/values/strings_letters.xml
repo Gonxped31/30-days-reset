@@ -9,6 +9,9 @@
     </plurals>
     <string name="lt01_sealed_tb">Sealed letter, opens %1$s</string>
     <string name="lt01_sealed_sheet">Sealed until day 30. It\'ll be worth the wait.</string>
+    <string name="lt01_sealed_sheet_earlier">Sealed until %1$s. It\'ll be worth the wait.</string>
+    <string name="lt01_earlier">Earlier letters</string>
+    <string name="lt01_written">Written %1$s.</string>
     <string name="lt01_sealed_sheet_close">Close</string>
 
     <string name="lt01_line_title">The line you carry</string>

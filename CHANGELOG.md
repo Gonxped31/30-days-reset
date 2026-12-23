@@ -14,6 +14,7 @@ The release workflow publishes the section matching the tag (`## [X.Y.Z]`) as th
 - Settings > Reminders has switches for the heads-up before apps lock again and for friends' encouragement.
 - After day 30, choose what's next: another 30 days with a new letter, blocking without counting, or a break. A new 30 days can also follow an ended reset.
 - Each choice after day 30 says what it does.
+- Read your letters in full from the Letters tab, with earlier ones under their own heading.
 
 ### Fixed
 - The daily check-in reminder stops once the 30 days are over.

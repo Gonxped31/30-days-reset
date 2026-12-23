@@ -184,6 +184,11 @@ class FakeLetterRepository(
         atMs: Long,
     ) = change(get(kind)?.id) { it.copy(openedAt = it.openedAt ?: atMs) }
 
+    override suspend fun markOpened(
+        id: Long,
+        atMs: Long,
+    ) = change(id) { it.copy(openedAt = it.openedAt ?: atMs) }
+
     private fun change(
         id: Long?,
         edit: (Letter) -> Letter,
