@@ -10,6 +10,6 @@
     "promote": "node promote.mjs"
   },
   "dependencies": {
-    "@googleapis/androidpublisher": "^42.4.0"
+    "@googleapis/androidpublisher": "^42.5.0"
   }
 }
